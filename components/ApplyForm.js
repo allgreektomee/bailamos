@@ -7,7 +7,7 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse } from "@/lib/curriculum";
 import { dayName, localizeCourse, won } from "@/lib/i18n";
-import { applyBatchesFor, applyCourses, applyCourseById, applyPrices, intensiveFees, hasBatch, applyRoles, applySources, depositAccount } from "@/lib/apply";
+import { applyBatchesFor, applyCourses, applyCourseById, applyPrices, intensiveFees, hasBatch, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, applyRoles, applySources, depositAccount } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower" };
@@ -30,6 +30,8 @@ export default function ApplyForm({ initialCourse }) {
   const [course, setCourse] = useState(preset);
   const [role, setRole] = useState("");
   const [batch, setBatch] = useState("");
+  // 중상급에서만 쓰는 '쁘락띠까 패키지 함께 신청' 선택.
+  const [withPackage, setWithPackage] = useState(false);
   const [name, setName] = useState("");
   const [depositor, setDepositor] = useState("");
   const [phone, setPhone] = useState("");
@@ -117,6 +119,7 @@ export default function ApplyForm({ initialCourse }) {
           course,
           role,
           batch: hasBatch(course) ? batch : "",
+          package: hasPackage(course) && withPackage,
           name,
           depositor,
           phone,
@@ -161,22 +164,10 @@ export default function ApplyForm({ initialCourse }) {
   // 신청구분이 있는 과정은 고른 구분의 금액 하나만 보여 준다.
   // 재수강 금액이 따로 있는 과정(초중급·중급·인텐시브)은 그 금액을, 없는 과정은 기수 금액을 재수강에 쓴다.
   // 인텐시브는 일반 재수강 금액(openRetake)까지 따로 있다.
-  const batchPrice = (() => {
-    const row = applyPrices[course];
-    if (!row || !hasBatch(course)) return "";
-    // 쁘락띠까는 고른 참여 방식의 금액 하나만 보여 준다.
-    if (course === "practica") {
-      if (batch === "일일 참여") return row.day;
-      if (batch === "쁘락띠까 패키지") return row.pack;
-      if (batch === "연속 패키지") return row.renew;
-      return "";
-    }
-    if (!row.cohort) return "";
-    if (batch === "재수강") return row.retake || row.cohort;
-    if (batch === "일반 재수강") return row.openRetake || row.cohort;
-    if (batch === "일반 신청") return row.open;
-    return row.cohort;
-  })();
+  const batchPrice = applyBatchPrice(course, batch);
+  // 중상급에서 쁘락띠까 패키지를 함께 고르면 두 금액을 더한 합계를 보여 준다.
+  const packageOn = hasPackage(course) && withPackage;
+  const packageTotal = packageOn && batchPrice ? addWon(batchPrice, practicaPackagePrice) : "";
 
   return (
     <article className="detail apply">
@@ -223,9 +214,19 @@ export default function ApplyForm({ initialCourse }) {
                 ) : batchPrice || course === "practica" ? (
                   // 신청구분이 있는 모든 과정: 고르기 전에는 '수업료'만, 고르면 그 구분의 라벨과 금액만 보여 준다.
                   batch ? (
-                    <span className="is-on">
-                      {t(batchKey[batch])} {price(batchPrice)}
-                    </span>
+                    <>
+                      <span className="is-on">
+                        {t(batchKey[batch])} {price(batchPrice)}
+                      </span>
+                      {packageOn ? (
+                        <>
+                          <span className="apply-price-op">+</span>
+                          <span className="is-on">
+                            {t("batchPracticaPack")} {price(practicaPackagePrice)}
+                          </span>
+                        </>
+                      ) : null}
+                    </>
                   ) : (
                     <span className="is-on">{t("applyPriceTuition")}</span>
                   )
@@ -241,6 +242,12 @@ export default function ApplyForm({ initialCourse }) {
                   </>
                 )}
               </p>
+              {packageOn && packageTotal ? (
+                // 쁘락띠까 패키지까지 함께 고른 수업료 합계.
+                <p className="apply-price-total">
+                  {t("applyTotal")} {price(packageTotal)}
+                </p>
+              ) : null}
               {course === "practica" ? <p className="apply-price-note">{t("applyPracticaNote")}</p> : null}
             </>
           ) : null}
@@ -253,6 +260,8 @@ export default function ApplyForm({ initialCourse }) {
               setCourse(next);
               // 과정을 바꿔 그 과정에 없는 신청구분(인텐시브의 '일반 재수강')이 남지 않게 한다.
               if (!applyBatchesFor(next).includes(batch)) setBatch("");
+              // 중상급이 아니면 쁘락띠까 패키지 선택을 남기지 않는다.
+              if (!hasPackage(next)) setWithPackage(false);
             }}
           >
             <option value="">{t("applyPick")}</option>
@@ -291,6 +300,17 @@ export default function ApplyForm({ initialCourse }) {
                 </label>
               ))}
             </div>
+            {hasPackage(course) ? (
+              // 신청구분 아래에 얇게 붙는 추가 선택 상자(중상급만).
+              <label className={withPackage ? "apply-pack is-on" : "apply-pack"}>
+                <input type="checkbox" checked={withPackage} onChange={(event) => setWithPackage(event.target.checked)} />
+                <span className="apply-pack-text">
+                  {t("applyPackageAdd")}
+                  <em className="apply-pack-hint">{t("applyPackageHint")}</em>
+                </span>
+                <b className="apply-pack-price">{price(practicaPackagePrice)}</b>
+              </label>
+            ) : null}
           </fieldset>
         ) : null}
 

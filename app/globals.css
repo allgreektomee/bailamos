@@ -286,7 +286,8 @@ dl.meta dd { margin: 0; word-break: keep-all; }
 .class-flash .flash-notice-head {
   color: var(--accent);
 }
-/* ⚡️ 안내보다 먼저 오는 필독 안내(중상급): 같은 박스 안 맨 위에서 구분선으로 안내 블록과 나눈다. */
+/* ⚡️ 안내보다 먼저 오는 필독 안내(중상급): 같은 박스 안 맨 위에서 구분선으로 안내 블록과 나눈다.
+   안에는 📌 필독 줄과, 이어지는 🎟️ 패키지 안내 줄이 들어간다. */
 .class-flash .flash-lead {
   margin: 0 0 12px;
   padding-bottom: 12px;
@@ -295,6 +296,8 @@ dl.meta dd { margin: 0; word-break: keep-all; }
   font-weight: 700;
   white-space: pre-line;
 }
+.class-flash .flash-lead p { margin: 0; }
+.class-flash .flash-lead p + p { margin-top: 6px; font-weight: 600; }
 .intro-points {
   margin: 14px 0 0;
   padding-left: 18px;
@@ -1721,6 +1724,59 @@ fieldset.apply-field { display: block; }
   min-height: 0;
 }
 .apply-choice:focus-within { outline: 1px solid var(--ink); outline-offset: 3px; }
+/* 중상급 신청서: 신청구분 상자 아래에 얇게 붙는 '쁘락띠까 패키지 함께 신청' 선택. */
+.apply-pack {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px dashed var(--line);
+  background: #fff;
+  cursor: pointer;
+  font-size: calc(14.5px * var(--ts, 1));
+  line-height: 1.35;
+}
+.apply-pack::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+.apply-pack.is-on { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+.apply-pack.is-on::before {
+  content: "✓";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.apply-pack input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  min-height: 0;
+}
+.apply-pack:focus-within { outline: 1px solid var(--ink); outline-offset: 3px; }
+.apply-field .apply-pack span { display: block; margin: 0; font-size: calc(14.5px * var(--ts, 1)); font-weight: 600; }
+.apply-field .apply-pack .apply-pack-hint { margin-top: 2px; font-size: calc(12.5px * var(--ts, 1)); font-weight: 400; font-style: normal; color: var(--muted); }
+.apply-field .apply-pack .apply-pack-price { margin-left: auto; padding-left: 8px; font-weight: 800; white-space: nowrap; }
+.apply-price-op { font-size: calc(18px * var(--ts, 1)); font-weight: 600; }
+.apply-price-total { margin: 10px 0 0; text-align: center; font-size: calc(20px * var(--ts, 1)); font-weight: 800; }
 .apply-hint { margin-left: 8px; color: var(--muted); font-style: normal; font-weight: 400; }
 .apply-copy {
   width: 100%;

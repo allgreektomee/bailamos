@@ -1,4 +1,4 @@
-import { applyBatchesFor, applyCourseById, hasBatch, applyRoles, applySources } from "@/lib/apply";
+import { applyBatchesFor, applyBatchPrice, applyCourseById, hasBatch, hasPackage, practicaPackagePrice, addWon, applyRoles, applySources } from "@/lib/apply";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -33,16 +33,23 @@ export async function POST(request) {
   if (body.source === "기타" && !sourceOther) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
+  // 중상급에서 쁘락띠까 패키지를 함께 신청하면 수업료에 더해 합계를 서버에서 다시 계산한다.
+  const withPackage = hasPackage(course.id) && body.package === true;
+  const basePrice = withPackage ? applyBatchPrice(course.id, batch) : "";
+  const total = basePrice ? addWon(basePrice, practicaPackagePrice) : "";
 
   const payload = {
     course: course.option,
     role: body.role,
     batch,
+    package: withPackage ? "쁘락띠까 패키지 함께 신청" : "",
+    total,
     name,
     depositor,
     phone,
     source: body.source === "기타" ? `기타: ${sourceOther}` : body.source,
-    note,
+    // 시트는 정해진 9칸으로만 적는다. 패키지 선택은 놓치지 않도록 합계와 함께 이 줄로 남긴다.
+    note: withPackage ? `[쁘락띠까 패키지 함께 신청 · 합계 ${total}]${note ? `\n${note}` : ""}` : note,
   };
 
   try {
