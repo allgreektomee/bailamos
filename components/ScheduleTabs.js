@@ -13,7 +13,7 @@ import {
   monthIndex,
 } from "@/lib/calendar";
 import { applyHref } from "@/lib/apply";
-import { calName, dayLetter, practicaName, weekNote, weekTitle } from "@/lib/i18n";
+import { calMain, calName, dayLetter, practicaName, weekNote, weekTitle } from "@/lib/i18n";
 
 const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES" };
 
@@ -55,6 +55,14 @@ function shortDate(iso) {
 function eventName(item, lang) {
   if (item.key === "practica") return practicaName(item.season, lang);
   return calName(item.key, lang);
+}
+
+/** 칩 이름을 '강조할 수업 이름'과 그 앞뒤로 나눈다. 이름에 없으면 강조하지 않는다. */
+function splitMain(name, main) {
+  if (!main) return null;
+  const at = name.indexOf(main);
+  if (at < 0) return null;
+  return { before: name.slice(0, at), after: name.slice(at + main.length) };
 }
 
 function eventTitle(item, lang, t) {
@@ -382,20 +390,34 @@ function MonthView({ lang, t, today }) {
                             aria-hidden="true"
                           />
                         ) : null}
-                        {chips.slice(0, 2).map((item) => (
-                          <span key={`${item.key}-${item.time}-${item.weekNo}`} className={`cal-chip ${item.kind}`}>
-                            {item.time ? <span className="cal-chip-time">{item.time.slice(0, 5)}</span> : null}
-                            <b>
-                              {eventName(item, lang)}
-                              {item.weekNo && item.key !== "practica"
-                                ? ` ${t("weekUnit")(item.weekNo)}`
-                                : null}
-                            </b>
-                            {item.weekNo && item.key === "practica" ? (
-                              <span className="cal-chip-week">{t("weekUnit")(item.weekNo)}</span>
-                            ) : null}
-                          </span>
-                        ))}
+                        {chips.slice(0, 2).map((item) => {
+                          const name = eventName(item, lang);
+                          const main = calMain(item.key, lang);
+                          const parts = splitMain(name, main);
+                          return (
+                            <span key={`${item.key}-${item.time}-${item.weekNo}`} className={`cal-chip ${item.kind}`}>
+                              {item.time ? <span className="cal-chip-time">{item.time.slice(0, 5)}</span> : null}
+                              <b>
+                                {/* 수업 이름(초급·중급·쁘락띠까…)만 굵게, 기수·주차는 얇게 */}
+                                {parts ? (
+                                  <>
+                                    {parts.before}
+                                    <span className="chip-main">{main}</span>
+                                    {parts.after}
+                                  </>
+                                ) : (
+                                  name
+                                )}
+                                {item.weekNo && item.key !== "practica"
+                                  ? ` ${t("weekUnit")(item.weekNo)}`
+                                  : null}
+                              </b>
+                              {item.weekNo && item.key === "practica" ? (
+                                <span className="cal-chip-week">{t("weekUnit")(item.weekNo)}</span>
+                              ) : null}
+                            </span>
+                          );
+                        })}
                         {chips.length > 2 ? <span className="cal-more">+{chips.length - 2}</span> : null}
                       </span>
                       <span className="cal-dots" aria-hidden="true">

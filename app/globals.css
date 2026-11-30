@@ -2299,11 +2299,16 @@ fieldset.apply-field { display: block; }
   max-height: 5.2em;
   overflow: hidden;
   font-size: calc(11px * var(--ts, 1));
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.28;
   word-break: keep-all;
-  text-shadow: 0 1px 1px rgba(24, 10, 60, 0.22);
 }
+/* 칩 글자 중 수업 이름(초급·중급·쁘락띠까…)만 굵고 진하게, 기수·주차는 얇게 둔다. */
+.cal-chip b .chip-main { font-weight: 800; letter-spacing: -0.01em; }
+.cal-chip.class .chip-main { color: #2c0a70; }
+.cal-chip.special .chip-main { color: #5d0a66; }
+.cal-chip.practica .chip-main { color: #0d2766; }
+.cal-chip.event .chip-main { color: #5f2b00; }
 .cal-chip-week {
   flex: none;
   font-size: calc(9.5px * var(--ts, 1));
@@ -2311,11 +2316,11 @@ fieldset.apply-field { display: block; }
   line-height: 1.2;
   opacity: 0.85;
 }
-/* 그룹 수업·특강·쁘락띠까·행사 모두 찐한 배경에 흰 글씨로, 한 눈에 쨍하게 구분한다. */
-.cal-chip.class { background: linear-gradient(165deg, #7c3aed 0%, #5b21b6 100%); color: #fff; }
-.cal-chip.special { background: linear-gradient(165deg, #d226cf 0%, #a21caf 100%); color: #fff; }
-.cal-chip.practica { background: linear-gradient(165deg, #2f6bfa 0%, #1d4ed8 100%); color: #fff; }
-.cal-chip.event { background: linear-gradient(165deg, #f97316 0%, #d9480a 100%); color: #fff; }
+/* 그룹 수업은 보라, 특강·트레이닝은 초급과 구별되는 마젠타 보라, 쁘락띠까는 파랑, 행사는 주황 */
+.cal-chip.class { background: #e0ccff; color: #45178f; }
+.cal-chip.special { background: #fbccfb; color: #7b1384; box-shadow: inset 2px 0 0 rgba(190, 30, 200, 0.72); }
+.cal-chip.practica { background: #cee1ff; color: #18398f; }
+.cal-chip.event { background: #ffdfb8; color: #7f3d04; }
 .cal-more { padding-left: 3px; color: #8b819c; font-size: calc(9.5px * var(--ts, 1)); }
 .cal-dots { display: none; }
 
