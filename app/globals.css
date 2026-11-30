@@ -2289,7 +2289,7 @@ fieldset.apply-field { display: block; }
 }
 .cal-band.event { background: linear-gradient(90deg, #ffcb85 0%, #f7ab4d 100%); color: #7a3605; }
 .cal-band.class { background: linear-gradient(90deg, #d9c2ff 0%, #bd9cf6 100%); color: #45178f; }
-.cal-band.intensive { background: linear-gradient(90deg, #c6abf9 0%, #9c74ee 100%); color: #2a0a63; }
+.cal-band.intensive { background: linear-gradient(90deg, #bda7f6 0%, #8f74ea 100%); color: #210a5e; }
 .cal-band.special { background: linear-gradient(90deg, #fbc8fb 0%, #f29df5 100%); color: #7b1384; }
 .cal-band.practica { background: linear-gradient(90deg, #c8ddff 0%, #9fc2fc 100%); color: #18398f; }
 .cal-band-gap { display: block; flex: none; }
@@ -2330,7 +2330,7 @@ fieldset.apply-field { display: block; }
 /* 칩 글자 중 수업 이름(초급·중급·쁘락띠까…)만 굵고 진하게, 기수·주차는 얇게 둔다. */
 .cal-chip b .chip-main { font-weight: 800; letter-spacing: -0.01em; }
 .cal-chip.class .chip-main { color: #2c0a70; }
-.cal-chip.intensive .chip-main { color: #230a67; }
+.cal-chip.intensive .chip-main { color: #1f0a63; }
 .cal-chip.special .chip-main { color: #5d0a66; }
 .cal-chip.practica .chip-main { color: #0d2766; }
 .cal-chip.event .chip-main { color: #5f2b00; }
@@ -2344,7 +2344,7 @@ fieldset.apply-field { display: block; }
 /* 정규 수업은 연보라, 인텐시브는 한눈에 구별되는 진보라, 특강은 마젠타 보라,
    쁘락띠까는 파랑, 공연·대회·행사·해외는 주황 */
 .cal-chip.class { background: #e0ccff; color: #45178f; }
-.cal-chip.intensive { background: #cbb4fa; color: #2f0f7d; }
+.cal-chip.intensive { background: #bda7f6; color: #2a0c72; }
 .cal-chip.special { background: #fbccfb; color: #7b1384; box-shadow: inset 2px 0 0 rgba(190, 30, 200, 0.72); }
 .cal-chip.practica { background: #cee1ff; color: #18398f; }
 .cal-chip.event { background: #ffdfb8; color: #7f3d04; }
