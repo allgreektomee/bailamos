@@ -5,6 +5,7 @@ import { Fragment, useState } from "react";
 import { useI18n } from "@/components/Language";
 import { WEEK_ORDER, resolveToday, weekPlan } from "@/lib/curriculum";
 import {
+  STUDIO,
   calendarEvents,
   firstCalendarMonth,
   lastCalendarMonth,
@@ -110,13 +111,14 @@ function DayDetail({ lang, t, date, items, onClose }) {
 }
 
 /**
- * 주간 일정. 요일마다 그 주의 회차를 달력 데이터에서 찾아 이름과 주차를 붙이고,
- * 각 수업 줄을 누르면 그 과정 페이지로 바로 넘어간다.
+ * 주간 일정. 평소에는 요일 배지 + 시간 + 수업명만 있는 단정한 목록이고,
+ * 수업 줄을 누르면 그 자리에서 날짜·시간·장소·안내와 '과정 보기'·'신청' 버튼이 열린다.
  */
 function WeekView({ lang, t, dateQuery, today }) {
   const weekStart = mondayOf(today);
   const weekEnd = shiftDay(weekStart, 6);
   const inWeek = calendarEvents.filter((event) => event.date >= weekStart && event.date <= weekEnd);
+  const [openId, setOpenId] = useState(null);
 
   const days = WEEK_ORDER.filter((day) => weekPlan.some((item) => item.day === day));
 
@@ -125,57 +127,87 @@ function WeekView({ lang, t, dateQuery, today }) {
       .filter((item) => item.day === day)
       .map((item) => {
         const hit = inWeek.find((event) => event.key === item.key);
+        const date = hit?.date || shiftDay(weekStart, WEEK_ORDER.indexOf(day));
         return {
           key: item.key,
           kind: hit?.kind || "class",
           time: item.time,
-          note: item.note || null,
+          note: item.note || hit?.note || null,
           weekNo: hit?.weekNo ?? null,
           season: hit?.season ?? null,
           href: hit?.href || null,
+          apply: hit?.apply || null,
+          place: hit?.place || STUDIO,
+          date,
         };
       });
 
   return (
-    <ul className="week-schedule">
-      {days.map((day) => {
-        const rows = rowsFor(day);
-        const tone = day === "일" ? " sun" : day === "토" ? " sat" : "";
-        return (
-          <li key={day} className={`week-day${tone}`}>
-            <span className="week-day-badge" aria-hidden="true">
-              {dayLetter(lang, day)}
-            </span>
-            <div className="week-slots">
-              {rows.map((row) => {
-                const body = (
-                  <>
-                    <span className="week-time">
-                      {row.time}
-                      {row.note ? <em className="week-note">{weekNote(row, lang)}</em> : null}
-                    </span>
-                    <strong className="week-name">
-                      {weekTitle(row.key, row.season, lang)}
-                      {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
-                    </strong>
-                  </>
-                );
-                const href = row.href ? `${row.href}${dateQuery || ""}` : null;
-                return href ? (
-                  <Link key={row.key} href={href} className={`week-row ${row.kind}`}>
-                    {body}
-                  </Link>
-                ) : (
-                  <div key={row.key} className={`week-row ${row.kind}`}>
-                    {body}
-                  </div>
-                );
-              })}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul className="week-schedule">
+        {days.map((day) => {
+          const rows = rowsFor(day);
+          const tone = day === "일" ? " sun" : day === "토" ? " sat" : "";
+          return (
+            <li key={day} className={`week-day${tone}`}>
+              <span className="week-day-badge" aria-hidden="true">
+                {dayLetter(lang, day)}
+              </span>
+              <div className="week-slots">
+                {rows.map((row) => {
+                  const id = `${day}-${row.key}`;
+                  const open = openId === id;
+                  return (
+                    <Fragment key={row.key}>
+                      <button
+                        type="button"
+                        className={`week-row ${row.kind}${open ? " open" : ""}`}
+                        aria-expanded={open}
+                        onClick={() => setOpenId(open ? null : id)}
+                      >
+                        <span className="week-time">
+                          {row.time}
+                          {row.note ? <em className="week-note">{weekNote(row, lang)}</em> : null}
+                        </span>
+                        <strong className="week-name">
+                          {weekTitle(row.key, row.season, lang)}
+                          {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
+                        </strong>
+                      </button>
+                      {open ? (
+                        <div className="week-panel">
+                          <p className="week-panel-when">
+                            <strong>{dayLabel(lang, row.date)}</strong>
+                            <span>{row.time}</span>
+                          </p>
+                          <p className="week-panel-where">
+                            {row.place === STUDIO ? t("calStudio") : row.place}
+                          </p>
+                          {row.note ? <p className="week-panel-note">{weekNote(row, lang)}</p> : null}
+                          {row.href || row.apply ? (
+                            <div className="week-panel-links">
+                              {row.href ? (
+                                <Link href={`${row.href}${dateQuery || ""}`}>{t("calCourse")}</Link>
+                              ) : null}
+                              {row.apply ? (
+                                <Link href={applyHref(row.apply)} className="primary">
+                                  {t("stairApply")}
+                                </Link>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </Fragment>
+                  );
+                })}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="week-hint">{t("weekHint")}</p>
+    </>
   );
 }
 
