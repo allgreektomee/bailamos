@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, useState } from "react";
 import { useI18n } from "@/components/Language";
 import { WEEK_ORDER, resolveToday, weekPlan } from "@/lib/curriculum";
-import { firstCalendarMonth, lastCalendarMonth, monthEvents, monthIndex } from "@/lib/calendar";
+import { calendarEvents, dayOfWeek, firstCalendarMonth, lastCalendarMonth, monthEvents, monthIndex } from "@/lib/calendar";
 import { applyHref } from "@/lib/apply";
 import { calName, dayLetter, weekLabel, weekNote } from "@/lib/i18n";
 
@@ -25,7 +25,17 @@ function Slot({ href, time, note, label }) {
   return href ? <Link href={href}>{body}</Link> : <div>{body}</div>;
 }
 
-function WeekView({ lang, dateQuery }) {
+function WeekView({ lang, t, dateQuery, today }) {
+  // 주간 탭에 이번 주 해당 일정의 주차를 붙인다. 주차가 없는 일정은 이름만 보여 준다.
+  const weekStart = mondayOf(today);
+  const weekEnd = shiftDay(weekStart, 6);
+  const weekNoFor = (item, day) => {
+    const kind = item.id === "giro" ? "special" : item.name === "특강" ? "special" : item.name === "쁘락" ? "practica" : "class";
+    const hit = calendarEvents.find(
+      (event) => event.date >= weekStart && event.date <= weekEnd && event.kind === kind && dayOfWeek(event.date) === day,
+    );
+    return hit?.weekNo || null;
+  };
   return (
     <ul className="week-schedule">
       {WEEK_ORDER.filter((day) => weekPlan.some((item) => item.day === day)).map((day) => (
@@ -34,20 +44,38 @@ function WeekView({ lang, dateQuery }) {
           <div className="week-slots">
             {weekPlan
               .filter((item) => item.day === day)
-              .map((item) => (
-                <Slot
-                  key={item.name}
-                  href={item.id ? `/classes/${item.id}${dateQuery}` : item.href}
-                  time={item.time}
-                  note={weekNote(item, lang)}
-                  label={weekLabel(item, lang)}
-                />
-              ))}
+              .map((item) => {
+                const weekNo = weekNoFor(item, day);
+                const name = weekLabel(item, lang);
+                return (
+                  <Slot
+                    key={item.name}
+                    href={item.id ? `/classes/${item.id}${dateQuery}` : item.href}
+                    time={item.time}
+                    note={weekNote(item, lang)}
+                    label={weekNo ? `${name} · ${t("weekUnit")(weekNo)}` : name}
+                  />
+                );
+              })}
           </div>
         </li>
       ))}
     </ul>
   );
+}
+
+/** 그 날이 속한 주(월~일)의 월요일. */
+function mondayOf(iso) {
+  const d = new Date(`${iso}T00:00:00`);
+  const dow = d.getDay();
+  d.setDate(d.getDate() + (dow === 0 ? -6 : 1 - dow));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function shiftDay(iso, days) {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function monthLabel(lang, year, month) {
@@ -163,28 +191,33 @@ function MonthView({ lang, t, today }) {
   return (
     <div className="cal">
       <div className="cal-head">
-        <button
-          type="button"
-          className="cal-nav"
-          aria-label={t("monthPrev")}
-          disabled={index <= firstCalendarMonth}
-          onClick={() => go(-1)}
-        >
-          ‹
-        </button>
-        <div className="cal-title">
-          <strong>{monthLabel(lang, year, month)}</strong>
-          {index > current ? <span className="cal-soon">{t("calSoon")}</span> : null}
+        <div className="cal-brand">
+          <img src="/wordmark-color.png" alt="BAILAMOS TANGO" />
         </div>
-        <button
-          type="button"
-          className="cal-nav"
-          aria-label={t("monthNext")}
-          disabled={index >= lastCalendarMonth}
-          onClick={() => go(1)}
-        >
-          ›
-        </button>
+        <div className="cal-month">
+          <button
+            type="button"
+            className="cal-nav"
+            aria-label={t("monthPrev")}
+            disabled={index <= firstCalendarMonth}
+            onClick={() => go(-1)}
+          >
+            ‹
+          </button>
+          <strong className="cal-month-text">{monthLabel(lang, year, month)}</strong>
+          <button
+            type="button"
+            className="cal-nav"
+            aria-label={t("monthNext")}
+            disabled={index >= lastCalendarMonth}
+            onClick={() => go(1)}
+          >
+            ›
+          </button>
+        </div>
+        <span className="cal-head-num" aria-hidden="true">
+          {String(month).padStart(2, "0")}
+        </span>
       </div>
 
       <div className="cal-grid">
@@ -214,6 +247,8 @@ function MonthView({ lang, t, today }) {
                 const items = byDate.get(iso) || [];
                 const day = Number(iso.slice(8));
                 const dow = new Date(`${iso}T00:00:00`).getDay();
+                // 개강 배지는 그날이 오기 전이면 '개강 예정', 당일·지난 뒤에는 '개강'.
+                const opening = items.find((item) => item.opening);
                 // 지난 날짜는 이번 달 안에서만 흐리게 — 지난 달 전체를 흐리게 두지 않는다.
                 const isPast = index === current && iso < today;
                 const chips = items.filter((item) => item.spanStart || item.date === item.end);
@@ -239,15 +274,20 @@ function MonthView({ lang, t, today }) {
                   >
                     <span className="cal-date">
                       <b>{day}</b>
-                      {items.some((item) => item.opening) ? (
-                        <span className="cal-open">{t("calOpen")}</span>
+                      {opening ? (
+                        <span className="cal-open">
+                          {opening.date > today ? t("calOpenSoon") : t("calOpen")}
+                        </span>
                       ) : null}
                     </span>
                     <span className="cal-chips">
                       {chips.slice(0, 2).map((item) => (
                         <span key={`${item.key}-${item.time}-${item.weekNo}`} className={`cal-chip ${item.kind}`}>
                           {item.time ? <span className="cal-chip-time">{item.time.slice(0, 5)}</span> : null}
-                          <b>{eventName(item, lang)}</b>
+                          <b>
+                            {eventName(item, lang)}
+                            {item.weekNo ? ` ${t("weekUnit")(item.weekNo)}` : null}
+                          </b>
                         </span>
                       ))}
                       {chips.length > 2 ? <span className="cal-more">+{chips.length - 2}</span> : null}
@@ -284,6 +324,22 @@ function MonthView({ lang, t, today }) {
       </div>
 
       <p className="cal-hint">{t("calHint")}</p>
+      <div className="cal-foot">
+        <ul className="cal-legend">
+          {[
+            ["class", t("calLegendClass")],
+            ["special", t("calLegendSpecial")],
+            ["practica", t("calLegendPractica")],
+            ["event", t("calLegendEvent")],
+          ].map(([kind, label]) => (
+            <li key={kind}>
+              <i className={kind} aria-hidden="true" />
+              {label}
+            </li>
+          ))}
+        </ul>
+        <p className="cal-studio">{t("calStudio")}</p>
+      </div>
     </div>
   );
 }
@@ -306,7 +362,7 @@ export default function ScheduleTabs({ dateQuery }) {
         ))}
       </div>
       {tab === "week" ? (
-        <WeekView lang={lang} dateQuery={dateQuery} />
+        <WeekView lang={lang} t={t} dateQuery={dateQuery} today={today} />
       ) : (
         <MonthView lang={lang} t={t} today={today} />
       )}
