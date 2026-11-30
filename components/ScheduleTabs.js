@@ -60,10 +60,9 @@ function dayLabel(lang, iso) {
   }).format(new Date(`${iso}T00:00:00`));
 }
 
-function shortDate(lang, iso) {
-  return new Intl.DateTimeFormat(LOCALES[lang] || "ko-KR", { month: "numeric", day: "numeric" }).format(
-    new Date(`${iso}T00:00:00`),
-  );
+/** 여러 날 행사의 기간 표기. 사이트의 다른 날짜 표기(11/8)와 같은 모양으로 쓴다. */
+function shortDate(iso) {
+  return `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 }
 
 /** 한 날의 칸에 들어가는 이름. 예전 이름표(weekLabel)와 달력 이름표(calName)를 함께 쓴다. */
@@ -99,7 +98,7 @@ function DayDetail({ lang, t, date, items, onClose }) {
                 <strong>{eventTitle(item, lang, t)}</strong>
                 <p>
                   {item.from !== item.to
-                    ? t("calPeriod")(shortDate(lang, item.from), shortDate(lang, item.to))
+                    ? t("calPeriod")(shortDate(item.from), shortDate(item.to))
                     : null}
                   {item.from !== item.to && item.place ? " · " : null}
                   {item.place}
