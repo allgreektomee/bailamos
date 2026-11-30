@@ -406,7 +406,7 @@ export default function HomePage({ dateQuery, latestPost }) {
 
       <section className="section" id="week">
         <div className="section-head">
-          <p>This week</p>
+          <p>Weekly · Monthly</p>
           <h2>{t("week")}</h2>
           <i />
         </div>

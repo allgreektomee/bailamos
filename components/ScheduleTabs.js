@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useI18n } from "@/components/Language";
-import { WEEK_ORDER, lastCalendarMonth, monthEvents, resolveToday, weekPlan } from "@/lib/curriculum";
-import { dayLetter, weekLabel } from "@/lib/i18n";
+import { WEEK_ORDER, resolveToday, weekPlan } from "@/lib/curriculum";
+import { firstCalendarMonth, lastCalendarMonth, monthEvents, monthIndex } from "@/lib/calendar";
+import { applyHref } from "@/lib/apply";
+import { calName, dayLetter, weekLabel } from "@/lib/i18n";
 
 const LOCALES = { ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES" };
 
-/** 이번 달 기준으로 지난 달을 몇 달 앞까지 볼 수 있는지. 뒤쪽은 lib/curriculum.js 의 lastCalendarMonth 까지. */
-const BACK = 1;
+const DOW_LABEL = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
 function Slot({ href, time, label }) {
   const body = (
@@ -45,66 +46,239 @@ function WeekView({ lang, dateQuery }) {
   );
 }
 
-function MonthView({ lang, t, today, dateQuery }) {
-  const [thisYear, thisMonth] = today.split("-").map(Number);
-  const [offset, setOffset] = useState(0);
-
-  const index = thisYear * 12 + (thisMonth - 1) + offset;
-  const year = Math.floor(index / 12);
-  const month = (index % 12) + 1;
-
-  const label = new Intl.DateTimeFormat(LOCALES[lang] || "ko-KR", { year: "numeric", month: "long" }).format(
+function monthLabel(lang, year, month) {
+  return new Intl.DateTimeFormat(LOCALES[lang] || "ko-KR", { year: "numeric", month: "long" }).format(
     new Date(year, month - 1, 1),
   );
+}
 
-  // 같은 날 일정은 한 덩어리로 묶는다. 이번 달은 지난 날짜를 감춰 오늘부터 보여 준다.
-  const days = [];
-  monthEvents(year, month)
-    .filter((event) => event.date >= today || offset !== 0)
-    .forEach((event) => {
-      const last = days[days.length - 1];
-      if (last && last.date === event.date) last.items.push(event);
-      else days.push({ date: event.date, dow: event.dow, items: [event] });
-    });
+function dayLabel(lang, iso) {
+  return new Intl.DateTimeFormat(LOCALES[lang] || "ko-KR", {
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+  }).format(new Date(`${iso}T00:00:00`));
+}
 
+function shortDate(lang, iso) {
+  return new Intl.DateTimeFormat(LOCALES[lang] || "ko-KR", { month: "numeric", day: "numeric" }).format(
+    new Date(`${iso}T00:00:00`),
+  );
+}
+
+/** 한 날의 칸에 들어가는 이름. 예전 이름표(weekLabel)와 달력 이름표(calName)를 함께 쓴다. */
+function eventName(item, lang) {
+  const name = calName(item.key, lang);
+  return name === item.key ? weekLabel(item, lang) : name;
+}
+
+function eventTitle(item, lang, t) {
+  let title = eventName(item, lang);
+  if (item.season) title += ` ${t("calSeason")(item.season)}`;
+  if (item.weekNo) title += ` · ${t("weekUnit")(item.weekNo)}`;
+  return title;
+}
+
+function DayDetail({ lang, t, date, items, onClose }) {
   return (
-    <div className="month-view">
-      <div className="month-nav">
-        <button type="button" aria-label={t("monthPrev")} disabled={offset <= -BACK} onClick={() => setOffset(offset - 1)}>
-          ‹
-        </button>
-        <strong>{label}</strong>
-        <button type="button" aria-label={t("monthNext")} disabled={index >= lastCalendarMonth} onClick={() => setOffset(offset + 1)}>
-          ›
+    <div className="cal-detail" key={date}>
+      <div className="cal-detail-head">
+        <strong>{dayLabel(lang, date)}</strong>
+        <button type="button" className="cal-detail-close" aria-label={t("calClose")} onClick={onClose}>
+          ×
         </button>
       </div>
-      {days.length === 0 ? (
-        <p className="month-empty">{t("monthEmpty")}</p>
+      {items.length === 0 ? (
+        <p className="cal-detail-empty">{t("calNoEvent")}</p>
       ) : (
-        <ul className="month-list">
-          {days.map((day) => (
-            <li
-              key={day.date}
-              className={`month-day${day.dow === "일" ? " sun" : day.dow === "토" ? " sat" : ""}${day.date < today ? " past" : ""}${day.date === today ? " today" : ""}`}
-            >
-              <div className="month-date">
-                <b>{Number(day.date.slice(8))}</b>
-                <span>{day.date === today ? t("todayMark") : dayLetter(lang, day.dow)}</span>
-              </div>
-              <div className="week-slots">
-                {day.items.map((item) => (
-                  <Slot
-                    key={`${item.date}-${item.name}`}
-                    href={item.id ? `/classes/${item.id}${dateQuery}` : item.href}
-                    time={item.time}
-                    label={`${weekLabel(item, lang)}${item.weekNo ? ` · ${t("weekUnit")(item.weekNo)}` : ""}${item.place ? ` @ ${item.place}` : ""}`}
-                  />
-                ))}
+        <ul className="cal-detail-list">
+          {items.map((item) => (
+            <li key={`${item.key}-${item.time}-${item.weekNo}`} className={`cal-item ${item.kind}`}>
+              <span className="cal-item-time">{item.time || t("calAllDay")}</span>
+              <div className="cal-item-body">
+                <strong>{eventTitle(item, lang, t)}</strong>
+                <p>
+                  {item.from !== item.to
+                    ? t("calPeriod")(shortDate(lang, item.from), shortDate(lang, item.to))
+                    : null}
+                  {item.from !== item.to && item.place ? " · " : null}
+                  {item.place}
+                </p>
+                {item.href || item.apply ? (
+                  <div className="cal-item-links">
+                    {item.href ? (
+                      <Link href={item.href}>{t("calCourse")}</Link>
+                    ) : null}
+                    {item.apply ? (
+                      <Link href={applyHref(item.apply)} className="primary">
+                        {t("stairApply")}
+                      </Link>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </li>
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+function MonthView({ lang, t, today }) {
+  const [thisYear, thisMonth] = today.split("-").map(Number);
+  const current = monthIndex(thisYear, thisMonth);
+  const [index, setIndex] = useState(current);
+  const [picked, setPicked] = useState(null);
+
+  const year = Math.floor(index / 12);
+  const month = (index % 12) + 1;
+
+  const byDate = new Map();
+  monthEvents(year, month).forEach((item) => {
+    if (!byDate.has(item.date)) byDate.set(item.date, []);
+    byDate.get(item.date).push(item);
+  });
+
+  const lead = new Date(year, month - 1, 1).getDay();
+  const days = new Date(year, month, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < lead; i += 1) cells.push(null);
+  for (let d = 1; d <= days; d += 1) {
+    cells.push(`${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`);
+  }
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+
+  function go(step) {
+    setPicked(null);
+    setIndex(index + step);
+  }
+
+  return (
+    <div className="cal">
+      <div className="cal-head">
+        <button
+          type="button"
+          className="cal-nav"
+          aria-label={t("monthPrev")}
+          disabled={index <= firstCalendarMonth}
+          onClick={() => go(-1)}
+        >
+          ‹
+        </button>
+        <div className="cal-title">
+          <strong>{monthLabel(lang, year, month)}</strong>
+          {index > current ? <span className="cal-soon">{t("calSoon")}</span> : null}
+        </div>
+        <button
+          type="button"
+          className="cal-nav"
+          aria-label={t("monthNext")}
+          disabled={index >= lastCalendarMonth}
+          onClick={() => go(1)}
+        >
+          ›
+        </button>
+      </div>
+
+      <div className="cal-grid">
+        {DOW_LABEL.map((label, i) => (
+          <div
+            key={label}
+            className={`cal-dow${i === 0 ? " sun" : i === 6 ? " sat" : ""}`}
+            aria-hidden="true"
+          >
+            {label}
+          </div>
+        ))}
+
+        {weeks.map((week) => {
+          const showDetail = !!picked && week.includes(picked);
+          return (
+            <Fragment key={week[0] || week.join("|")}>
+              {week.map((iso, column) => {
+                if (!iso) {
+                  return (
+                    <div
+                      key={`blank-${column}`}
+                      className={`cal-cell blank${column === 0 ? " first" : ""}`}
+                    />
+                  );
+                }
+                const items = byDate.get(iso) || [];
+                const day = Number(iso.slice(8));
+                const dow = new Date(`${iso}T00:00:00`).getDay();
+                const isPast = iso < today;
+                const chips = items.filter((item) => item.spanStart || item.date === item.end);
+                const classes = [
+                  "cal-cell",
+                  dow === 0 ? "sun" : "",
+                  dow === 6 ? "sat" : "",
+                  isPast ? "past" : "",
+                  iso === today ? "today" : "",
+                  picked === iso ? "picked" : "",
+                  column === 0 ? "first" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
+                return (
+                  <button
+                    key={iso}
+                    type="button"
+                    className={classes}
+                    aria-expanded={picked === iso}
+                    aria-label={dayLabel(lang, iso)}
+                    onClick={() => items.length && setPicked(picked === iso ? null : iso)}
+                  >
+                    <span className="cal-date">
+                      <b>{day}</b>
+                      {items.some((item) => item.opening) ? (
+                        <span className="cal-open">{t("calOpen")}</span>
+                      ) : null}
+                    </span>
+                    <span className="cal-chips">
+                      {chips.slice(0, 2).map((item) => (
+                        <span key={`${item.key}-${item.time}-${item.weekNo}`} className={`cal-chip ${item.kind}`}>
+                          {item.time ? <span className="cal-chip-time">{item.time.slice(0, 5)}</span> : null}
+                          <b>{eventName(item, lang)}</b>
+                        </span>
+                      ))}
+                      {chips.length > 2 ? <span className="cal-more">+{chips.length - 2}</span> : null}
+                      {items
+                        .filter((item) => !(item.spanStart || item.date === item.end))
+                        .map((item) => (
+                          <span
+                            key={`span-${item.key}`}
+                            className={`cal-span ${item.kind}`}
+                            aria-hidden="true"
+                          />
+                        ))}
+                    </span>
+                    <span className="cal-dots" aria-hidden="true">
+                      {items.slice(0, 4).map((item) => (
+                        <i key={`${item.key}-${item.time}-${item.weekNo}`} className={item.kind} />
+                      ))}
+                    </span>
+                  </button>
+                );
+              })}
+              {showDetail ? (
+                <DayDetail
+                  lang={lang}
+                  t={t}
+                  date={picked}
+                  items={byDate.get(picked) || []}
+                  onClose={() => setPicked(null)}
+                />
+              ) : null}
+            </Fragment>
+          );
+        })}
+      </div>
+
+      <p className="cal-hint">{t("calHint")}</p>
     </div>
   );
 }
@@ -129,7 +303,7 @@ export default function ScheduleTabs({ dateQuery }) {
       {tab === "week" ? (
         <WeekView lang={lang} dateQuery={dateQuery} />
       ) : (
-        <MonthView lang={lang} t={t} today={today} dateQuery={dateQuery} />
+        <MonthView lang={lang} t={t} today={today} />
       )}
     </>
   );
