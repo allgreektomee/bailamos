@@ -5,7 +5,6 @@ import { Fragment, useState } from "react";
 import { useI18n } from "@/components/Language";
 import { WEEK_ORDER, resolveToday, weekPlan } from "@/lib/curriculum";
 import {
-  STUDIO,
   calendarEvents,
   firstCalendarMonth,
   lastCalendarMonth,
@@ -111,20 +110,18 @@ function DayDetail({ lang, t, date, items, onClose }) {
 }
 
 /**
- * 주간 일정. 요일마다 그 주의 회차를 달력 데이터에서 찾아 풀네임과 주차를 붙이고,
- * 요일(또는 수업 줄)을 누르면 월간 달력과 같은 상세 패널이 열린다.
+ * 주간 일정. 요일마다 그 주의 회차를 달력 데이터에서 찾아 이름과 주차를 붙이고,
+ * 각 수업 줄을 누르면 그 과정 페이지로 바로 넘어간다.
  */
-function WeekView({ lang, t, today }) {
+function WeekView({ lang, t, dateQuery, today }) {
   const weekStart = mondayOf(today);
   const weekEnd = shiftDay(weekStart, 6);
   const inWeek = calendarEvents.filter((event) => event.date >= weekStart && event.date <= weekEnd);
-  const [openDay, setOpenDay] = useState(null);
 
   const days = WEEK_ORDER.filter((day) => weekPlan.some((item) => item.day === day));
 
-  const rowsFor = (day) => {
-    const date = shiftDay(weekStart, WEEK_ORDER.indexOf(day));
-    return weekPlan
+  const rowsFor = (day) =>
+    weekPlan
       .filter((item) => item.day === day)
       .map((item) => {
         const hit = inWeek.find((event) => event.key === item.key);
@@ -136,63 +133,45 @@ function WeekView({ lang, t, today }) {
           weekNo: hit?.weekNo ?? null,
           season: hit?.season ?? null,
           href: hit?.href || null,
-          apply: hit?.apply || null,
-          place: hit?.place || STUDIO,
-          date,
         };
       });
-  };
 
   return (
     <ul className="week-schedule">
       {days.map((day) => {
         const rows = rowsFor(day);
-        const open = openDay === day;
-        const date = rows[0]?.date || shiftDay(weekStart, WEEK_ORDER.indexOf(day));
-        const tone = day === "일" ? "sun" : day === "토" ? "sat" : "weekday";
+        const tone = day === "일" ? " sun" : day === "토" ? " sat" : "";
         return (
-          <li key={day} className={`week-day ${tone}${open ? " open" : ""}`}>
-            <button
-              type="button"
-              className="week-day-btn"
-              aria-expanded={open}
-              aria-label={dayLabel(lang, date)}
-              onClick={() => setOpenDay(open ? null : day)}
-            >
+          <li key={day} className={`week-day${tone}`}>
+            <span className="week-day-badge" aria-hidden="true">
               {dayLetter(lang, day)}
-            </button>
+            </span>
             <div className="week-slots">
-              {rows.map((row) => (
-                <button
-                  key={row.key}
-                  type="button"
-                  className={`week-row ${row.kind}`}
-                  aria-expanded={open}
-                  onClick={() => setOpenDay(open ? null : day)}
-                >
-                  <span className="week-time">
-                    {row.time}
-                    {row.note ? <em className="week-note">{weekNote(row, lang)}</em> : null}
-                  </span>
-                  <strong className="week-name">
-                    {weekTitle(row.key, row.season, lang)}
-                    {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
-                  </strong>
-                  <span className="week-plus" aria-hidden="true">
-                    {open ? "−" : "+"}
-                  </span>
-                </button>
-              ))}
+              {rows.map((row) => {
+                const body = (
+                  <>
+                    <span className="week-time">
+                      {row.time}
+                      {row.note ? <em className="week-note">{weekNote(row, lang)}</em> : null}
+                    </span>
+                    <strong className="week-name">
+                      {weekTitle(row.key, row.season, lang)}
+                      {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
+                    </strong>
+                  </>
+                );
+                const href = row.href ? `${row.href}${dateQuery || ""}` : null;
+                return href ? (
+                  <Link key={row.key} href={href} className={`week-row ${row.kind}`}>
+                    {body}
+                  </Link>
+                ) : (
+                  <div key={row.key} className={`week-row ${row.kind}`}>
+                    {body}
+                  </div>
+                );
+              })}
             </div>
-            {open ? (
-              <DayDetail
-                lang={lang}
-                t={t}
-                date={date}
-                items={rows.map((row) => ({ ...row, from: row.date, to: row.date }))}
-                onClose={() => setOpenDay(null)}
-              />
-            ) : null}
           </li>
         );
       })}
@@ -321,7 +300,9 @@ function MonthView({ lang, t, today }) {
                   const day = Number(iso.slice(8));
                   const dow = new Date(`${iso}T00:00:00`).getDay();
                   // 개강 배지는 그날이 오기 전이면 '개강 예정', 당일·지난 뒤에는 '개강'.
+                  // 가이드 쁘락띠까는 개강 대신 패키지 신청이 열려 있는 1~3주차에 '패키지ON'.
                   const opening = items.find((item) => item.opening);
+                  const packageOn = items.find((item) => item.packageOn);
                   // 지난 날짜는 이번 달 안에서만 흐리게 — 지난 달 전체를 흐리게 두지 않는다.
                   const isPast = index === current && iso < today;
                   const chips = items.filter((item) => {
@@ -359,6 +340,7 @@ function MonthView({ lang, t, today }) {
                             {opening.date > today ? t("calOpenSoon") : t("calOpen")}
                           </span>
                         ) : null}
+                        {packageOn ? <span className="cal-package">{t("calPackage")}</span> : null}
                       </span>
                       <span className="cal-chips">
                         {covered ? (
@@ -395,7 +377,7 @@ function MonthView({ lang, t, today }) {
                 {bands.map((band, order) => (
                   <span
                     key={band.key}
-                    className={`cal-band ${band.kind}`}
+                    className={`cal-band ${band.kind}${band.span <= 2 ? " tight" : ""}`}
                     style={{
                       gridColumn: `${band.start + 1} / span ${band.span}`,
                       marginTop: `calc(var(--cal-band-top) + var(--cal-band-step) * ${order})`,
