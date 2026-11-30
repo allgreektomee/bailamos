@@ -6,16 +6,19 @@ import { useI18n } from "@/components/Language";
 import { WEEK_ORDER, resolveToday, weekPlan } from "@/lib/curriculum";
 import { firstCalendarMonth, lastCalendarMonth, monthEvents, monthIndex } from "@/lib/calendar";
 import { applyHref } from "@/lib/apply";
-import { calName, dayLetter, weekLabel } from "@/lib/i18n";
+import { calName, dayLetter, weekLabel, weekNote } from "@/lib/i18n";
 
 const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES" };
 
 const DOW_LABEL = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
-function Slot({ href, time, label }) {
+function Slot({ href, time, note, label }) {
   const body = (
     <>
-      <span>{time}</span>
+      <span>
+        {time}
+        {note ? <em className="week-note">{note}</em> : null}
+      </span>
       <strong>{label}</strong>
     </>
   );
@@ -36,6 +39,7 @@ function WeekView({ lang, dateQuery }) {
                   key={item.name}
                   href={item.id ? `/classes/${item.id}${dateQuery}` : item.href}
                   time={item.time}
+                  note={weekNote(item, lang)}
                   label={weekLabel(item, lang)}
                 />
               ))}
@@ -96,6 +100,7 @@ function DayDetail({ lang, t, date, items, onClose }) {
               <span className="cal-item-time">{item.time || t("calAllDay")}</span>
               <div className="cal-item-body">
                 <strong>{eventTitle(item, lang, t)}</strong>
+                {item.note ? <p className="cal-item-note">{weekNote(item, lang)}</p> : null}
                 <p>
                   {item.from !== item.to
                     ? t("calPeriod")(shortDate(item.from), shortDate(item.to))

@@ -1403,6 +1403,16 @@ a.inquire-btn { text-decoration: none; }
 }
 /* 시간은 왼쪽 그대로, 수업 이름만 남은 칸 가운데 */
 .week-slots strong { flex: 1; text-align: center; font-size: calc(15px * var(--ts, 1)); font-weight: 500; }
+/* 시간 아래 한 줄 덧붙임(예: 중급 뒤 21:30까지 쁘락) */
+.week-slots em.week-note {
+  display: block;
+  margin-top: 1px;
+  color: var(--accent);
+  font-size: calc(11px * var(--ts, 1));
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
 .week-slots a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
 .gather-grid {
   display: grid;
@@ -2164,6 +2174,16 @@ fieldset.apply-field { display: block; }
 .cal-item.event .cal-item-time { color: #b6540d; }
 .cal-item-body strong { display: block; font-size: calc(14.5px * var(--ts, 1)); font-weight: 600; line-height: 1.45; }
 .cal-item-body p { margin: 3px 0 0; color: var(--muted); font-size: calc(12px * var(--ts, 1)); }
+.cal-item-body p.cal-item-note {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f3edff;
+  color: #5a21c9;
+  font-size: calc(11.5px * var(--ts, 1));
+  font-weight: 600;
+}
 .cal-item-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
 .cal-item-links a {
   padding: 6px 13px;
