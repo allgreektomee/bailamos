@@ -1367,14 +1367,30 @@ a.inquire-btn { text-decoration: none; }
   font-family: "Gowun Dodum", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
 }
 .week-day {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 2px 12px;
-  align-items: start;
   padding: 14px 0;
   border-top: 1px solid #ece2fb;
 }
 .week-day:first-child { padding-top: 0; border-top: 0; }
+/* 요일 블록 전체(배지 + 수업 줄)가 버튼이다. 누르면 그날 수업 전부가 한 패널에 열린다. */
+.week-day-head {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+.week-day-head:hover { background: #faf6ff; }
+.week-day-head:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
+.week-day.open .week-day-head { background: #f6eeff; }
 .week-day-badge {
   display: inline-flex;
   align-items: center;
@@ -1399,20 +1415,9 @@ a.inquire-btn { text-decoration: none; }
   gap: 10px;
   width: 100%;
   padding: 9px 8px 9px 6px;
-  border: 0;
   border-top: 1px dashed #f0e8fb;
-  border-radius: 9px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.16s ease;
 }
 .week-row:first-child { border-top: 0; }
-.week-row:hover { background: #f8f3ff; }
-.week-row.open { background: #f4ecff; }
-.week-row:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 1px; }
 .week-time {
   color: #6f6880;
   font-family: "Bebas Neue", "Gowun Dodum", sans-serif;
@@ -1446,6 +1451,23 @@ a.inquire-btn { text-decoration: none; }
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: none; }
 }
+.week-panel-date {
+  margin: 0 0 9px;
+  color: #3c2b66;
+  font-family: "Jua", "Gowun Dodum", sans-serif;
+  font-size: calc(14.5px * var(--ts, 1));
+  font-weight: 400;
+  line-height: 1.4;
+}
+.week-panel-list { margin: 0; padding: 0; list-style: none; }
+/* 그날 수업 하나하나. 왼쪽 선 색은 달력 범례와 같은 계열로 둔다. */
+.week-panel-item { padding-left: 11px; border-left: 3px solid #e9dff8; }
+.week-panel-item + .week-panel-item { margin-top: 11px; padding-top: 11px; border-top: 1px dashed #e9dff8; }
+.week-panel-item.class { border-left-color: #7c3aed; }
+.week-panel-item.intensive { border-left-color: #5b21b6; }
+.week-panel-item.special { border-left-color: #c026d3; }
+.week-panel-item.practica { border-left-color: #2563eb; }
+.week-panel-item.event { border-left-color: #ea7a1e; }
 .week-panel-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin: 0; }
 .week-panel-when strong {
   color: #3c2b66;
@@ -1491,7 +1513,8 @@ a.inquire-btn { text-decoration: none; }
 .week-hint { margin: 14px 0 0; text-align: center; color: #8b819c; font-size: calc(11.5px * var(--ts, 1)); }
 @media (max-width: 560px) {
   .week-schedule { margin-top: 20px; }
-  .week-day { grid-template-columns: 32px minmax(0, 1fr); gap: 2px 9px; padding: 12px 0; }
+  .week-day { padding: 12px 0; }
+  .week-day-head { grid-template-columns: 32px minmax(0, 1fr); gap: 2px 9px; }
   .week-day-badge { width: 30px; height: 30px; border-radius: 10px; font-size: calc(13px * var(--ts, 1)); }
   .week-slots { gap: 0; }
   .week-row { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; padding: 8px 6px 8px 4px; }
@@ -2266,6 +2289,7 @@ fieldset.apply-field { display: block; }
 }
 .cal-band.event { background: linear-gradient(90deg, #ffcb85 0%, #f7ab4d 100%); color: #7a3605; }
 .cal-band.class { background: linear-gradient(90deg, #d9c2ff 0%, #bd9cf6 100%); color: #45178f; }
+.cal-band.intensive { background: linear-gradient(90deg, #c6abf9 0%, #9c74ee 100%); color: #2a0a63; }
 .cal-band.special { background: linear-gradient(90deg, #fbc8fb 0%, #f29df5 100%); color: #7b1384; }
 .cal-band.practica { background: linear-gradient(90deg, #c8ddff 0%, #9fc2fc 100%); color: #18398f; }
 .cal-band-gap { display: block; flex: none; }
@@ -2306,6 +2330,7 @@ fieldset.apply-field { display: block; }
 /* 칩 글자 중 수업 이름(초급·중급·쁘락띠까…)만 굵고 진하게, 기수·주차는 얇게 둔다. */
 .cal-chip b .chip-main { font-weight: 800; letter-spacing: -0.01em; }
 .cal-chip.class .chip-main { color: #2c0a70; }
+.cal-chip.intensive .chip-main { color: #230a67; }
 .cal-chip.special .chip-main { color: #5d0a66; }
 .cal-chip.practica .chip-main { color: #0d2766; }
 .cal-chip.event .chip-main { color: #5f2b00; }
@@ -2316,8 +2341,10 @@ fieldset.apply-field { display: block; }
   line-height: 1.2;
   opacity: 0.85;
 }
-/* 그룹 수업은 보라, 특강·트레이닝은 초급과 구별되는 마젠타 보라, 쁘락띠까는 파랑, 행사는 주황 */
+/* 정규 수업은 연보라, 인텐시브는 한눈에 구별되는 진보라, 특강은 마젠타 보라,
+   쁘락띠까는 파랑, 공연·대회·행사·해외는 주황 */
 .cal-chip.class { background: #e0ccff; color: #45178f; }
+.cal-chip.intensive { background: #cbb4fa; color: #2f0f7d; }
 .cal-chip.special { background: #fbccfb; color: #7b1384; box-shadow: inset 2px 0 0 rgba(190, 30, 200, 0.72); }
 .cal-chip.practica { background: #cee1ff; color: #18398f; }
 .cal-chip.event { background: #ffdfb8; color: #7f3d04; }
@@ -2376,6 +2403,7 @@ fieldset.apply-field { display: block; }
   line-height: 1.2;
 }
 .cal-item.class .cal-item-time { color: #5b21b6; }
+.cal-item.intensive .cal-item-time { color: #4c1d95; }
 .cal-item.special .cal-item-time { color: #86198f; }
 .cal-item.practica .cal-item-time { color: #1b3ea8; }
 .cal-item.event .cal-item-time { color: #9a4407; }
@@ -2430,10 +2458,11 @@ fieldset.apply-field { display: block; }
   font-size: calc(11.5px * var(--ts, 1));
 }
 .cal-legend i { width: 10px; height: 10px; border-radius: 4px; }
-.cal-legend i.class { background: #6d28d9; }
-.cal-legend i.special { background: #be1ac2; }
-.cal-legend i.practica { background: #1d4ed8; }
-.cal-legend i.event { background: #e05f00; }
+.cal-legend i.class { background: #7c3aed; }
+.cal-legend i.intensive { background: #5b21b6; }
+.cal-legend i.special { background: #c026d3; }
+.cal-legend i.practica { background: #2563eb; }
+.cal-legend i.event { background: #ea7a1e; }
 .cal-studio { margin: 0; color: #8b819c; font-size: calc(11.5px * var(--ts, 1)); letter-spacing: 0.01em; }
 
 /* 좁은 화면: 칸에도 일정 이름을 글자로 보여 주고, 날짜를 눌러 아래 패널에서 전체 내용을 본다. */

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { useI18n } from "@/components/Language";
 import { WEEK_ORDER, resolveToday, weekPlan } from "@/lib/curriculum";
 import {
@@ -120,13 +120,14 @@ function DayDetail({ lang, t, date, items, onClose }) {
 
 /**
  * 주간 일정. 평소에는 요일 배지 + 시간 + 수업명만 있는 단정한 목록이고,
- * 수업 줄을 누르면 그 자리에서 날짜·시간·장소·안내와 '과정 보기'·'신청' 버튼이 열린다.
+ * 요일 블록(배지나 아무 수업 줄)을 누르면 그날 수업 전부가 한 패널에 날짜·시간·장소·
+ * 안내와 '과정 보기'·'신청' 버튼까지 함께 열린다. 다시 누르면 접힌다.
  */
 function WeekView({ lang, t, dateQuery, today }) {
   const weekStart = mondayOf(today);
   const weekEnd = shiftDay(weekStart, 6);
   const inWeek = calendarEvents.filter((event) => event.date >= weekStart && event.date <= weekEnd);
-  const [openId, setOpenId] = useState(null);
+  const [openDay, setOpenDay] = useState(null);
 
   const days = WEEK_ORDER.filter((day) => weekPlan.some((item) => item.day === day));
 
@@ -156,60 +157,68 @@ function WeekView({ lang, t, dateQuery, today }) {
         {days.map((day) => {
           const rows = rowsFor(day);
           const tone = day === "일" ? " sun" : day === "토" ? " sat" : "";
+          const open = openDay === day;
           return (
-            <li key={day} className={`week-day${tone}`}>
-              <span className="week-day-badge" aria-hidden="true">
-                {dayLetter(lang, day)}
-              </span>
-              <div className="week-slots">
-                {rows.map((row) => {
-                  const id = `${day}-${row.key}`;
-                  const open = openId === id;
-                  return (
-                    <Fragment key={row.key}>
-                      <button
-                        type="button"
-                        className={`week-row ${row.kind}${open ? " open" : ""}`}
-                        aria-expanded={open}
-                        onClick={() => setOpenId(open ? null : id)}
-                      >
-                        <span className="week-time">
-                          {row.time}
-                          {row.note ? <em className="week-note">{weekNote(row, lang)}</em> : null}
-                        </span>
-                        <strong className="week-name">
-                          {weekTitle(row.key, row.season, lang)}
-                          {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
-                        </strong>
-                      </button>
-                      {open ? (
-                        <div className="week-panel">
-                          <p className="week-panel-when">
-                            <strong>{dayLabel(lang, row.date)}</strong>
-                            <span>{row.time}</span>
-                          </p>
-                          <p className="week-panel-where">
-                            {row.place === STUDIO ? t("calStudio") : row.place}
-                          </p>
-                          {row.note ? <p className="week-panel-note">{weekNote(row, lang)}</p> : null}
-                          {row.href || row.apply ? (
-                            <div className="week-panel-links">
-                              {row.href ? (
-                                <Link href={`${row.href}${dateQuery || ""}`}>{t("calCourse")}</Link>
-                              ) : null}
-                              {row.apply ? (
-                                <Link href={applyHref(row.apply)} className="primary">
-                                  {t("stairApply")}
-                                </Link>
-                              ) : null}
-                            </div>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </Fragment>
-                  );
-                })}
-              </div>
+            <li key={day} className={`week-day${tone}${open ? " open" : ""}`}>
+              <button
+                type="button"
+                className="week-day-head"
+                aria-expanded={open}
+                aria-label={dayLabel(lang, rows[0].date)}
+                onClick={() => setOpenDay(open ? null : day)}
+              >
+                <span className="week-day-badge" aria-hidden="true">
+                  {dayLetter(lang, day)}
+                </span>
+                <span className="week-slots">
+                  {rows.map((row) => (
+                    <span key={row.key} className={`week-row ${row.kind}`}>
+                      <span className="week-time">
+                        {row.time}
+                        {row.note ? <em className="week-note">{weekNote(row, lang)}</em> : null}
+                      </span>
+                      <strong className="week-name">
+                        {weekTitle(row.key, row.season, lang)}
+                        {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
+                      </strong>
+                    </span>
+                  ))}
+                </span>
+              </button>
+              {open ? (
+                <div className="week-panel">
+                  <p className="week-panel-date">{dayLabel(lang, rows[0].date)}</p>
+                  <ul className="week-panel-list">
+                    {rows.map((row) => (
+                      <li key={row.key} className={`week-panel-item ${row.kind}`}>
+                        <p className="week-panel-when">
+                          <strong>
+                            {weekTitle(row.key, row.season, lang)}
+                            {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
+                          </strong>
+                          <span>{row.time}</span>
+                        </p>
+                        {row.note ? <p className="week-panel-note">{weekNote(row, lang)}</p> : null}
+                        <p className="week-panel-where">
+                          {row.place === STUDIO ? t("calStudio") : row.place}
+                        </p>
+                        {row.href || row.apply ? (
+                          <div className="week-panel-links">
+                            {row.href ? (
+                              <Link href={`${row.href}${dateQuery || ""}`}>{t("calCourse")}</Link>
+                            ) : null}
+                            {row.apply ? (
+                              <Link href={applyHref(row.apply)} className="primary">
+                                {t("stairApply")}
+                              </Link>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </li>
           );
         })}
@@ -390,7 +399,7 @@ function MonthView({ lang, t, today }) {
                             aria-hidden="true"
                           />
                         ) : null}
-                        {chips.slice(0, 2).map((item) => {
+                        {chips.slice(0, 3).map((item) => {
                           const name = eventName(item, lang);
                           const main = calMain(item.key, lang);
                           const parts = splitMain(name, main);
@@ -418,7 +427,7 @@ function MonthView({ lang, t, today }) {
                             </span>
                           );
                         })}
-                        {chips.length > 2 ? <span className="cal-more">+{chips.length - 2}</span> : null}
+                        {chips.length > 3 ? <span className="cal-more">+{chips.length - 3}</span> : null}
                       </span>
                       <span className="cal-dots" aria-hidden="true">
                         {items.slice(0, 4).map((item) => (
@@ -461,6 +470,7 @@ function MonthView({ lang, t, today }) {
         <ul className="cal-legend">
           {[
             ["class", t("calLegendClass")],
+            ["intensive", t("calLegendIntensive")],
             ["special", t("calLegendSpecial")],
             ["practica", t("calLegendPractica")],
             ["event", t("calLegendEvent")],
