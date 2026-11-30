@@ -8,7 +8,7 @@ import { firstCalendarMonth, lastCalendarMonth, monthEvents, monthIndex } from "
 import { applyHref } from "@/lib/apply";
 import { calName, dayLetter, weekLabel } from "@/lib/i18n";
 
-const LOCALES = { ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES" };
+const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES" };
 
 const DOW_LABEL = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
@@ -210,7 +210,8 @@ function MonthView({ lang, t, today }) {
                 const items = byDate.get(iso) || [];
                 const day = Number(iso.slice(8));
                 const dow = new Date(`${iso}T00:00:00`).getDay();
-                const isPast = iso < today;
+                // 지난 날짜는 이번 달 안에서만 흐리게 — 지난 달 전체를 흐리게 두지 않는다.
+                const isPast = index === current && iso < today;
                 const chips = items.filter((item) => item.spanStart || item.date === item.end);
                 const classes = [
                   "cal-cell",
