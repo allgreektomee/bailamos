@@ -280,16 +280,16 @@ function MonthView({ lang, t, today }) {
           const showDetail = !!picked && week.includes(picked);
 
           // 여러 날 일정은 그 주에 걸친 칸을 가로지르는 막대로 그린다(일~토 경계에서 끊긴다).
-          // 이어지는 주의 조각에도 이름을 달아, 일요일 한 칸에서도 이름이 보이게 한다.
-          const bands = [];
+          // 막대가 한 칸짜리로 남는 조각(이어지는 주의 일요일 등)은 그 칸의 일정 칩으로 보여 준다.
+          const segments = [];
           week.forEach((iso, column) => {
             if (!iso) return;
             (byDate.get(iso) || []).forEach((item) => {
               if (item.from === item.to) return;
-              const found = bands.find((band) => band.key === item.key);
+              const found = segments.find((segment) => segment.key === item.key);
               if (found) found.span = column - found.start + 1;
               else
-                bands.push({
+                segments.push({
                   key: item.key,
                   kind: item.kind,
                   start: column,
@@ -298,6 +298,10 @@ function MonthView({ lang, t, today }) {
                 });
             });
           });
+          const bands = segments.filter((segment) => segment.span > 1);
+          const singleSegments = new Map(
+            segments.filter((segment) => segment.span === 1).map((segment) => [segment.key, segment]),
+          );
           const bandKeys = new Set(bands.map((band) => band.key));
 
           return (
@@ -320,9 +324,12 @@ function MonthView({ lang, t, today }) {
                   const opening = items.find((item) => item.opening);
                   // 지난 날짜는 이번 달 안에서만 흐리게 — 지난 달 전체를 흐리게 두지 않는다.
                   const isPast = index === current && iso < today;
-                  const chips = items.filter(
-                    (item) => (item.spanStart || item.date === item.end) && !bandKeys.has(item.key),
-                  );
+                  const chips = items.filter((item) => {
+                    if (bandKeys.has(item.key)) return false;
+                    if (item.from === item.to) return true;
+                    // 한 칸짜리 조각은 그 칸에서 이름을 단다.
+                    return singleSegments.get(item.key)?.start === column;
+                  });
                   const covered = bands.filter((band) => band.start <= column && column < band.start + band.span).length;
                   const classes = [
                     "cal-cell",
@@ -388,7 +395,7 @@ function MonthView({ lang, t, today }) {
                 {bands.map((band, order) => (
                   <span
                     key={band.key}
-                    className={`cal-band ${band.kind}${band.span === 1 ? " single" : ""}`}
+                    className={`cal-band ${band.kind}`}
                     style={{
                       gridColumn: `${band.start + 1} / span ${band.span}`,
                       marginTop: `calc(var(--cal-band-top) + var(--cal-band-step) * ${order})`,

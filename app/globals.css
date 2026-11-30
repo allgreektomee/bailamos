@@ -2219,14 +2219,6 @@ fieldset.apply-field { display: block; }
 .cal-band.class { background: linear-gradient(90deg, #ece0ff 0%, #dcc8fb 100%); color: #5b21b6; }
 .cal-band.special { background: linear-gradient(90deg, #fbe1fd 0%, #f6c9f7 100%); color: #a21caf; }
 .cal-band.practica { background: linear-gradient(90deg, #e0edff 0%, #c9ddff 100%); color: #1d4ed8; }
-/* 한 칸짜리 조각(이어지는 주의 일요일 등)은 두 줄까지 접어 이름을 다 보여 준다. */
-.cal-band.single {
-  align-items: flex-start;
-  padding: 2px 5px;
-  font-size: calc(9.5px * var(--ts, 1));
-  line-height: 1.05;
-  white-space: normal;
-}
 .cal-band-gap { display: block; flex: none; }
 
 .cal-chips { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -2409,11 +2401,10 @@ fieldset.apply-field { display: block; }
   .cal-cell.today .cal-date b { width: 19px; height: 19px; font-size: calc(11px * var(--ts, 1)); }
   .cal-open { padding: 0 3px; border-radius: 6px; font-size: calc(7px * var(--ts, 1)); letter-spacing: 0; line-height: 1.5; }
   .cal-band { height: 17px; margin: 0 2px; padding: 0 4px; font-size: calc(8px * var(--ts, 1)); }
-  .cal-band.single { height: auto; max-height: 34px; padding: 1px 3px; font-size: calc(7.5px * var(--ts, 1)); line-height: 1.12; }
   .cal-chips { display: flex; gap: 2px; }
   .cal-chip { padding: 1px 3px 2px; border-radius: 5px; gap: 0; }
   .cal-chip-time { display: none; }
-  .cal-chip b { max-height: 2.5em; font-size: calc(9px * var(--ts, 1)); line-height: 1.25; }
+  .cal-chip b { max-height: 3.6em; font-size: calc(9px * var(--ts, 1)); line-height: 1.2; }
   .cal-chip-week { font-size: calc(8px * var(--ts, 1)); }
   .cal-more { padding-left: 1px; font-size: calc(8.5px * var(--ts, 1)); }
   .cal-detail { padding: 12px 12px 14px; }
