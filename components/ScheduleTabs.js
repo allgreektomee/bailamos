@@ -65,6 +65,19 @@ function splitMain(name, main) {
   return { before: name.slice(0, at), after: name.slice(at + main.length) };
 }
 
+/** 주간 일정 제목에서 수업 이름(중급·인텐시브·쁘락띠까…)만 달력 칩처럼 굵고 진하게 그린다. */
+function MainText({ title, main }) {
+  const parts = splitMain(title, main);
+  if (!parts) return title;
+  return (
+    <>
+      {parts.before}
+      <span className="week-main">{main}</span>
+      {parts.after}
+    </>
+  );
+}
+
 function eventTitle(item, lang, t) {
   let title = eventName(item, lang);
   if (item.key !== "practica" && item.season) title += ` ${t("calSeason")(item.season)}`;
@@ -99,7 +112,7 @@ function DayDetail({ lang, t, date, items, onClose }) {
                   {item.from !== item.to && item.place ? " · " : null}
                   {item.place}
                 </p>
-                {item.href || item.apply ? (
+                {item.key !== "beginner-practica" && (item.href || item.apply) ? (
                   <div className="cal-item-links">
                     {item.href ? <Link href={item.href}>{t("calCourse")}</Link> : null}
                     {item.apply ? (
@@ -178,7 +191,7 @@ function WeekView({ lang, t, dateQuery, today }) {
                         {row.note ? <em className="week-note">{weekNote(row, lang)}</em> : null}
                       </span>
                       <strong className="week-name">
-                        {weekTitle(row.key, row.season, lang)}
+                        <MainText title={weekTitle(row.key, row.season, lang)} main={calMain(row.key, lang)} />
                         {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
                       </strong>
                     </span>
@@ -193,7 +206,10 @@ function WeekView({ lang, t, dateQuery, today }) {
                       <li key={row.key} className={`week-panel-item ${row.kind}`}>
                         <p className="week-panel-when">
                           <strong>
-                            {weekTitle(row.key, row.season, lang)}
+                            <MainText
+                              title={weekTitle(row.key, row.season, lang)}
+                              main={calMain(row.key, lang)}
+                            />
                             {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
                           </strong>
                           <span>{row.time}</span>
@@ -202,7 +218,7 @@ function WeekView({ lang, t, dateQuery, today }) {
                         <p className="week-panel-where">
                           {row.place === STUDIO ? t("calStudio") : row.place}
                         </p>
-                        {row.href || row.apply ? (
+                        {row.key !== "beginner-practica" && (row.href || row.apply) ? (
                           <div className="week-panel-links">
                             {row.href ? (
                               <Link href={`${row.href}${dateQuery || ""}`}>{t("calCourse")}</Link>
