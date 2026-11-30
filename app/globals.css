@@ -2090,9 +2090,9 @@ fieldset.apply-field { display: block; }
   color: #fff;
   text-align: center;
   font-family: "Bebas Neue", sans-serif;
-  font-size: calc(16px * var(--ts, 1));
+  font-size: calc(18px * var(--ts, 1));
   font-weight: 400;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   line-height: 1.1;
   text-shadow: 0 1px 2px rgba(64, 36, 118, 0.34);
   box-shadow: 0 2px 7px rgba(96, 62, 168, 0.16);
@@ -2393,7 +2393,7 @@ fieldset.apply-field { display: block; }
   .cal-month-text { min-width: 0; font-size: calc(16px * var(--ts, 1)); }
   .cal-nav { width: 29px; height: 29px; font-size: calc(15px * var(--ts, 1)); }
   .cal-dows { gap: 3px; margin: 0 0 6px; }
-  .cal-dow { padding: 7px 0; border-radius: 9px; font-size: calc(13px * var(--ts, 1)); letter-spacing: 0.04em; }
+  .cal-dow { padding: 8px 0; border-radius: 10px; font-size: calc(14px * var(--ts, 1)); letter-spacing: 0.03em; }
   .cal-grid { border-radius: 12px; }
   .cal-cell { min-height: 68px; padding: 4px 3px 5px; gap: 3px; }
   .cal-date { min-height: 17px; gap: 2px; flex-wrap: wrap; }
