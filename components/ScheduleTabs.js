@@ -4,67 +4,21 @@ import Link from "next/link";
 import { Fragment, useState } from "react";
 import { useI18n } from "@/components/Language";
 import { WEEK_ORDER, resolveToday, weekPlan } from "@/lib/curriculum";
-import { calendarEvents, dayOfWeek, firstCalendarMonth, lastCalendarMonth, monthEvents, monthIndex } from "@/lib/calendar";
+import {
+  STUDIO,
+  calendarEvents,
+  firstCalendarMonth,
+  lastCalendarMonth,
+  monthEvents,
+  monthIndex,
+} from "@/lib/calendar";
 import { applyHref } from "@/lib/apply";
-import { calName, dayLetter, weekLabel, weekNote } from "@/lib/i18n";
+import { calName, dayLetter, practicaName, weekNote, weekTitle } from "@/lib/i18n";
 
 const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES" };
 
 const DOW_LABEL = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
-function Slot({ href, time, note, label }) {
-  const body = (
-    <>
-      <span>
-        {time}
-        {note ? <em className="week-note">{note}</em> : null}
-      </span>
-      <strong>{label}</strong>
-    </>
-  );
-  return href ? <Link href={href}>{body}</Link> : <div>{body}</div>;
-}
-
-function WeekView({ lang, t, dateQuery, today }) {
-  // 주간 탭에 이번 주 해당 일정의 주차를 붙인다. 주차가 없는 일정은 이름만 보여 준다.
-  const weekStart = mondayOf(today);
-  const weekEnd = shiftDay(weekStart, 6);
-  const weekNoFor = (item, day) => {
-    const kind = item.id === "giro" ? "special" : item.name === "특강" ? "special" : item.name === "쁘락" ? "practica" : "class";
-    const hit = calendarEvents.find(
-      (event) => event.date >= weekStart && event.date <= weekEnd && event.kind === kind && dayOfWeek(event.date) === day,
-    );
-    return hit?.weekNo || null;
-  };
-  return (
-    <ul className="week-schedule">
-      {WEEK_ORDER.filter((day) => weekPlan.some((item) => item.day === day)).map((day) => (
-        <li key={day} className={`week-day${day === "일" ? " sun" : day === "토" ? " sat" : ""}`}>
-          <b>{dayLetter(lang, day)}</b>
-          <div className="week-slots">
-            {weekPlan
-              .filter((item) => item.day === day)
-              .map((item) => {
-                const weekNo = weekNoFor(item, day);
-                const name = weekLabel(item, lang);
-                return (
-                  <Slot
-                    key={item.name}
-                    href={item.id ? `/classes/${item.id}${dateQuery}` : item.href}
-                    time={item.time}
-                    note={weekNote(item, lang)}
-                    label={weekNo ? `${name} · ${t("weekUnit")(weekNo)}` : name}
-                  />
-                );
-              })}
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** 그 날이 속한 주(월~일)의 월요일. */
 function mondayOf(iso) {
   const d = new Date(`${iso}T00:00:00`);
   const dow = d.getDay();
@@ -97,19 +51,20 @@ function shortDate(iso) {
   return `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 }
 
-/** 한 날의 칸에 들어가는 이름. 예전 이름표(weekLabel)와 달력 이름표(calName)를 함께 쓴다. */
+/** 달력·주간 일정에 쓰는 일정 이름. 쁘락띠까는 기수까지 붙인 '19번째 가이드 쁘락띠까'다. */
 function eventName(item, lang) {
-  const name = calName(item.key, lang);
-  return name === item.key ? weekLabel(item, lang) : name;
+  if (item.key === "practica") return practicaName(item.season, lang);
+  return calName(item.key, lang);
 }
 
 function eventTitle(item, lang, t) {
   let title = eventName(item, lang);
-  if (item.season) title += ` ${t("calSeason")(item.season)}`;
+  if (item.key !== "practica" && item.season) title += ` ${t("calSeason")(item.season)}`;
   if (item.weekNo) title += ` · ${t("weekUnit")(item.weekNo)}`;
   return title;
 }
 
+/** 한 날의 상세. 월간 달력과 주간 일정이 같은 패널을 함께 쓴다. */
 function DayDetail({ lang, t, date, items, onClose }) {
   return (
     <div className="cal-detail" key={date}>
@@ -138,9 +93,7 @@ function DayDetail({ lang, t, date, items, onClose }) {
                 </p>
                 {item.href || item.apply ? (
                   <div className="cal-item-links">
-                    {item.href ? (
-                      <Link href={item.href}>{t("calCourse")}</Link>
-                    ) : null}
+                    {item.href ? <Link href={item.href}>{t("calCourse")}</Link> : null}
                     {item.apply ? (
                       <Link href={applyHref(item.apply)} className="primary">
                         {t("stairApply")}
@@ -154,6 +107,96 @@ function DayDetail({ lang, t, date, items, onClose }) {
         </ul>
       )}
     </div>
+  );
+}
+
+/**
+ * 주간 일정. 요일마다 그 주의 회차를 달력 데이터에서 찾아 풀네임과 주차를 붙이고,
+ * 요일(또는 수업 줄)을 누르면 월간 달력과 같은 상세 패널이 열린다.
+ */
+function WeekView({ lang, t, today }) {
+  const weekStart = mondayOf(today);
+  const weekEnd = shiftDay(weekStart, 6);
+  const inWeek = calendarEvents.filter((event) => event.date >= weekStart && event.date <= weekEnd);
+  const [openDay, setOpenDay] = useState(null);
+
+  const days = WEEK_ORDER.filter((day) => weekPlan.some((item) => item.day === day));
+
+  const rowsFor = (day) => {
+    const date = shiftDay(weekStart, WEEK_ORDER.indexOf(day));
+    return weekPlan
+      .filter((item) => item.day === day)
+      .map((item) => {
+        const hit = inWeek.find((event) => event.key === item.key);
+        return {
+          key: item.key,
+          kind: hit?.kind || "class",
+          time: item.time,
+          note: item.note || null,
+          weekNo: hit?.weekNo ?? null,
+          season: hit?.season ?? null,
+          href: hit?.href || null,
+          apply: hit?.apply || null,
+          place: hit?.place || STUDIO,
+          date,
+        };
+      });
+  };
+
+  return (
+    <ul className="week-schedule">
+      {days.map((day) => {
+        const rows = rowsFor(day);
+        const open = openDay === day;
+        const date = rows[0]?.date || shiftDay(weekStart, WEEK_ORDER.indexOf(day));
+        const tone = day === "일" ? "sun" : day === "토" ? "sat" : "weekday";
+        return (
+          <li key={day} className={`week-day ${tone}${open ? " open" : ""}`}>
+            <button
+              type="button"
+              className="week-day-btn"
+              aria-expanded={open}
+              aria-label={dayLabel(lang, date)}
+              onClick={() => setOpenDay(open ? null : day)}
+            >
+              {dayLetter(lang, day)}
+            </button>
+            <div className="week-slots">
+              {rows.map((row) => (
+                <button
+                  key={row.key}
+                  type="button"
+                  className={`week-row ${row.kind}`}
+                  aria-expanded={open}
+                  onClick={() => setOpenDay(open ? null : day)}
+                >
+                  <span className="week-time">
+                    {row.time}
+                    {row.note ? <em className="week-note">{weekNote(row, lang)}</em> : null}
+                  </span>
+                  <strong className="week-name">
+                    {weekTitle(row.key, row.season, lang)}
+                    {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
+                  </strong>
+                  <span className="week-plus" aria-hidden="true">
+                    {open ? "−" : "+"}
+                  </span>
+                </button>
+              ))}
+            </div>
+            {open ? (
+              <DayDetail
+                lang={lang}
+                t={t}
+                date={date}
+                items={rows.map((row) => ({ ...row, from: row.date, to: row.date }))}
+                onClose={() => setOpenDay(null)}
+              />
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -220,7 +263,7 @@ function MonthView({ lang, t, today }) {
         </span>
       </div>
 
-      <div className="cal-grid">
+      <div className="cal-dows">
         {DOW_LABEL.map((label, i) => (
           <div
             key={label}
@@ -230,85 +273,132 @@ function MonthView({ lang, t, today }) {
             {label}
           </div>
         ))}
+      </div>
 
+      <div className="cal-grid">
         {weeks.map((week) => {
           const showDetail = !!picked && week.includes(picked);
+
+          // 여러 날 일정은 그 주에 걸친 칸을 가로지르는 막대로 그린다(일~토 경계에서 끊긴다).
+          // 이어지는 주의 조각에도 이름을 달아, 일요일 한 칸에서도 이름이 보이게 한다.
+          const bands = [];
+          week.forEach((iso, column) => {
+            if (!iso) return;
+            (byDate.get(iso) || []).forEach((item) => {
+              if (item.from === item.to) return;
+              const found = bands.find((band) => band.key === item.key);
+              if (found) found.span = column - found.start + 1;
+              else
+                bands.push({
+                  key: item.key,
+                  kind: item.kind,
+                  start: column,
+                  span: 1,
+                  label: eventName(item, lang),
+                });
+            });
+          });
+          const bandKeys = new Set(bands.map((band) => band.key));
+
           return (
-            <Fragment key={week[0] || week.join("|")}>
-              {week.map((iso, column) => {
-                if (!iso) {
-                  return (
-                    <div
-                      key={`blank-${column}`}
-                      className={`cal-cell blank${column === 0 ? " first" : ""}`}
-                    />
+            <div className="cal-week" key={week[0] || week.join("|")}>
+              <div className="cal-week-cells">
+                {week.map((iso, column) => {
+                  if (!iso) {
+                    return (
+                      <div
+                        key={`blank-${column}`}
+                        className={`cal-cell blank${column === 0 ? " first" : ""}`}
+                        style={{ gridRow: 1, gridColumn: column + 1 }}
+                      />
+                    );
+                  }
+                  const items = byDate.get(iso) || [];
+                  const day = Number(iso.slice(8));
+                  const dow = new Date(`${iso}T00:00:00`).getDay();
+                  // 개강 배지는 그날이 오기 전이면 '개강 예정', 당일·지난 뒤에는 '개강'.
+                  const opening = items.find((item) => item.opening);
+                  // 지난 날짜는 이번 달 안에서만 흐리게 — 지난 달 전체를 흐리게 두지 않는다.
+                  const isPast = index === current && iso < today;
+                  const chips = items.filter(
+                    (item) => (item.spanStart || item.date === item.end) && !bandKeys.has(item.key),
                   );
-                }
-                const items = byDate.get(iso) || [];
-                const day = Number(iso.slice(8));
-                const dow = new Date(`${iso}T00:00:00`).getDay();
-                // 개강 배지는 그날이 오기 전이면 '개강 예정', 당일·지난 뒤에는 '개강'.
-                const opening = items.find((item) => item.opening);
-                // 지난 날짜는 이번 달 안에서만 흐리게 — 지난 달 전체를 흐리게 두지 않는다.
-                const isPast = index === current && iso < today;
-                const chips = items.filter((item) => item.spanStart || item.date === item.end);
-                const classes = [
-                  "cal-cell",
-                  dow === 0 ? "sun" : "",
-                  dow === 6 ? "sat" : "",
-                  isPast ? "past" : "",
-                  iso === today ? "today" : "",
-                  picked === iso ? "picked" : "",
-                  column === 0 ? "first" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ");
-                return (
-                  <button
-                    key={iso}
-                    type="button"
-                    className={classes}
-                    aria-expanded={picked === iso}
-                    aria-label={dayLabel(lang, iso)}
-                    onClick={() => items.length && setPicked(picked === iso ? null : iso)}
-                  >
-                    <span className="cal-date">
-                      <b>{day}</b>
-                      {opening ? (
-                        <span className="cal-open">
-                          {opening.date > today ? t("calOpenSoon") : t("calOpen")}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="cal-chips">
-                      {chips.slice(0, 2).map((item) => (
-                        <span key={`${item.key}-${item.time}-${item.weekNo}`} className={`cal-chip ${item.kind}`}>
-                          {item.time ? <span className="cal-chip-time">{item.time.slice(0, 5)}</span> : null}
-                          <b>
-                            {eventName(item, lang)}
-                            {item.weekNo ? ` ${t("weekUnit")(item.weekNo)}` : null}
-                          </b>
-                        </span>
-                      ))}
-                      {chips.length > 2 ? <span className="cal-more">+{chips.length - 2}</span> : null}
-                      {items
-                        .filter((item) => !(item.spanStart || item.date === item.end))
-                        .map((item) => (
+                  const covered = bands.filter((band) => band.start <= column && column < band.start + band.span).length;
+                  const classes = [
+                    "cal-cell",
+                    dow === 0 ? "sun" : "",
+                    dow === 6 ? "sat" : "",
+                    isPast ? "past" : "",
+                    iso === today ? "today" : "",
+                    picked === iso ? "picked" : "",
+                    column === 0 ? "first" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ");
+                  return (
+                    <button
+                      key={iso}
+                      type="button"
+                      className={classes}
+                      aria-expanded={picked === iso}
+                      aria-label={dayLabel(lang, iso)}
+                      style={{ gridRow: 1, gridColumn: column + 1 }}
+                      onClick={() => items.length && setPicked(picked === iso ? null : iso)}
+                    >
+                      <span className="cal-date">
+                        <b>{day}</b>
+                        {opening ? (
+                          <span className="cal-open">
+                            {opening.date > today ? t("calOpenSoon") : t("calOpen")}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="cal-chips">
+                        {covered ? (
                           <span
-                            key={`span-${item.key}`}
-                            className={`cal-span ${item.kind}`}
+                            className="cal-band-gap"
+                            style={{ height: `calc(var(--cal-band-step) * ${covered})` }}
                             aria-hidden="true"
                           />
+                        ) : null}
+                        {chips.slice(0, 2).map((item) => (
+                          <span key={`${item.key}-${item.time}-${item.weekNo}`} className={`cal-chip ${item.kind}`}>
+                            {item.time ? <span className="cal-chip-time">{item.time.slice(0, 5)}</span> : null}
+                            <b>
+                              {eventName(item, lang)}
+                              {item.weekNo && item.key !== "practica"
+                                ? ` ${t("weekUnit")(item.weekNo)}`
+                                : null}
+                            </b>
+                            {item.weekNo && item.key === "practica" ? (
+                              <span className="cal-chip-week">{t("weekUnit")(item.weekNo)}</span>
+                            ) : null}
+                          </span>
                         ))}
-                    </span>
-                    <span className="cal-dots" aria-hidden="true">
-                      {items.slice(0, 4).map((item) => (
-                        <i key={`${item.key}-${item.time}-${item.weekNo}`} className={item.kind} />
-                      ))}
-                    </span>
-                  </button>
-                );
-              })}
+                        {chips.length > 2 ? <span className="cal-more">+{chips.length - 2}</span> : null}
+                      </span>
+                      <span className="cal-dots" aria-hidden="true">
+                        {items.slice(0, 4).map((item) => (
+                          <i key={`${item.key}-${item.time}-${item.weekNo}`} className={item.kind} />
+                        ))}
+                      </span>
+                    </button>
+                  );
+                })}
+                {bands.map((band, order) => (
+                  <span
+                    key={band.key}
+                    className={`cal-band ${band.kind}${band.span === 1 ? " single" : ""}`}
+                    style={{
+                      gridColumn: `${band.start + 1} / span ${band.span}`,
+                      marginTop: `calc(var(--cal-band-top) + var(--cal-band-step) * ${order})`,
+                    }}
+                    aria-hidden="true"
+                  >
+                    {band.label}
+                  </span>
+                ))}
+              </div>
               {showDetail ? (
                 <DayDetail
                   lang={lang}
@@ -318,7 +408,7 @@ function MonthView({ lang, t, today }) {
                   onClose={() => setPicked(null)}
                 />
               ) : null}
-            </Fragment>
+            </div>
           );
         })}
       </div>

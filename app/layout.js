@@ -39,8 +39,9 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* 본문 제목은 나눔명조, 달력·주간 일정은 숫자 Bebas Neue · 한글 Gowun Dodum · 제목 Jua */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Bebas+Neue&family=Gowun+Dodum&family=Jua&display=swap"
           rel="stylesheet"
         />
       </head>
