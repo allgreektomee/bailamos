@@ -386,10 +386,10 @@ export default function HomePage({ dateQuery, latestPost }) {
               controls
               playsInline
               preload="none"
-              poster="/videos/practica-2026-10-25.jpg"
+              poster="/videos/practica-2026-11-22.jpg"
               aria-label={t("practicaVideo")}
             >
-              <source src="/videos/practica-2026-10-25.mp4" type="video/mp4" />
+              <source src="/videos/practica-2026-11-22.mp4" type="video/mp4" />
             </video>
           </li>
           <li className="gather-card" id="inmudang">
