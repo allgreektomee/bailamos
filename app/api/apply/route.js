@@ -41,7 +41,8 @@ export async function POST(request) {
   const payload = {
     course: course.option,
     role: body.role,
-    batch,
+    // 시트의 신청구분 칸에는 패키지를 함께 신청하면 '일반 신청 + 쁘락'처럼 적는다(중상급).
+    batch: withPackage ? `${batch} + 쁘락` : batch,
     package: withPackage ? "쁘락띠까 패키지 함께 신청" : "",
     total,
     name,
