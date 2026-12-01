@@ -306,8 +306,11 @@ function MonthView({ lang, t, today }) {
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
     if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
-    // 스와이프가 끝난 자리의 날짜가 탭으로 처리되지 않도록 한 번 막는다.
+    // 스와이프가 끝난 자리의 날짜가 탭으로 처리되지 않도록 잠깐 막는다.
     swiped.current = true;
+    window.setTimeout(() => {
+      swiped.current = false;
+    }, 500);
     go(dx < 0 ? 1 : -1);
   }
 
