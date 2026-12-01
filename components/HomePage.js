@@ -263,7 +263,12 @@ function PostCard({ post }) {
     <>
       {post.cover ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.cover} alt="" loading="lazy" />
+        <img
+          src={post.cover}
+          alt=""
+          loading="lazy"
+          style={post.coverPos ? { objectPosition: post.coverPos } : undefined}
+        />
       ) : null}
       <span className="blog-card-body">
         <time dateTime={post.date}>{post.date.replaceAll("-", ".")}</time>
@@ -381,10 +386,10 @@ export default function HomePage({ dateQuery, latestPost }) {
               controls
               playsInline
               preload="none"
-              poster="/videos/practica-2026-10-25.jpg"
+              poster="/videos/practica-2026-11-22.jpg"
               aria-label={t("practicaVideo")}
             >
-              <source src="/videos/practica-2026-10-25.mp4" type="video/mp4" />
+              <source src="/videos/practica-2026-11-22.mp4" type="video/mp4" />
             </video>
           </li>
           <li className="gather-card" id="inmudang">

@@ -39,7 +39,12 @@ export default function BlogList({ initialPosts, total }) {
             <Link href={`/blog/${post.slug}`} className="blog-card">
               {post.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={post.cover} alt="" loading="lazy" />
+                <img
+                  src={post.cover}
+                  alt=""
+                  loading="lazy"
+                  style={post.coverPos ? { objectPosition: post.coverPos } : undefined}
+                />
               ) : null}
               <span className="blog-card-body">
                 <time dateTime={post.date}>{post.date.replaceAll("-", ".")}</time>

@@ -60,7 +60,7 @@ export default function ApplyForm({ initialCourse }) {
   function coursePreview(id) {
     if (id === "practica") {
       return {
-        image: "/videos/practica-2026-10-25.jpg",
+        image: "/videos/practica-2026-11-22.jpg",
         position: "center",
         kicker: t("gather"),
         name: t("practicaName"),
