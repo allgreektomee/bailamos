@@ -119,7 +119,12 @@ function Stairs({ items, dateQuery, lang }) {
       {priv ? (
         <Link href={href(priv)} className="stair stair-solo">
           <span className="stair-solo-text">
-            <span className="stair-name">{priv.name}</span>
+            <span className="stair-name">
+              <span className="private-tag" aria-hidden="true">
+                1:1
+              </span>
+              {priv.name}
+            </span>
             <span className="stair-sub">{priv.lead}</span>
           </span>
           <span className="stair-ask">{t("stairAskName")} ›</span>
@@ -175,9 +180,14 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes }) {
       {items.map((item, index) => {
         const course = localizeCourse(item, lang);
         return (
-          <li key={course.id}>
-            <Link href={`/classes/${course.id}${dateQuery}`} className="course-card">
+          <li key={course.id} className={course.private ? "course-private-item" : undefined}>
+            <Link href={`/classes/${course.id}${dateQuery}`} className={`course-card${course.private ? " course-card-private" : ""}`}>
               <div className="course-visual">
+                {course.private ? (
+                  <span className="private-badge" aria-hidden="true">
+                    1:1
+                  </span>
+                ) : null}
                 {course.image ? (
                   <img src={course.image} alt="" style={{ objectPosition: course.imagePosition || "center" }} />
                 ) : (
@@ -317,6 +327,36 @@ export default function HomePage({ dateQuery, latestPost }) {
 
       <OpenNotice lang={lang} />
 
+      <section className="section" id="week">
+        <div className="section-head">
+          <p>Weekly · Monthly</p>
+          <h2>{t("week")}</h2>
+          <i />
+        </div>
+        <p className="section-lead">{t("weekLead")}</p>
+        <ScheduleTabs dateQuery={dateQuery} />
+      </section>
+
+      <section className="section" id="courses">
+        <div className="section-head">
+          <p>Curriculum</p>
+          <h2>{t("courses")}</h2>
+          <i />
+        </div>
+        <p className="section-lead">{t("coursesLead")}</p>
+        <CourseList items={regular} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} />
+      </section>
+
+      <section className="section" id="specials">
+        <div className="section-head">
+          <p>Workshop</p>
+          <h2>{t("specials")}</h2>
+          <i />
+        </div>
+        <p className="section-lead">{t("specialsLead")}</p>
+        <CourseList items={specials} kicker={t("specials")} dateQuery={dateQuery} lang={lang} boxes cover={{ src: "/photos/elly-floral.jpg", position: "center 30%" }} />
+      </section>
+
       <section className="section" id="teachers">
         <div className="section-head">
           <p>Maestros</p>
@@ -338,26 +378,6 @@ export default function HomePage({ dateQuery, latestPost }) {
             </Link>
           </li>
         </ul>
-      </section>
-
-      <section className="section" id="courses">
-        <div className="section-head">
-          <p>Curriculum</p>
-          <h2>{t("courses")}</h2>
-          <i />
-        </div>
-        <p className="section-lead">{t("coursesLead")}</p>
-        <CourseList items={regular} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} />
-      </section>
-
-      <section className="section" id="specials">
-        <div className="section-head">
-          <p>Workshop</p>
-          <h2>{t("specials")}</h2>
-          <i />
-        </div>
-        <p className="section-lead">{t("specialsLead")}</p>
-        <CourseList items={specials} kicker={t("specials")} dateQuery={dateQuery} lang={lang} boxes cover={{ src: "/photos/elly-floral.jpg", position: "center 30%" }} />
       </section>
 
       <section className="section" id="gather">
@@ -407,16 +427,6 @@ export default function HomePage({ dateQuery, latestPost }) {
             <p className="gather-copy">{t("inmuWhen")}</p>
           </li>
         </ul>
-      </section>
-
-      <section className="section" id="week">
-        <div className="section-head">
-          <p>Weekly · Monthly</p>
-          <h2>{t("week")}</h2>
-          <i />
-        </div>
-        <p className="section-lead">{t("weekLead")}</p>
-        <ScheduleTabs dateQuery={dateQuery} />
       </section>
 
       {latestPost ? (
