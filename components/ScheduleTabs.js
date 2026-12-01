@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/components/Language";
 import { WEEK_ORDER, resolveToday, weekPlan } from "@/lib/curriculum";
 import {
@@ -249,6 +249,8 @@ function MonthView({ lang, t, today }) {
   const current = monthIndex(thisYear, thisMonth);
   const [index, setIndex] = useState(current);
   const [picked, setPicked] = useState(null);
+  const touchStart = useRef(null);
+  const swiped = useRef(false);
 
   const year = Math.floor(index / 12);
   const month = (index % 12) + 1;
@@ -271,12 +273,46 @@ function MonthView({ lang, t, today }) {
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
 
   function go(step) {
+    const next = index + step;
+    if (next < firstCalendarMonth || next > lastCalendarMonth) return;
     setPicked(null);
-    setIndex(index + step);
+    setIndex(next);
+  }
+
+  // 모바일에서 달력(헤더·그리드)을 좌우로 스와이프해 이전/다음 달로 넘긴다.
+  // 가로 이동이 50px 이상이면서 세로 이동의 1.2배를 넘을 때만 스와이프로 보고,
+  // 세로 스크롤이나 날짜 탭은 그대로 둔다.
+  function onTouchStart(e) {
+    const touch = e.touches[0];
+    touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    swiped.current = false;
+  }
+
+  // 세로로 더 움직이면 스크롤로 보고 스와이프 후보에서 뺀다(스크롤은 건드리지 않는다).
+  function onTouchMove(e) {
+    const start = touchStart.current;
+    const touch = e.touches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) touchStart.current = null;
+  }
+
+  function onTouchEnd(e) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    const touch = e.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+    // 스와이프가 끝난 자리의 날짜가 탭으로 처리되지 않도록 한 번 막는다.
+    swiped.current = true;
+    go(dx < 0 ? 1 : -1);
   }
 
   return (
-    <div className="cal">
+    <div className="cal" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
       <div className="cal-head">
         <div className="cal-brand">
           <img src="/wordmark-color.png" alt="BAILAMOS TANGO" />
@@ -396,7 +432,13 @@ function MonthView({ lang, t, today }) {
                       aria-expanded={picked === iso}
                       aria-label={dayLabel(lang, iso)}
                       style={{ gridRow: 1, gridColumn: column + 1 }}
-                      onClick={() => items.length && setPicked(picked === iso ? null : iso)}
+                      onClick={() => {
+                        if (swiped.current) {
+                          swiped.current = false;
+                          return;
+                        }
+                        if (items.length) setPicked(picked === iso ? null : iso);
+                      }}
                     >
                       <span className="cal-date">
                         <b>{day}</b>
