@@ -4,6 +4,7 @@ date: 2026-11-20
 time: 17:41
 summary: 바일라모스 땅고 소개와 수업 안내를 한 장에 정리했어요. 수업 과정과 주간 시간표, 강사 소개까지.
 cover: /blog/2026-11-20-bailamos-tango-intro/01.jpg
+coverPos: center 15%
 source: https://blog.naver.com/pjw810722/224485004141
 author: El Torito y Elly
 ---

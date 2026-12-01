@@ -2516,8 +2516,9 @@ fieldset.apply-field { display: block; }
 .blog { max-width: 720px; margin: 0 auto; padding: 40px 20px 72px; }
 .blog-list { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; }
 .blog-card { display: block; color: inherit; text-decoration: none; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff; }
-/* 카드 썸네일은 회색 여백 없이 카드 폭을 꽉 채운다. 세로 사진이 많아 위쪽 28%를 기준으로 잡아 인물 얼굴이 잘리지 않게 한다. */
-.blog-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 28%; background: #e6e6e6; }
+/* 카드 썸네일은 회색 여백 없이 카드 폭을 꽉 채운다. 세로 사진은 가운데를 기준으로 자르고,
+   인물이 위쪽에 있는 사진은 글의 coverPos 로 기준을 따로 준다. */
+.blog-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center; background: #e6e6e6; }
 .blog-card-body { display: grid; gap: 6px; padding: 14px 16px 16px; }
 .blog-card-body time, .blog-post time { font-size: calc(12px * var(--ts, 1)); letter-spacing: .06em; color: var(--muted); }
 .blog-card-body strong { font-size: calc(16px * var(--ts, 1)); font-weight: 500; line-height: 1.45; }
