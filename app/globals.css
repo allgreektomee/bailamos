@@ -764,6 +764,8 @@ html[lang="ko"] .hero-invite { word-break: keep-all; }
   color: var(--muted);
   font-size: calc(14px * var(--ts, 1));
 }
+.section-lead.cal-lead { max-width: 620px; white-space: pre-line; word-break: keep-all; }
+.cal-lead-emoji { margin-right: 4px; font-size: 0.86em; vertical-align: -0.04em; }
 
 .course-grid {
   display: grid;
@@ -2410,6 +2412,9 @@ fieldset.apply-field { display: block; }
   line-height: 1.2;
   opacity: 0.85;
 }
+/* 칩 안쪽 주차 줄: 주차와 '패키지ON' 알약을 나란히 두고, 좁으면 다음 줄로 내린다. */
+.cal-chip-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-width: 0; max-width: 100%; }
+.cal-chip-tags .cal-package { padding: 0 6px; border-radius: 999px; font-size: calc(8px * var(--ts, 1)); line-height: 1.55; box-shadow: none; }
 /* 정규 수업은 연보라, 인텐시브는 한눈에 구별되는 진보라, 특강은 마젠타 보라,
    쁘락띠까는 파랑, 공연·대회·행사·해외는 주황 */
 .cal-chip.class { background: #e0ccff; color: #45178f; }
@@ -2552,6 +2557,8 @@ fieldset.apply-field { display: block; }
   .cal-cell.today .cal-date b { width: 19px; height: 19px; font-size: calc(11px * var(--ts, 1)); }
   .cal-open { padding: 0 3px; border-radius: 6px; font-size: calc(7px * var(--ts, 1)); letter-spacing: 0; line-height: 1.5; }
   .cal-package { padding: 0 3px; border-radius: 6px; font-size: calc(7.5px * var(--ts, 1)); letter-spacing: 0; line-height: 1.5; }
+  .cal-chip-tags { gap: 1px 2px; }
+  .cal-chip-tags .cal-package { padding: 0 4px; border-radius: 5px; font-size: calc(7px * var(--ts, 1)); }
   .cal-band { height: 17px; margin: 0 2px; padding: 0 4px; font-size: calc(8px * var(--ts, 1)); }
   /* 이름이 칸 밖으로 넘치는 짧은 막대는 끝을 말끔하게 흐려 자른다 */
   .cal-band.tight { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent 100%); mask-image: linear-gradient(90deg, #000 80%, transparent 100%); }

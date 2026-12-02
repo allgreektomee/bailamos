@@ -87,7 +87,8 @@ function DayDetail({ lang, t, date, items, onClose }) {
                 {item.key !== "beginner-practica" && (item.href || item.apply) ? (
                   <div className="cal-item-links">
                     {item.href ? <Link href={item.href}>{t("calCourse")}</Link> : null}
-                    {item.apply ? (
+                    {/* 수업 신청은 개강 예정·개강 알약이 붙은 일정에만 — 그 밖의 주차는 과정 보기만 */}
+                    {item.apply && item.opening ? (
                       <Link href={applyHref(item.apply)} className="primary">
                         {t("stairApply")}
                       </Link>
@@ -270,7 +271,6 @@ function MonthView({ lang, t, today }) {
                   // 개강 배지는 그날이 오기 전이면 '개강 예정', 당일·지난 뒤에는 '개강'.
                   // 가이드 쁘락띠까는 개강 대신 패키지 신청이 열려 있는 1~3주차에 '패키지ON'.
                   const opening = items.find((item) => item.opening);
-                  const packageOn = items.find((item) => item.packageOn);
                   // 지난 날짜는 이번 달 안에서만 흐리게 — 지난 달 전체를 흐리게 두지 않는다.
                   const isPast = index === current && iso < today;
                   const chips = items.filter((item) => {
@@ -314,7 +314,6 @@ function MonthView({ lang, t, today }) {
                             {opening.date > today ? t("calOpenSoon") : t("calOpen")}
                           </span>
                         ) : null}
-                        {packageOn ? <span className="cal-package">{t("calPackage")}</span> : null}
                       </span>
                       <span className="cal-chips">
                         {covered ? (
@@ -346,8 +345,18 @@ function MonthView({ lang, t, today }) {
                                   ? ` ${t("weekUnit")(item.weekNo)}`
                                   : null}
                               </b>
+                              {/* 가이드 쁘락띠까의 '패키지ON'은 날짜 옆이 아니라 칩 안쪽, 주차 줄에 나란히 둔다. */}
                               {item.weekNo && item.key === "practica" ? (
-                                <span className="cal-chip-week">{t("weekUnit")(item.weekNo)}</span>
+                                <span className="cal-chip-tags">
+                                  <span className="cal-chip-week">{t("weekUnit")(item.weekNo)}</span>
+                                  {item.packageOn ? (
+                                    <span className="cal-package">{t("calPackage")}</span>
+                                  ) : null}
+                                </span>
+                              ) : item.packageOn ? (
+                                <span className="cal-chip-tags">
+                                  <span className="cal-package">{t("calPackage")}</span>
+                                </span>
                               ) : null}
                             </span>
                           );

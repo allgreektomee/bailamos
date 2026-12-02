@@ -337,7 +337,13 @@ export default function HomePage({ dateQuery, latestPost }) {
           <h2>{t("monthTitle")}</h2>
           <i />
         </div>
-        <p className="section-lead">{t("monthLead")}</p>
+        <p className="section-lead cal-lead">
+          <span className="cal-lead-emoji" aria-hidden="true">
+            📅
+          </span>
+          {" "}
+          {t("monthLead")}
+        </p>
         <ScheduleCalendar dateQuery={dateQuery} />
       </section>
 
