@@ -167,6 +167,7 @@ function SpecialBoxes({ items, dateQuery, lang }) {
 
 /** 모바일에서는 cover 한 장을 깔고, 아래에 강좌를 한 줄씩 모아서 한눈에 보여 준다. (PC 는 기존 카드) */
 function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes }) {
+  const { t } = useI18n();
   return (
     <>
     {cover ? (
@@ -194,19 +195,22 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes }) {
                   <span className="course-mark">{course.name}</span>
                 )}
               </div>
-              <p className="course-kicker">
-                <span className="course-no">{String(index + 1).padStart(2, "0")}</span>
-                <span className="course-kind"> · {kicker}</span>
-              </p>
-              <p className="course-name">
-                <CourseName name={course.name} />
-              </p>
-              {course.track === "special" || !course.day ? null : (
-                <p className="course-when">
-                  {dayName(lang, course.day)} {course.time}
+              <div className="course-text">
+                <p className="course-kicker">
+                  <span className="course-no">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="course-kind"> · {kicker}</span>
                 </p>
-              )}
-              <p className="course-lead">{course.lead}</p>
+                <p className="course-name">
+                  <CourseName name={course.name} />
+                </p>
+                {course.track === "special" || !course.day ? null : (
+                  <p className="course-when">
+                    {dayName(lang, course.day)} {course.time}
+                  </p>
+                )}
+                <p className="course-lead">{course.lead}</p>
+              </div>
+              {course.private ? <span className="private-ask">{t("stairAskName")} ›</span> : null}
             </Link>
           </li>
         );
