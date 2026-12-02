@@ -80,3 +80,10 @@
 - `패키지ON`: 날짜 숫자 옆(`.cal-date`)에서 빼고, 쁘락띠까 칩 안 주차 줄(`.cal-chip-tags`)에 나란히 넣었다. 데스크톱·모바일 390px에서 칩 안에서 줄바꿈되며 잘리지 않는 것 확인.
 - 상세 패널 `신청`: `item.apply && item.opening`일 때만. `과정 보기`는 그대로(초급 쁘락띠까는 원래대로 링크 없음). 2027-01-30 초급 4기 1주차(개강 예정)만 `과정 보기`+`신청`, 같은 날 초중급 5주차는 `과정 보기`만.
 - `npm run build` 통과, 5개 언어 문구·데스크톱 1280·모바일 390px 확인. 코드 커밋 `1fffd75`, 이 기록 커밋과 함께 push → Vercel 배포.
+
+### 2026-12-02 12:15 · SISI (달력 하단 안내)
+
+- 지운 님 요청: "달력 하단글 달력을 넘기면 이전 일정과 다음달 일정도 확인 하실 수 있습니다로 변경".
+- 달력 그리드 아래·범례 위 한 줄(`calHint`)을 ko `달력을 넘기면 이전 일정과 다음달 일정도 확인하실 수 있습니다.`로 바꿨다. en `Flip through the calendar to see past events and next month’s schedule too.` / zh `翻动日历，也能查看之前的日程和下个月的日程。` / ja `カレンダーをめくると、これまでの予定も翌月の予定も確認できます。` / es `Desliza el calendario para ver también las actividades anteriores y las del próximo mes.` — `lib/i18n.js`, `lib/en.js` 5곳.
+- 이제 역할이 나뉜다: 상단 `monthLead`는 날짜를 눌러 상세·신청하는 안내, 하단 `calHint`는 달 넘김 안내. 상단글은 손대지 않았다.
+- `npm run build` 통과. 라이브(btstango.com) 데스크톱 1280·모바일 390px에서 한국어 문구 확인, 다른 4개 언어는 라이브 번들에서 확인. 코드 커밋 `c3a4464`.
