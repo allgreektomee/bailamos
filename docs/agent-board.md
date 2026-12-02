@@ -62,3 +62,13 @@
 - 정규수업의 개인레슨 박스를 와인색(#71263a) 테두리·크림 바탕·`1:1` 배지로 강조했다. 데스크톱 카드(`.course-card-private`)와 모바일 계단(`.stair-solo`) 모두. `app/globals.css`.
 - 빌드 통과, 5개 언어·1440/390px 확인. 커밋 `c7f7fc8`. 이 작업은 push해서 Vercel로 배포한다.
 - 신청 시트·`lib/apply.js`·`lib/adminFilter.js`는 건드리지 않았다.
+
+### 2026-12-02 11:37 · SISI (월간 일정 단독 · 소셜 인무땅 '밀롱가')
+
+- 지운 님 요청: "홈피 주간 월간일정 란 주간일정은 없애고 월간일정 달력으로만 세팅" / "소셜란 인무땅 영어글자 위에 한글로 밀롱가 라고 써줘".
+- `components/ScheduleTabs.js`를 `components/ScheduleCalendar.js`로 바꿨다(옛 파일 삭제). 주간 일정 뷰(WeekView)와 주간/월간 탭을 없애고 **월간 달력 하나만** 바로 뜨게 했다. 날짜 클릭 상세·모바일 스와이프·범례 5종·개강 배지는 그대로다. 섹션 `id`는 `#week` 그대로 두었다 — 메뉴 링크(`/#week`)와 바깥에서 걸린 링크를 깨지 않으려고.
+- 홈 섹션 머리: 영문 머리말 `Weekly · Monthly` → `Calendar`. 제목·메뉴·안내 문구는 5개 언어 모두 `월간 일정`으로 (en `Monthly schedule`, zh `每月日程`, ja `月間スケジュール`, es `Horario mensual`).
+- i18n 키 정리: `week`·`weekLead` → `monthTitle`·`monthLead`, `tabWeek`·`tabMonth`·`weekHint` 삭제(`lib/i18n.js`, `lib/en.js`).
+- 소셜 인무땅 카드: 영어 이름 `In the mood for tango` 위에 작은 머리말을 넣었다. 키는 `inmuKicker`, 값은 ko `밀롱가` / en·es `Milonga` / zh `米隆加` / ja `ミロンガ` — 한국어 화면에서 요청대로 `밀롱가`가 보이고, 다른 언어는 그 언어의 밀롱가 표기다. 스타일은 `.gather-kicker`(`app/globals.css`).
+- CSS는 `.sched-tabs`만 지웠다. `.week-*` 규칙은 남겨 두었다 — `.week-row`가 `CourseDetail`의 주차 목록과 클래스 이름이 겹쳐서, 그 블록을 지우면 과정 상세의 주차 줄 모양(76px 칸·구분선)이 함께 바뀐다. 정리는 과정 상세를 볼 때 따로 하는 게 좋다.
+- `npm run build` 통과. 5개 언어·데스크톱 1280·모바일 390px, 날짜 클릭 상세·다음 달 이동·메뉴 문구까지 확인. 커밋·push해서 Vercel로 배포한다.

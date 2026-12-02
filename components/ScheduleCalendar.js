@@ -3,34 +3,19 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useI18n } from "@/components/Language";
-import { WEEK_ORDER, resolveToday, weekPlan } from "@/lib/curriculum";
+import { resolveToday } from "@/lib/curriculum";
 import {
-  STUDIO,
-  calendarEvents,
   firstCalendarMonth,
   lastCalendarMonth,
   monthEvents,
   monthIndex,
 } from "@/lib/calendar";
 import { applyHref } from "@/lib/apply";
-import { calMain, calName, dayLetter, practicaName, weekNote, weekTitle } from "@/lib/i18n";
+import { calMain, calName, practicaName, weekNote } from "@/lib/i18n";
 
 const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES" };
 
 const DOW_LABEL = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-
-function mondayOf(iso) {
-  const d = new Date(`${iso}T00:00:00`);
-  const dow = d.getDay();
-  d.setDate(d.getDate() + (dow === 0 ? -6 : 1 - dow));
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function shiftDay(iso, days) {
-  const d = new Date(`${iso}T00:00:00`);
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 function monthLabel(lang, year, month) {
   return new Intl.DateTimeFormat(LOCALES[lang] || "ko-KR", { year: "numeric", month: "long" }).format(
@@ -51,7 +36,7 @@ function shortDate(iso) {
   return `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 }
 
-/** 달력·주간 일정에 쓰는 일정 이름. 쁘락띠까는 기수까지 붙인 '19번째 가이드 쁘락띠까'다. */
+/** 달력에 쓰는 일정 이름. 쁘락띠까는 기수까지 붙인 '19번째 가이드 쁘락띠까'다. */
 function eventName(item, lang) {
   if (item.key === "practica") return practicaName(item.season, lang);
   return calName(item.key, lang);
@@ -65,19 +50,6 @@ function splitMain(name, main) {
   return { before: name.slice(0, at), after: name.slice(at + main.length) };
 }
 
-/** 주간 일정 제목에서 수업 이름(중급·인텐시브·쁘락띠까…)만 달력 칩처럼 굵고 진하게 그린다. */
-function MainText({ title, main }) {
-  const parts = splitMain(title, main);
-  if (!parts) return title;
-  return (
-    <>
-      {parts.before}
-      <span className="week-main">{main}</span>
-      {parts.after}
-    </>
-  );
-}
-
 function eventTitle(item, lang, t) {
   let title = eventName(item, lang);
   if (item.key !== "practica" && item.season) title += ` ${t("calSeason")(item.season)}`;
@@ -85,7 +57,7 @@ function eventTitle(item, lang, t) {
   return title;
 }
 
-/** 한 날의 상세. 월간 달력과 주간 일정이 같은 패널을 함께 쓴다. */
+/** 한 날의 상세. 날짜를 누르면 그 주 아래에 그날 일정 전부가 열린다. */
 function DayDetail({ lang, t, date, items, onClose }) {
   return (
     <div className="cal-detail" key={date}>
@@ -132,118 +104,10 @@ function DayDetail({ lang, t, date, items, onClose }) {
 }
 
 /**
- * 주간 일정. 평소에는 요일 배지 + 시간 + 수업명만 있는 단정한 목록이고,
- * 요일 블록(배지나 아무 수업 줄)을 누르면 그날 수업 전부가 한 패널에 날짜·시간·장소·
- * 안내와 '과정 보기'·'신청' 버튼까지 함께 열린다. 다시 누르면 접힌다.
+ * 홈의 일정은 월간 달력 하나다(2026-12-02 지운 님 요청으로 주간 일정과 주간/월간 탭을 없앴다).
+ * 7열 달력에서 날짜를 누르면 그 주 아래에 그날 일정 전부가 열리고,
+ * 여러 날 일정은 그 주의 칸을 가로지르는 막대로 그린다.
  */
-function WeekView({ lang, t, dateQuery, today }) {
-  const weekStart = mondayOf(today);
-  const weekEnd = shiftDay(weekStart, 6);
-  const inWeek = calendarEvents.filter((event) => event.date >= weekStart && event.date <= weekEnd);
-  const [openDay, setOpenDay] = useState(null);
-
-  const days = WEEK_ORDER.filter((day) => weekPlan.some((item) => item.day === day));
-
-  const rowsFor = (day) =>
-    weekPlan
-      .filter((item) => item.day === day)
-      .map((item) => {
-        const hit = inWeek.find((event) => event.key === item.key);
-        const date = hit?.date || shiftDay(weekStart, WEEK_ORDER.indexOf(day));
-        return {
-          key: item.key,
-          kind: hit?.kind || "class",
-          time: item.time,
-          note: item.note || hit?.note || null,
-          weekNo: hit?.weekNo ?? null,
-          season: hit?.season ?? null,
-          href: hit?.href || null,
-          apply: hit?.apply || null,
-          place: hit?.place || STUDIO,
-          date,
-        };
-      });
-
-  return (
-    <>
-      <ul className="week-schedule">
-        {days.map((day) => {
-          const rows = rowsFor(day);
-          const tone = day === "일" ? " sun" : day === "토" ? " sat" : "";
-          const open = openDay === day;
-          return (
-            <li key={day} className={`week-day${tone}${open ? " open" : ""}`}>
-              <button
-                type="button"
-                className="week-day-head"
-                aria-expanded={open}
-                aria-label={dayLabel(lang, rows[0].date)}
-                onClick={() => setOpenDay(open ? null : day)}
-              >
-                <span className="week-day-badge" aria-hidden="true">
-                  {dayLetter(lang, day)}
-                </span>
-                <span className="week-slots">
-                  {rows.map((row) => (
-                    <span key={row.key} className={`week-row ${row.kind}`}>
-                      <span className="week-time">
-                        {row.time}
-                        {row.note ? <em className="week-note">{weekNote(row, lang)}</em> : null}
-                      </span>
-                      <strong className="week-name">
-                        <MainText title={weekTitle(row.key, row.season, lang)} main={calMain(row.key, lang)} />
-                        {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
-                      </strong>
-                    </span>
-                  ))}
-                </span>
-              </button>
-              {open ? (
-                <div className="week-panel">
-                  <p className="week-panel-date">{dayLabel(lang, rows[0].date)}</p>
-                  <ul className="week-panel-list">
-                    {rows.map((row) => (
-                      <li key={row.key} className={`week-panel-item ${row.kind}`}>
-                        <p className="week-panel-when">
-                          <strong>
-                            <MainText
-                              title={weekTitle(row.key, row.season, lang)}
-                              main={calMain(row.key, lang)}
-                            />
-                            {row.weekNo ? ` · ${t("weekUnit")(row.weekNo)}` : null}
-                          </strong>
-                          <span>{row.time}</span>
-                        </p>
-                        {row.note ? <p className="week-panel-note">{weekNote(row, lang)}</p> : null}
-                        <p className="week-panel-where">
-                          {row.place === STUDIO ? t("calStudio") : row.place}
-                        </p>
-                        {row.key !== "beginner-practica" && (row.href || row.apply) ? (
-                          <div className="week-panel-links">
-                            {row.href ? (
-                              <Link href={`${row.href}${dateQuery || ""}`}>{t("calCourse")}</Link>
-                            ) : null}
-                            {row.apply ? (
-                              <Link href={applyHref(row.apply)} className="primary">
-                                {t("stairApply")}
-                              </Link>
-                            ) : null}
-                          </div>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-      <p className="week-hint">{t("weekHint")}</p>
-    </>
-  );
-}
-
 function MonthView({ lang, t, today }) {
   const [thisYear, thisMonth] = today.split("-").map(Number);
   const current = monthIndex(thisYear, thisMonth);
@@ -548,28 +412,9 @@ function MonthView({ lang, t, today }) {
   );
 }
 
-export default function ScheduleTabs({ dateQuery }) {
+export default function ScheduleCalendar({ dateQuery }) {
   const { lang, t } = useI18n();
-  const [tab, setTab] = useState("week");
   const today = resolveToday(dateQuery ? dateQuery.replace("?date=", "") : undefined);
 
-  return (
-    <>
-      <div className="sched-tabs" role="tablist">
-        {[
-          ["week", t("tabWeek")],
-          ["month", t("tabMonth")],
-        ].map(([id, name]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
-            {name}
-          </button>
-        ))}
-      </div>
-      {tab === "week" ? (
-        <WeekView lang={lang} t={t} dateQuery={dateQuery} today={today} />
-      ) : (
-        <MonthView lang={lang} t={t} today={today} />
-      )}
-    </>
-  );
+  return <MonthView lang={lang} t={t} today={today} />;
 }

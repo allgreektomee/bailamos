@@ -6,7 +6,7 @@ import { useContactDialog } from "@/components/ContactDialog";
 import EventPopup from "@/components/EventPopup";
 import CourseName from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
-import ScheduleTabs from "@/components/ScheduleTabs";
+import ScheduleCalendar from "@/components/ScheduleCalendar";
 import { classes } from "@/lib/curriculum";
 import { dayName, localizeCourse } from "@/lib/i18n";
 import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
@@ -333,12 +333,12 @@ export default function HomePage({ dateQuery, latestPost }) {
 
       <section className="section" id="week">
         <div className="section-head">
-          <p>Weekly · Monthly</p>
-          <h2>{t("week")}</h2>
+          <p>Calendar</p>
+          <h2>{t("monthTitle")}</h2>
           <i />
         </div>
-        <p className="section-lead">{t("weekLead")}</p>
-        <ScheduleTabs dateQuery={dateQuery} />
+        <p className="section-lead">{t("monthLead")}</p>
+        <ScheduleCalendar dateQuery={dateQuery} />
       </section>
 
       <section className="section" id="courses">
@@ -418,7 +418,11 @@ export default function HomePage({ dateQuery, latestPost }) {
           </li>
           <li className="gather-card" id="inmudang">
             <div className="gather-title">
-              <h3>{t("inmuName")}</h3>
+              <div className="gather-name">
+                {/* 인무땅의 영어 이름 위에 이 자리가 밀롱가라는 것을 한글로 먼저 보여 준다. */}
+                <p className="gather-kicker">{t("inmuKicker")}</p>
+                <h3>{t("inmuName")}</h3>
+              </div>
               <a className="gather-fb" href={inmuFacebook} data-phone-href={inmuFacebookPhone} target="_blank" rel="noreferrer" onClick={openOnPhone}>
                 <BrandIcon name="facebook" />
                 <span>Facebook</span>
