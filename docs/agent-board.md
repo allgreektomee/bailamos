@@ -93,3 +93,10 @@
 - 지운 님 요청: "달력 아래 다음달 일정을 다음 일정들도 로 변경".
 - `calHint` 5개 언어를 '다음 달' → '앞으로의 일정들' 뉘앙스로 바꿨다. ko `달력을 넘기면 이전 일정과 다음 일정들도 확인하실 수 있습니다.` / en `Flip through the calendar to see past events and upcoming schedules too.` / zh `翻动日历，也能查看之前的日程和接下来的日程。` / ja `カレンダーをめくると、これまでの予定も今後の予定も確認できます。` / es `Desliza el calendario para ver también las actividades anteriores y las próximas.` — `lib/i18n.js`, `lib/en.js` 5곳. 달력은 월 단위로 넘기지만 12월에서 보이는 1월(다음 기수) 일정까지 가리키므로 '다음 달'보다 '다음 일정들'이 맞다.
 - 상단 `monthLead`는 손대지 않았다. `npm run build` 통과. 라이브(btstango.com) 데스크톱 1280·모바일 390px에서 한국어 문구를 눈으로 확인했고, 4개 언어도 라이브 페이지의 `.cal-hint`에서 확인. 코드 커밋 `03661c4`.
+
+### 2026-12-02 14:20 · SISI (블로그 /blog 동기화)
+
+- 지운 님 요청: 오늘 12:30 발행한 네이버 블로그 글 `https://blog.naver.com/pjw810722/224501079522`(인텐시브 시즌10 5주차)을 홈페이지 `/blog`에 넣어 달라.
+- `content/blog/2026-12-02-intensive-season10-week5.md`를 더했다(13번째 글). 제목 `Bailamos Tango 인텐시브 시즌10 5주차, 한 동작씩 다시 잡는 화요일 밤`, 발행 시각 `2026-12-02 12:30`, `source`는 원문 주소다. 본문은 원문 문단을 그대로 옮기고 사진·영상 자리에 캡션을 붙인 기존 글과 같은 방식이다.
+- 사진은 `public/blog/2026-12-02-intensive-season10-week5/`에 있다. `01.jpg` 단체 사진 1200×675(목록 카드가 16:9라 이 사진을 `cover`로 썼다), `02-video.jpg`·`06-video.jpg`는 영상 두 편의 첫 장면을 뽑아 720×1280으로 만든 포스터이고 본문에서 원문으로 링크된다, `03`·`04`·`05`·`07`은 스틸 1·2·4·3을 720×1280으로 줄인 것이다.
+- `npm run build` 통과(`/blog/[slug]` 13편). 로컬 3115에서 목록 카드가 맨 앞에 2026.12.02로 뜨고, 상세 페이지 이미지 7장이 모두 로드되며 링크 2개가 원문을 가리키는 것 확인. 코드 커밋 `3e2d294`, 이 기록 커밋과 함께 push → Vercel 배포.
