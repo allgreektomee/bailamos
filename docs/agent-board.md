@@ -87,3 +87,9 @@
 - 달력 그리드 아래·범례 위 한 줄(`calHint`)을 ko `달력을 넘기면 이전 일정과 다음달 일정도 확인하실 수 있습니다.`로 바꿨다. en `Flip through the calendar to see past events and next month’s schedule too.` / zh `翻动日历，也能查看之前的日程和下个月的日程。` / ja `カレンダーをめくると、これまでの予定も翌月の予定も確認できます。` / es `Desliza el calendario para ver también las actividades anteriores y las del próximo mes.` — `lib/i18n.js`, `lib/en.js` 5곳.
 - 이제 역할이 나뉜다: 상단 `monthLead`는 날짜를 눌러 상세·신청하는 안내, 하단 `calHint`는 달 넘김 안내. 상단글은 손대지 않았다.
 - `npm run build` 통과. 라이브(btstango.com) 데스크톱 1280·모바일 390px에서 한국어 문구 확인, 다른 4개 언어는 라이브 번들에서 확인. 코드 커밋 `c3a4464`.
+
+### 2026-12-02 12:25 · SISI (달력 하단 안내 '다음 일정들도')
+
+- 지운 님 요청: "달력 아래 다음달 일정을 다음 일정들도 로 변경".
+- `calHint` 5개 언어를 '다음 달' → '앞으로의 일정들' 뉘앙스로 바꿨다. ko `달력을 넘기면 이전 일정과 다음 일정들도 확인하실 수 있습니다.` / en `Flip through the calendar to see past events and upcoming schedules too.` / zh `翻动日历，也能查看之前的日程和接下来的日程。` / ja `カレンダーをめくると、これまでの予定も今後の予定も確認できます。` / es `Desliza el calendario para ver también las actividades anteriores y las próximas.` — `lib/i18n.js`, `lib/en.js` 5곳. 달력은 월 단위로 넘기지만 12월에서 보이는 1월(다음 기수) 일정까지 가리키므로 '다음 달'보다 '다음 일정들'이 맞다.
+- 상단 `monthLead`는 손대지 않았다. `npm run build` 통과. 라이브(btstango.com) 데스크톱 1280·모바일 390px에서 한국어 문구를 눈으로 확인했고, 4개 언어도 라이브 페이지의 `.cal-hint`에서 확인. 코드 커밋 `03661c4`.
