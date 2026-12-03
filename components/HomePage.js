@@ -13,6 +13,8 @@ import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
 
 /** 모바일 전용 계단 (테크트리): 초급 → 상급을 한 칸씩 오른쪽 아래로 올라가고, 인텐시브는 전 단계를 아우르는 긴 막대. */
 /** 단계 표시: 탱고의 장미 🌹 5송이 중 몇 송이가 피었는지(색은 CSS 에서 보라색으로). `allLevel`(인텐시브 · 밀롱가 특강)은 장미 대신 '올레벨' 글자. */
+/** 인무땅 12월 DJ 라인업 날짜. 이름은 언어별 `inmuDjNames` 에서 같은 순서로 읽는다. */
+const INMU_DJ_DATES = ["12/9", "12/16", "12/23", "12/30"];
 const STEP_ICON = "🌹";
 const STAIR_LEVEL = {
   beginner: 1,
@@ -439,6 +441,15 @@ export default function HomePage({ dateQuery, latestPost }) {
               {t("inmuDay")} · 20:00–00:00 · {t("inmuPlace")}
             </p>
             <p className="gather-copy">{t("inmuWhen")}</p>
+            <p className="gather-lineup-title">{t("inmuLineupTitle")}</p>
+            <ul className="gather-lineup">
+              {INMU_DJ_DATES.map((date, i) => (
+                <li key={date}>
+                  <span>{date}</span>
+                  <strong>{t("inmuDjNames")[i]}</strong>
+                </li>
+              ))}
+            </ul>
           </li>
         </ul>
       </section>

@@ -1704,7 +1704,17 @@ a.inquire-btn { text-decoration: none; }
   background: #111;
   aspect-ratio: 16 / 9;
 }
+/* 인무땅 카드의 DJ 라인업 머리말. 안내문 아래에 작게 두고 목록과 붙여 읽힌다. */
+.gather-card .gather-lineup-title {
+  margin: 18px 0 0;
+  color: var(--ink);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
 .gather-lineup { margin: 16px 0 0; padding: 0; list-style: none; }
+.gather-lineup-title + .gather-lineup { margin-top: 8px; }
+.gather-lineup strong { color: var(--ink); font-weight: 600; }
 .gather-lineup li {
   display: flex;
   align-items: baseline;
