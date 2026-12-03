@@ -87,10 +87,12 @@ function DayDetail({ lang, t, date, items, onClose }) {
                 {item.key !== "beginner-practica" && (item.href || item.apply) ? (
                   <div className="cal-item-links">
                     {item.href ? <Link href={item.href}>{t("calCourse")}</Link> : null}
-                    {/* 수업 신청은 개강 예정·개강 알약이 붙은 일정에만 — 그 밖의 주차는 과정 보기만 */}
-                    {item.apply && item.opening ? (
+                    {/* 수업 신청은 개강 예정·개강 알약이 붙은 일정에만 — 그 밖의 주차는 과정 보기만.
+                        쁘락띠까는 '개강' 대신 패키지 신청 기간(1~3주차)에만 패키지 신청 버튼을 둔다. */}
+                    {item.apply && (item.opening || item.packageOn) ? (
                       <Link href={applyHref(item.apply)} className="primary">
-                        {t("stairApply")}
+                        {/* 쁘락띠까 일정은 수업이 아니라 패키지를 받으므로 '패키지 신청' */}
+                        {item.apply === "practica" ? t("applyPackage") : t("stairApply")}
                       </Link>
                     ) : null}
                   </div>

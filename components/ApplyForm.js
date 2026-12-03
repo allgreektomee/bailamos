@@ -49,7 +49,15 @@ export default function ApplyForm({ initialCourse }) {
   }
 
   function courseLabel(id) {
-    return `BAILAMOS Tango ${courseName(id)}`;
+    return `BAILAMOS TANGO ${courseName(id)}`;
+  }
+
+  /** 신청구분 라벨. 쁘락띠까는 신청 구분을 '패키지 신청 · 연속 신청'으로 보여 준다(시트에 적히는 값은 그대로). */
+  function batchLabel(value) {
+    if (course === "practica") {
+      return value === "쁘락띠까 패키지" ? t("applyPackage") : t("batchPracticaRenewal");
+    }
+    return t(batchKey[value]);
   }
 
   /** 금액은 한국어 값으로 두고 화면에서 언어별 표기로 바꾼다. "00만원" 자리표시자는 그대로 둔다. */
@@ -174,7 +182,8 @@ export default function ApplyForm({ initialCourse }) {
       <Link href="/" className="back">
         ← {t("backHome")}
       </Link>
-      <h1>{t("applyTitle")}</h1>
+      {/* 쁘락띠까는 수업이 아니라 패키지를 받으므로 제목부터 '패키지 신청'이다. */}
+      <h1>{course === "practica" ? t("applyPackage") : t("applyTitle")}</h1>
       <p className="apply-lead">{t("applyLead")}</p>
       <form className="apply-form" onSubmit={onSubmit}>
         <div className="apply-field">
@@ -216,7 +225,7 @@ export default function ApplyForm({ initialCourse }) {
                   batch ? (
                     <>
                       <span className="is-on">
-                        {t(batchKey[batch])} {price(batchPrice)}
+                        {batchLabel(batch)} {price(batchPrice)}
                       </span>
                       {packageOn ? (
                         <>
@@ -292,11 +301,11 @@ export default function ApplyForm({ initialCourse }) {
             <legend>
               {course === "intensive" || course === "practica" ? t("applyBatchPick") : t("applyBatch")} <em className="apply-req">*</em>
             </legend>
-            <div className={course === "intensive" ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
+            <div className={course === "intensive" || course === "practica" ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
               {applyBatchesFor(course).map((value) => (
                 <label key={value} className={batch === value ? "apply-choice is-on" : "apply-choice"}>
                   <input type="radio" name="batch" value={value} required checked={batch === value} onChange={() => setBatch(value)} />
-                  {t(batchKey[value])}
+                  {batchLabel(value)}
                 </label>
               ))}
             </div>
@@ -395,7 +404,7 @@ export default function ApplyForm({ initialCourse }) {
 
         {error ? <p className="apply-error">{error}</p> : null}
         <button type="submit" className="inquire-btn" disabled={status === "sending"}>
-          {status === "sending" ? t("applySending") : t("applySend")}
+          {status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}
         </button>
       </form>
       <StudioLocation />

@@ -21,6 +21,8 @@ function Inquire({ courseId, boxed }) {
   const { t } = useI18n();
   const { openContact } = useContactDialog();
   const href = applyHref(courseId);
+  // 쁘락띠까는 한 번 오는 수업이 아니라 패키지를 받으므로 버튼도 '패키지 신청'이다.
+  const applyLabel = courseId === "practica" ? t("applyPackage") : t("apply");
   // 초급은 신청·문의 두 버튼을 정규수업 라벨 박스 안쪽 맨 아래에 넣는다(버튼 크기는 그대로).
   const wrapClass = boxed ? "inquire inquire-in-card" : "inquire";
   // 개인레슨은 신청 폼 없이 문의만 받는다.
@@ -36,11 +38,11 @@ function Inquire({ courseId, boxed }) {
   }
   const apply = href ? (
     <a className="inquire-btn inquire-line" href={href}>
-      {t("apply")}
+      {applyLabel}
     </a>
   ) : (
     <button type="button" className="inquire-btn inquire-line" onClick={openContact}>
-      {t("apply")}
+      {applyLabel}
     </button>
   );
   return (
