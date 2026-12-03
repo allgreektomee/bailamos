@@ -140,3 +140,12 @@
 - `components/ScheduleCalendar.js`: 달력 상세 패널의 신청 버튼은 전에는 쁘락띠까에 아예 뜨지 않았다(`opening`이 practica에서 항상 false). 패키지 신청 기간(`packageOn`, 시즌 1~3주차)에만 `패키지 신청` 버튼이 뜨게 하고, 라벨은 `item.apply === "practica"`일 때 `applyPackage`. 12/27(1주차)·1/10(2주차)에 뜨고 12/20(지난 시즌 12주차)에는 뜨지 않는 것을 확인.
 - 홈 `#practica` 카드의 `일일 참여 1만4천원` 문구와 상세 페이지 `⚡️쁘락띠까에서는` 목록·수강료 줄은 지시대로 그대로 두었다.
 - 이 환경에 Node가 없어 `npm run build`는 돌리지 못했다. push 후 Vercel 자동 배포 성공(success)을 확인하고 라이브 btstango.com에서 5개 언어·데스크톱·모바일 390px로 확인 — `/classes/practica` 📌 3주차·`패키지 신청` 버튼, `/apply?course=practica` 제목·제출 버튼 `패키지 신청`·라디오 `패키지 신청`/`연속 신청`·안내 3주차, 과정 목록 15개 모두 `BAILAMOS TANGO …`, 다른 과정(초급)은 `수업 신청` 그대로. 코드 커밋 `5a71ad0`, 이 기록 커밋과 함께 push.
+
+### 2026-12-04 01:25 · SISI (인무땅 12월 DJ 라인업 복구)
+
+- 지운 님 요청: "12/9 베카 · 12/16 아녜스 · 12/23 Nathalie Cheng · 12/30 반아 / 인무땅 디제이 / 이거 기존에 있었는데 복구해서 리스트 변경까지 가능할까?"
+- `4379fec`(11-26, 11월 해외 DJ 일정 삭제) 이전의 `gather-lineup` 목록 UI를 그대로 되살렸다. `components/HomePage.js` 인무땅 카드에서 `inmuWhen` 아래에 머리말 `.gather-lineup-title`과 `ul.gather-lineup`(날짜 `span` + 이름 `strong`)을 넣었고, 날짜는 `INMU_DJ_DATES = ["12/9","12/16","12/23","12/30"]` 상수로 두었다.
+- 이번 리스트에는 국내·해외 DJ가 섞여 있어 이전 설명문(`inmuNov`/`inmuGuests`, "해외 DJ" 톤)은 되살리지 않고 머리말만 새로 넣었다: `inmuLineupTitle` ko `12월 DJ 라인업` / en `December DJs` / zh `12 月 DJ 阵容` / ja `12月のDJラインナップ` / es `DJs de diciembre`.
+- 이름: `inmuDjNames` 배열(4명, 날짜 순서 고정). ko `베카 · 아녜스 · Nathalie Cheng · 반아` — 지운 님이 적은 그대로. en·zh·ja·es는 이전 목록(Stefan Pan·Cecilia Acosta·Mikael Kim Taewan)처럼 라틴 표기를 그대로 써서 `Becca · Agnes · Nathalie Cheng · Bana`.
+- 기존 `inmuWhen`(12/2 휴식·나머지 오픈·12/30 연말파티)은 손대지 않았다. `app/globals.css`에 머리말 스타일(12px·굵게·`var(--ink)`)과 목록 간격(`+ .gather-lineup` 8px), 이름 `strong`을 `var(--ink)`로 진하게 하는 규칙을 더했다.
+- 이 환경에 Node가 없어 `/workspace/.tmp`에 Node 20 바이너리를 받아 두고 `npm run build`를 돌렸다 — 46페이지 통과. 코드 커밋 `1718b49`.
