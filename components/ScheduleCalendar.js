@@ -407,6 +407,7 @@ function MonthView({ lang, t, today }) {
             ["intensive", t("calLegendIntensive")],
             ["special", t("calLegendSpecial")],
             ["practica", t("calLegendPractica")],
+            ["milonga", t("calLegendMilonga")],
             ["event", t("calLegendEvent")],
           ].map(([kind, label]) => (
             <li key={kind}>

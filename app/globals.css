@@ -2155,8 +2155,8 @@ fieldset.apply-field { display: block; }
   max-width: 920px;
   margin: 24px auto 0;
   font-family: "Gowun Dodum", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-  --cal-band-top: 34px;
-  --cal-band-step: 25px;
+  --cal-band-top: 36px;
+  --cal-band-step: 29px;
 }
 /* 상단 헤더: 왼쪽 로고, 오른쪽 월 이동, 뒤로 큰 월 숫자(사진 속 줄무늬 숫자). */
 .cal-head {
@@ -2343,13 +2343,13 @@ fieldset.apply-field { display: block; }
   align-self: start;
   display: flex;
   align-items: center;
-  height: 22px;
+  height: 26px;
   margin: 0 3px;
-  padding: 0 8px;
+  padding: 0 9px;
   border-radius: 999px;
   background: linear-gradient(90deg, #ffcb85 0%, #f7ab4d 100%);
   color: #7a3605;
-  font-size: calc(10.5px * var(--ts, 1));
+  font-size: calc(14px * var(--ts, 1));
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1;
@@ -2363,6 +2363,9 @@ fieldset.apply-field { display: block; }
 .cal-band.intensive { background: linear-gradient(90deg, #bda7f6 0%, #8f74ea 100%); color: #210a5e; }
 .cal-band.special { background: linear-gradient(90deg, #fbc8fb 0%, #f29df5 100%); color: #7b1384; }
 .cal-band.practica { background: linear-gradient(90deg, #c8ddff 0%, #9fc2fc 100%); color: #18398f; }
+.cal-band.milonga { background: linear-gradient(90deg, #ffb9c2 0%, #f2788a 100%); color: #6b0714; }
+/* 한 주에 이어지는 두 칸짜리 막대는 한 줄에 이름이 다 들어가지 않으므로 접어 보여 준다 */
+.cal-band.tight { height: auto; min-height: 22px; padding: 2px 8px; white-space: normal; line-height: 1.15; }
 .cal-band-gap { display: block; flex: none; }
 
 .cal-chips { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -2405,6 +2408,7 @@ fieldset.apply-field { display: block; }
 .cal-chip.special .chip-main { color: #5d0a66; }
 .cal-chip.practica .chip-main { color: #0d2766; }
 .cal-chip.event .chip-main { color: #5f2b00; }
+.cal-chip.milonga .chip-main { color: #9f1239; }
 .cal-chip-week {
   flex: none;
   font-size: calc(9.5px * var(--ts, 1));
@@ -2422,6 +2426,8 @@ fieldset.apply-field { display: block; }
 .cal-chip.special { background: #fbccfb; color: #7b1384; box-shadow: inset 2px 0 0 rgba(190, 30, 200, 0.72); }
 .cal-chip.practica { background: #cee1ff; color: #18398f; }
 .cal-chip.event { background: #ffdfb8; color: #7f3d04; }
+/* 수요일 인무땅(In the mood for tango): 다른 종류와 한눈에 갈리도록 빨강 */
+.cal-chip.milonga { background: #ffd9de; color: #8f1229; box-shadow: inset 2px 0 0 rgba(220, 33, 39, 0.72); }
 .cal-more { padding-left: 3px; color: #8b819c; font-size: calc(9.5px * var(--ts, 1)); }
 .cal-dots { display: none; }
 
@@ -2481,6 +2487,7 @@ fieldset.apply-field { display: block; }
 .cal-item.special .cal-item-time { color: #86198f; }
 .cal-item.practica .cal-item-time { color: #1b3ea8; }
 .cal-item.event .cal-item-time { color: #9a4407; }
+.cal-item.milonga .cal-item-time { color: #b91c1c; }
 .cal-item-body strong { display: block; color: #2e2543; font-size: calc(14.5px * var(--ts, 1)); font-weight: 400; line-height: 1.45; }
 .cal-item-body p { margin: 3px 0 0; color: #8b819c; font-size: calc(12px * var(--ts, 1)); }
 .cal-item-body p.cal-item-note {
@@ -2536,12 +2543,13 @@ fieldset.apply-field { display: block; }
 .cal-legend i.intensive { background: #5b21b6; }
 .cal-legend i.special { background: #c026d3; }
 .cal-legend i.practica { background: #2563eb; }
+.cal-legend i.milonga { background: #dc2127; }
 .cal-legend i.event { background: #ea7a1e; }
 .cal-studio { margin: 0; color: #8b819c; font-size: calc(11.5px * var(--ts, 1)); letter-spacing: 0.01em; }
 
 /* 좁은 화면: 칸에도 일정 이름을 글자로 보여 주고, 날짜를 눌러 아래 패널에서 전체 내용을 본다. */
 @media (max-width: 640px) {
-  .cal { margin-top: 18px; --cal-band-top: 26px; --cal-band-step: 19px; }
+  .cal { margin-top: 18px; --cal-band-top: 27px; --cal-band-step: 21px; }
   .cal-head { gap: 8px; margin-bottom: 10px; padding: 9px 11px; border-radius: 16px; }
   .cal-brand img { height: 26px; }
   .cal-head-num { display: none; }
@@ -2559,14 +2567,25 @@ fieldset.apply-field { display: block; }
   .cal-package { padding: 0 3px; border-radius: 6px; font-size: calc(7.5px * var(--ts, 1)); letter-spacing: 0; line-height: 1.5; }
   .cal-chip-tags { gap: 1px 2px; }
   .cal-chip-tags .cal-package { padding: 0 4px; border-radius: 5px; font-size: calc(7px * var(--ts, 1)); }
-  .cal-band { height: 17px; margin: 0 2px; padding: 0 4px; font-size: calc(8px * var(--ts, 1)); }
-  /* 이름이 칸 밖으로 넘치는 짧은 막대는 끝을 말끔하게 흐려 자른다 */
-  .cal-band.tight { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent 100%); mask-image: linear-gradient(90deg, #000 80%, transparent 100%); }
+  /* 좁은 화면에서는 이름이 한 줄에 다 들어가지 않으므로 막대가 두어 줄로 접혀 이름 전체를 보여 준다 */
+  .cal-band {
+    height: auto;
+    min-height: 19px;
+    margin: 0 2px;
+    padding: 1px 3px;
+    font-size: calc(10px * var(--ts, 1));
+    letter-spacing: 0;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .cal-band.tight { -webkit-mask-image: none; mask-image: none; }
   .cal-chips { display: flex; gap: 2px; }
   .cal-chip { padding: 1px 3px 2px; border-radius: 5px; gap: 0; }
   .cal-chip-time { display: none; }
   /* 풀네임(중상급 특강(히로 콤비네이션) 2주차)이 잘리지 않도록 모바일은 다섯 줄까지 */
   .cal-chip b { max-height: 6em; font-size: calc(9px * var(--ts, 1)); line-height: 1.2; }
+  /* 'In the mood for tango'는 9px에서는 m·ood 사이가 벌어져 보여서 10px로 */
+  .cal-chip.milonga b { font-size: calc(10px * var(--ts, 1)); line-height: 1.18; max-height: 7em; }
   .cal-chip-week { font-size: calc(8px * var(--ts, 1)); }
   .cal-more { padding-left: 1px; font-size: calc(8.5px * var(--ts, 1)); }
   .cal-detail { padding: 12px 12px 14px; }
