@@ -128,3 +128,15 @@
 - `lib/curriculum.js`의 `id: "vals"`에서 `level: "all"` → `level: 3`. 11-27 `862e96f`(devcation, Cursor)에서 장미 3송이를 올레벨로 바꿨던 것을 되돌린 셈이다.
 - `level`을 읽는 곳은 `components/HomePage.js`의 `StepMark` 하나뿐이고, 모바일 특강 박스(`.stairs-specials`)에서만 그려진다(PC 특강 카드는 단계 표시가 원래 없다). `lib/i18n.js`·`lib/en.js`의 `allLevels`는 인텐시브·밀롱가 특강이 계속 쓰므로 그대로 뒀다.
 - 이 환경에 Node가 없어 `npm run build`는 돌리지 못했다(리터럴 한 개 수정). push 후 Vercel 자동 배포를 라이브(btstango.com)에서 확인 — 모바일 390px 특강란 발스 카드가 🌹3개(채움)+2개(흐림), `aria-label="3/5"`, 상태 `준비중`. 데스크톱 1440px 특강 카드 7장은 변동 없음(단계 표시 자체가 모바일 전용). 코드 커밋 `c31b0bb`, 이 기록 커밋과 함께 push.
+
+### 2026-12-04 01:05 · SISI (쁘락띠까 3주차까지·패키지 신청 표기·신청 구분 정리)
+
+- 지운 님 요청 네 가지: 쁘락띠까 안내 '2주차까지'→'3주차까지', 쁘락띠까만 '수업 신청'→'패키지 신청', 신청 구분에서 '일일 참여' 빼고 '패키지 신청'·'연속 신청'만, 신청 과정 목록의 `BAILAMOS Tango`→`BAILAMOS TANGO`.
+- `lib/curriculum.js`(practica.leadNote), `lib/i18n.js`(ko·zh·ja·es의 `applyPracticaNote`와 practica 과정 `leadNote`), `lib/en.js`(en)에서 5개 언어 모두 3주차로 바꿨다.
+- 새 i18n 키 두 개를 5개 언어에 넣었다: `applyPackage`(ko 패키지 신청 / en Package registration / zh 套餐报名 / ja パッケージ申込み / es Inscripción al paquete), `batchPracticaRenewal`(ko 연속 신청 / en Consecutive registration / zh 连续报名 / ja 継続申込み / es Inscripción consecutiva). `applyPackage`는 신청서 제목·제출 버튼·신청 구분 라디오·상세 페이지 버튼·달력 상세 버튼에 함께 쓴다.
+- `components/CourseDetail.js` `Inquire`는 `courseId === "practica"`일 때만 `applyPackage`를 쓴다. 다른 수업은 그대로 `t("apply")`(수업 신청).
+- `components/ApplyForm.js`: `course === "practica"`일 때 `<h1>`과 제출 버튼을 `applyPackage`로, 신청 구분 라디오의 표시는 `batchLabel()`이 `쁘락띠까 패키지`→`applyPackage`, `연속 패키지`→`batchPracticaRenewal`로 바꾼다(다른 과정은 `batchKey` 그대로). 신청 구분이 두 개가 되어 쁘락띠까도 `apply-split`(2열)로 바꿨다. 과정 목록 라벨은 `BAILAMOS TANGO ${courseName}`.
+- `lib/apply.js` `applyBatchesPractica`에서 `"일일 참여"`를 뺐다 — 화면 값은 `["쁘락띠까 패키지", "연속 패키지"]`로 그대로 두어 시트 신청구분 글자(`쁘락띠까 패키지 (13만원)`·`연속 패키지 (12만원)`)와 `applyBatchPrice`·`apply-sheet.gs`가 예전과 똑같이 동작한다. `applyBatchPrice`의 `일일 참여 → day` 분기는 예전 신청을 읽을 때를 위해 남겼다. `batchPracticaPack`(중상급 '쁘락띠까 패키지 함께 신청' 금액 줄)도 그대로다.
+- `components/ScheduleCalendar.js`: 달력 상세 패널의 신청 버튼은 전에는 쁘락띠까에 아예 뜨지 않았다(`opening`이 practica에서 항상 false). 패키지 신청 기간(`packageOn`, 시즌 1~3주차)에만 `패키지 신청` 버튼이 뜨게 하고, 라벨은 `item.apply === "practica"`일 때 `applyPackage`. 12/27(1주차)·1/10(2주차)에 뜨고 12/20(지난 시즌 12주차)에는 뜨지 않는 것을 확인.
+- 홈 `#practica` 카드의 `일일 참여 1만4천원` 문구와 상세 페이지 `⚡️쁘락띠까에서는` 목록·수강료 줄은 지시대로 그대로 두었다.
+- 이 환경에 Node가 없어 `npm run build`는 돌리지 못했다. push 후 Vercel 자동 배포 성공(success)을 확인하고 라이브 btstango.com에서 5개 언어·데스크톱·모바일 390px로 확인 — `/classes/practica` 📌 3주차·`패키지 신청` 버튼, `/apply?course=practica` 제목·제출 버튼 `패키지 신청`·라디오 `패키지 신청`/`연속 신청`·안내 3주차, 과정 목록 15개 모두 `BAILAMOS TANGO …`, 다른 과정(초급)은 `수업 신청` 그대로. 코드 커밋 `5a71ad0`, 이 기록 커밋과 함께 push.
