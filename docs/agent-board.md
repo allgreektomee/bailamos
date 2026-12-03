@@ -121,3 +121,10 @@
 - 색: 칸은 `#fffaf0→#fdf1dc` 샴페인 바탕에 `#d9b167` 금색 테두리(`.cal-cell.yearend::before`)와 `✦`(`::after`), 칩은 `#fffaf0→#fbe5ba` 금색에 `#92122f` 와인색 이름·알약(`.cal-chip.yearend`). 모바일은 알약 7px·왼쪽 여백 4px로 한 줄에 들어가게 맞췄다.
 - 소셜란 인무땅 카드 안내문도 달력과 어긋나지 않게 5개 언어로 `12월 30일(수)은 연말파티로 엽니다.`로 바꿨다(준비 중 문구 제거).
 - 이 환경에 Node가 없어 `npm run build`는 돌리지 못했다. push 후 Vercel 자동 배포를 라이브(btstango.com)에서 확인 — 12/30 칸 금색 테두리·`✦`·와인색 `연말파티` 알약, 날짜 클릭 상세 `20:00–24:00 · In the mood for tango · 연말파티 · 스튜디오 엘리`, 데스크톱 1440·모바일 390px 모두 확인. 코드 커밋 `4c7beb8`·`75425a8`.
+
+### 2026-12-04 00:55 · SISI (발스 특강 단계 장미 3개로)
+
+- 지운 님 요청: "홈피 발스특강 장미3개레벨" — 특강란 발스 특강의 단계 표시를 `올레벨`에서 장미 3송이로.
+- `lib/curriculum.js`의 `id: "vals"`에서 `level: "all"` → `level: 3`. 11-27 `862e96f`(devcation, Cursor)에서 장미 3송이를 올레벨로 바꿨던 것을 되돌린 셈이다.
+- `level`을 읽는 곳은 `components/HomePage.js`의 `StepMark` 하나뿐이고, 모바일 특강 박스(`.stairs-specials`)에서만 그려진다(PC 특강 카드는 단계 표시가 원래 없다). `lib/i18n.js`·`lib/en.js`의 `allLevels`는 인텐시브·밀롱가 특강이 계속 쓰므로 그대로 뒀다.
+- 이 환경에 Node가 없어 `npm run build`는 돌리지 못했다(리터럴 한 개 수정). push 후 Vercel 자동 배포를 라이브(btstango.com)에서 확인 — 모바일 390px 특강란 발스 카드가 🌹3개(채움)+2개(흐림), `aria-label="3/5"`, 상태 `준비중`. 데스크톱 1440px 특강 카드 7장은 변동 없음(단계 표시 자체가 모바일 전용). 코드 커밋 `c31b0bb`, 이 기록 커밋과 함께 push.
