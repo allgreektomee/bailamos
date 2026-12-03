@@ -266,6 +266,8 @@ function MonthView({ lang, t, today }) {
                     );
                   }
                   const items = byDate.get(iso) || [];
+                  // 12/30 인무땅 연말파티는 칸 테두리와 칩을 금색으로 따로 꾸민다.
+                  const party = items.some((item) => item.party);
                   const day = Number(iso.slice(8));
                   const dow = new Date(`${iso}T00:00:00`).getDay();
                   // 개강 배지는 그날이 오기 전이면 '개강 예정', 당일·지난 뒤에는 '개강'.
@@ -288,6 +290,7 @@ function MonthView({ lang, t, today }) {
                     iso === today ? "today" : "",
                     picked === iso ? "picked" : "",
                     column === 0 ? "first" : "",
+                    party ? "yearend" : "",
                   ]
                     .filter(Boolean)
                     .join(" ");
@@ -328,7 +331,10 @@ function MonthView({ lang, t, today }) {
                           const main = calMain(item.key, lang);
                           const parts = splitMain(name, main);
                           return (
-                            <span key={`${item.key}-${item.time}-${item.weekNo}`} className={`cal-chip ${item.kind}`}>
+                            <span
+                              key={`${item.key}-${item.time}-${item.weekNo}`}
+                              className={`cal-chip ${item.kind}${item.party ? " yearend" : ""}`}
+                            >
                               {item.time ? <span className="cal-chip-time">{item.time.slice(0, 5)}</span> : null}
                               <b>
                                 {/* 수업 이름(초급·중급·쁘락띠까…)만 굵게, 기수·주차는 얇게 */}
@@ -336,7 +342,8 @@ function MonthView({ lang, t, today }) {
                                   <>
                                     {parts.before}
                                     <span className="chip-main">{main}</span>
-                                    {parts.after}
+                                    {/* 연말파티는 이름 뒤 글자 대신 아래 금색 표찰로 보여 준다. */}
+                                    {item.party ? null : parts.after}
                                   </>
                                 ) : (
                                   name
@@ -345,8 +352,12 @@ function MonthView({ lang, t, today }) {
                                   ? ` ${t("weekUnit")(item.weekNo)}`
                                   : null}
                               </b>
-                              {/* 가이드 쁘락띠까의 '패키지ON'은 날짜 옆이 아니라 칩 안쪽, 주차 줄에 나란히 둔다. */}
-                              {item.weekNo && item.key === "practica" ? (
+                              {/* 연말파티 표찰 — 이름 뒤 ' · 연말파티'를 칩 안 금색 알약으로 옮겨 보여 준다. */}
+                              {item.party && parts && parts.after.trim() ? (
+                                <span className="cal-chip-tags">
+                                  <span className="cal-party">{parts.after.replace(/^\s*·\s*/, "")}</span>
+                                </span>
+                              ) : item.weekNo && item.key === "practica" ? (
                                 <span className="cal-chip-tags">
                                   <span className="cal-chip-week">{t("weekUnit")(item.weekNo)}</span>
                                   {item.packageOn ? (
