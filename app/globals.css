@@ -2022,6 +2022,8 @@ fieldset.apply-field { display: block; }
 .apply-copy:hover { background: var(--accent-soft); }
 /* 계좌 복사 버튼 바로 아래: 복사만 하고 신청 버튼을 누르지 않는 일이 없도록 알린다. */
 .apply-copy-note {
+  width: 100%;
+  min-width: 0;
   margin: 2px 0 0;
   padding: 11px 14px;
   border: 1px solid #ddd0ff;
