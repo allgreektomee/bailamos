@@ -2020,6 +2020,21 @@ fieldset.apply-field { display: block; }
   cursor: pointer;
 }
 .apply-copy:hover { background: var(--accent-soft); }
+/* 계좌 복사 버튼 바로 아래: 복사만 하고 신청 버튼을 누르지 않는 일이 없도록 알린다. */
+.apply-copy-note {
+  margin: 2px 0 0;
+  padding: 11px 14px;
+  border: 1px solid #ddd0ff;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+  text-wrap: balance;
+}
 .apply-optional { color: var(--muted); font-style: normal; font-weight: 400; }
 .apply-error { margin: 0; color: var(--accent); font-size: calc(14px * var(--ts, 1)); }
 .apply-sent { margin: 22px 0 0; font-size: calc(18px * var(--ts, 1)); }

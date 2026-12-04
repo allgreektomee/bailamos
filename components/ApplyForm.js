@@ -368,6 +368,10 @@ export default function ApplyForm({ initialCourse }) {
             <button type="button" className="apply-copy" onClick={copyAccount}>
               {copied ? t("applyCopied") : t("applyCopy")}
             </button>
+            {/* 계좌만 복사하고 신청 버튼을 누르지 않는 일이 없도록, 버튼 이름을 그대로 넣어 알린다. */}
+            <p className="apply-copy-note">
+              {t("applyCopyNote")(course === "practica" ? t("applyPackage") : t("applySend"))}
+            </p>
           </div>
         )}
 
