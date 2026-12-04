@@ -158,3 +158,13 @@
 - 5개 언어: 영어는 `lib/en.js` `enByKo`에 머리줄·항목 4개를 넣고 `line()`이 읽게 했고, 머리줄에 맺음말 뜻을 접어 넣어 `tail`은 비웠다(초급과 같은 방식). 중국어·일본어·스페인어는 `lib/i18n.js` `courses.ocho.flash`에 직접 적었고, 새로 고친 소개 문단도 `story` 3번째 `L()` 5개 언어를 함께 바꿨다.
 - `export PATH=/workspace/.tmp/node-v20.18.0-linux-x64/bin:$PATH npm run build` 통과(46페이지). 코드 커밋 `2fb2d11`, Vercel 배포 success 확인.
 - 라이브 `https://btstango.com/classes/ocho` 확인 — 데스크톱 1440px·모바일 390px에서 연보라 박스(머리줄·점 불릿 4개·맺음줄)와 기간 `5주 수업`·수강 대상·신청/문의 버튼·소개 박스·커리큘럼 5주차가 모두 정상. 5개 언어(한·영·중·일·스) 모두 라이브에서 박스 문구가 그 언어로 뜨는 것을 확인했다. 스크린샷은 `/workspace/downloads/ocho-flash/`에 있다.
+
+### 2026-12-04 15:03 · SISI (신청서 계좌 복사 아래 '신청 버튼을 꼭 눌러야 합니다' 안내)
+
+- 지운 님 요청: "신청서 전부 계좌 복사 아래 계좌를 복사하셔도 신청하기 버튼을 누르셔야합니다👇👇👇 이런거 추가해줘". 계좌만 복사하고 신청 버튼을 누르지 않아 접수가 안 되는 일을 막으려는 것.
+- 신청 폼은 `components/ApplyForm.js` 한 곳뿐이고 `/apply`가 과정 14개를 모두 이 컴포넌트로 받으므로 여기만 고치면 신청서 전부에 들어간다(`ApplyForm`을 쓰는 다른 페이지 없음, 확인).
+- 입금자명 입력 아래 `계좌 복사` 버튼 바로 밑에 `<p className="apply-copy-note">`를 넣었다. 문구 안의 버튼 이름은 화면에 실제로 보이는 제출 버튼 이름을 그대로 넣는다 — `course === "practica"`면 `패키지 신청`, 나머지는 `수업 신청`. 인텐시브는 계좌 복사 버튼 자체가 없는 폼(단톡방 개설 후 입금 안내)이라 안내도 넣지 않았다.
+- 새 i18n 키 `applyCopyNote`(버튼 이름을 받는 함수)를 5개 언어에 넣었다: ko `계좌를 복사하셔도 아래 '수업 신청' 버튼을 꼭 눌러야 신청이 완료됩니다 👇👇👇` / en `Copying the account isn't the application. Tap “Send application” below to send it 👇👇👇` / zh `复制账号后，请务必点下方的“提交报名”按钮，报名才算完成 👇👇👇` / ja `口座をコピーしただけでは申し込みは完了しません。下の「申し込む」を必ず押してください 👇👇👇` / es `Copiar la cuenta no envía la inscripción. Pulsa el botón «Enviar inscripción» de abajo 👇👇👇`. `lib/i18n.js`(ko·zh·ja·es), `lib/en.js`(en).
+- 디자인은 기존 연보라 톤(`--accent-soft` 바탕·`#ddd0ff` 테두리·`--accent` 글씨·12px 둥근 모서리·14px 굵게·가운데 정렬). `.apply-copy`와 10px 간격.
+- 처음엔 `.apply-copy-note`가 그리드 칸의 min-content를 키워 일본어 모바일에서 입금자명 입력·복사 버튼·안내가 폼 폭(350px)을 넘어 366px로 밀려났다. `width: 100%; min-width: 0`을 넣어 350px로 맞췄고, 일본어 문구도 `ボタンを`을 빼 두 줄로 줄였다. 다른 언어는 처음부터 350px·두 줄.
+- `npm run build` 통과(46페이지, `/workspace/tools/node`의 Node 22). 코드 커밋 `e82f1be`·`198f210`, Vercel 배포 후 라이브 `https://btstango.com/apply?course=beginner`에서 확인 — 계좌 복사 클릭 시 클립보드에 `3333-35-9507665`가 들어가고 버튼이 `복사됨`으로 바뀌는 것까지 확인. 5개 언어·데스크톱 1440px·모바일 390px 스크린샷은 `/workspace/downloads/copy-note/`에 있다(`ko-desktop-clean-field.png`, `ko-mobile-field.png`, `ko-practica-mobile-field.png`, `ja-mobile-field.png`, `en-desktop-field.png` 등).
