@@ -6,10 +6,10 @@ import CourseName from "@/components/CourseName";
 import { useContactDialog } from "@/components/ContactDialog";
 import PrivateLessons from "@/components/PrivateLessons";
 import { useI18n } from "@/components/Language";
-import { getCourse } from "@/lib/curriculum";
+import { resolveCourse } from "@/lib/curriculum";
+import { applyHref, hasDayOption } from "@/lib/apply";
 import { dayName, localizeCourse, longDate } from "@/lib/i18n";
-import { nextOpening } from "@/lib/calendar";
-import { applyHref } from "@/lib/links";
+import { nextOpening, openingAfter } from "@/lib/calendar";
 import { privateLessons } from "@/lib/teachers";
 
 function periodText(course, t) {
@@ -19,10 +19,12 @@ function periodText(course, t) {
   return t("openBatch");
 }
 
-function Inquire({ courseId, boxed }) {
+function Inquire({ courseId, boxed, mode }) {
   const { t } = useI18n();
   const { openContact } = useContactDialog();
-  const href = applyHref(courseId);
+  const baseHref = applyHref(courseId);
+  // 진행 중인 수업 전용 페이지에서는 일일수강만 받는다(/apply?course=[id]&mode=oneday).
+  const href = baseHref && mode === "oneday" ? `${baseHref}&mode=oneday` : baseHref;
   // 쁘락띠까는 한 번 오는 수업이 아니라 패키지를 받으므로 버튼도 '패키지 신청'이다.
   const applyLabel = courseId === "practica" ? t("applyPackage") : t("apply");
   // 초급은 신청·문의 두 버튼을 정규수업 라벨 박스 안쪽 맨 아래에 넣는다(버튼 크기는 그대로).
@@ -136,26 +138,38 @@ function WeekList({ course, weekUnit }) {
 // 누르면 아래로 펼쳐지는 안내 박스(2026-12-05 지운 님 요청, 초중급 샘플).
 // 개강 예정일은 preview.key 로 달력(lib/calendar.js)의 '개강' 일정에서 찾고, 달력에 그 일정이
 // 없으면 '추후 공지'로 쓴다. 커리큘럼이 같으면 같다는 문장, 바뀌면 변경 안내와 변경 내역을 보여 준다.
-function NextPreview({ preview, today }) {
+// 2026-12-06 — 다음 기수 공지를 올린 뒤에는(lib/curriculum.js resolveCourse)
+//   · preview.opening : 진행 중 기수 페이지에서 '공지된 다음 기수'의 개강일
+//   · preview.after   : 메인 상세가 다음 기수로 바뀐 뒤, 그 뒤 첫 개강(= 다다음 기수)
+//   · preview.pending : 다다음 기수 커리큘럼이 아직 없음 → '커리큘럼은 준비 중입니다'
+function NextPreview({ preview, today, action }) {
   const { lang, t } = useI18n();
   const [open, setOpen] = useState(false);
-  const opening = nextOpening(preview.key, today);
-  const changed = Boolean(preview.curriculumChanged);
+  const opening = preview.opening
+    ? { date: preview.opening, time: preview.openingTime || "" }
+    : preview.after
+      ? openingAfter(preview.key, preview.after)
+      : nextOpening(preview.key, today);
+  const pending = Boolean(preview.pending);
+  const changed = !pending && Boolean(preview.curriculumChanged);
   const changes = preview.changes || [];
   return (
     <div className="next-preview">
-      <button
-        type="button"
-        className="next-preview-toggle"
-        aria-expanded={open}
-        aria-controls="next-preview-panel"
-        onClick={() => setOpen((value) => !value)}
-      >
-        {t("nextPreview")}
-        <span className="next-preview-caret" aria-hidden="true">
-          ▾
-        </span>
-      </button>
+      <div className="next-preview-row">
+        <button
+          type="button"
+          className="next-preview-toggle"
+          aria-expanded={open}
+          aria-controls="next-preview-panel"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {t("nextPreview")}
+          <span className="next-preview-caret" aria-hidden="true">
+            ▾
+          </span>
+        </button>
+        {action}
+      </div>
       <div
         id="next-preview-panel"
         className={open ? "next-preview-box is-open" : "next-preview-box"}
@@ -173,7 +187,7 @@ function NextPreview({ preview, today }) {
                   : t("nextTbd")}
               </dd>
               <dt>📋 {t("curriculum")}</dt>
-              <dd>{changed ? t("nextChanged") : t("nextSame")}</dd>
+              <dd>{pending ? t("nextPending") : changed ? t("nextChanged") : t("nextSame")}</dd>
             </dl>
             {changed && changes.length ? (
               <>
@@ -195,9 +209,39 @@ function NextPreview({ preview, today }) {
   );
 }
 
-export default function CourseDetail({ courseId, today, dateQuery }) {
+// '진행중인 수업 확인 · 일일수강 신청하기' — 다음 수업 미리보기 알약 바로 옆에 붙는 버튼.
+// 다음 기수 모집 공지가 올라오기 전에는 연하게 잠그고(disabled), 공지가 올라와
+// resolveCourse 가 ongoingCourse 를 내보내면 그때 전용 페이지(/classes/[id]/ongoing)로 연결한다.
+function OngoingLink({ courseId, enabled }) {
+  const { t } = useI18n();
+  const label = t("ongoingApply");
+  if (!enabled) {
+    return (
+      <button type="button" className="ongoing-btn" disabled title={t("ongoingLocked")}>
+        <span className="ongoing-btn-dot" aria-hidden="true" />
+        {label}
+      </button>
+    );
+  }
+  return (
+    <Link className="ongoing-btn is-on" href={`/classes/${courseId}/ongoing`}>
+      <span className="ongoing-btn-dot" aria-hidden="true" />
+      {label}
+    </Link>
+  );
+}
+
+export default function CourseDetail({ courseId, today, dateQuery, mode }) {
   const { lang, t } = useI18n();
-  const course = localizeCourse(getCourse(courseId), lang);
+  // 상세(/classes/[id])는 공지된 다음 기수(있으면)를, 진행 중 기수 페이지(mode="ongoing")는
+  // 바뀌기 전 스냅샷을 그린다. 공지가 없으면 둘 다 지금 데이터 그대로다.
+  const view = resolveCourse(courseId);
+  if (!view) return null;
+  const ongoing = mode === "ongoing";
+  const source = ongoing ? view.ongoingCourse || view.course : view.course;
+  const course = localizeCourse(source, lang, Boolean(source.ownCurriculum));
+  // 공지가 없어도 지금 실제로 진행 중인 수업이면 전용 페이지는 열린다(버튼은 공지 전까지 잠금).
+  const canOneDay = hasDayOption(course.id);
   // 요일·시간은 두 줄로: 첫 줄 "매주 토요일 18:10–19:10", 둘째 줄 "(수업 후 …)" 보충 설명.
   const when = course.day ? t("every")(dayName(lang, course.day), course.time, "") : "";
   const intro = course.intro?.length ? course.intro : [course.lead];
@@ -252,6 +296,15 @@ export default function CourseDetail({ courseId, today, dateQuery }) {
       <Link href={`/${dateQuery}`} className="back">
         ← {t("backClasses")}
       </Link>
+      {/* 진행 중인 수업 전용 페이지: 맨 위에 배지와 공지된 다음 기수로 돌아가는 링크 */}
+      {ongoing ? (
+        <div className="ongoing-bar">
+          <span className="ongoing-badge">{t("ongoingBadge")}</span>
+          <Link className="ongoing-back-link" href={`/classes/${course.id}`}>
+            {view.announced ? t("ongoingNextCourse") : t("ongoingDetail")} →
+          </Link>
+        </div>
+      ) : null}
       <h1>
         <CourseName name={course.name} />
       </h1>
@@ -272,9 +325,17 @@ export default function CourseDetail({ courseId, today, dateQuery }) {
           <ClassFlash flash={course.flash} notice={course.notice} leadNote={course.leadNote} packageNote={course.packageNote} />
         ) : null}
         {meta}
-        {course.nextPreview ? <NextPreview preview={course.nextPreview} today={today} /> : null}
+        {course.nextPreview ? (
+          <NextPreview
+            preview={course.nextPreview}
+            today={today}
+            action={
+              !ongoing && canOneDay ? <OngoingLink courseId={course.id} enabled={view.announced} /> : null
+            }
+          />
+        ) : null}
         {course.warn ? <div className="warn">{course.warn}</div> : null}
-        <Inquire courseId={course.id} boxed />
+        <Inquire courseId={course.id} boxed mode={ongoing ? "oneday" : undefined} />
       </div>
       {course.story?.length ? (
         <section className="card detail-story">

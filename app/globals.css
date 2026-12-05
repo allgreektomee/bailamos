@@ -1251,6 +1251,9 @@ a.inquire-btn { text-decoration: none; }
 /* 수업 상세 '다음 수업 미리보기': 요일·시간 아래의 작은 알약 버튼과,
    누르면 아래로 부드럽게 펼쳐지는 안내 박스(2026-12-05 초중급 샘플). */
 .next-preview { margin-top: 16px; }
+/* 알약 두 개('다음 수업 미리보기' · '진행중인 수업 확인')가 한 줄에 서고, 펼쳐지는 안내 박스는
+   그 줄 아래로 폭 전체를 쓴다(안내 박스가 알약 폭에 갇히지 않게 줄을 따로 둔다). */
+.next-preview-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .next-preview-toggle {
   display: inline-flex;
   align-items: center;
@@ -1311,6 +1314,79 @@ a.inquire-btn { text-decoration: none; }
   .next-preview-inner { padding: 0; }
   .next-preview-card { padding: 13px 14px; }
 }
+/* '진행중인 수업 확인 · 일일수강 신청하기' — 다음 수업 미리보기 옆의 알약 버튼.
+   다음 기수 공지 전에는 연하게 잠그고(disabled), 공지가 올라오면 보라 테두리로 살아난다. */
+.ongoing-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px 14px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f7f4f1;
+  color: #b3aca5;
+  font: inherit;
+  font-size: calc(13.5px * var(--ts, 1));
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+.ongoing-btn-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+.ongoing-btn:disabled { pointer-events: none; }
+.ongoing-btn.is-on {
+  border-color: #ddd0ff;
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+}
+.ongoing-btn.is-on:hover { background: #e3ddf6; }
+/* 진행 중인 수업 전용 페이지 맨 위: 배지 + 공지된 다음 기수로 돌아가는 링크. */
+.ongoing-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin: 14px 0 2px;
+}
+.ongoing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 6px;
+  border: 1px solid #ddd0ff;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: calc(12.5px * var(--ts, 1));
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.ongoing-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.ongoing-back-link {
+  color: var(--accent);
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 700;
+  text-decoration: none;
+}
+.ongoing-back-link:hover { text-decoration: underline; }
 .detail .detail-story {
   margin-top: 14px;
   border-color: transparent;
@@ -2060,6 +2136,16 @@ fieldset.apply-field { display: block; }
 }
 .apply-split .apply-choice { white-space: normal; }
 .apply-choice.is-on { border-color: var(--accent); background: var(--accent); color: #fff; }
+/* 일일수강 전용 모드(신청서): 위 3개 신청구분을 연하게 잠근다. */
+.apply-choice.is-locked,
+.apply-choice.is-locked:hover { border-color: var(--line); background: #f7f4f1; color: #b3aca5; cursor: not-allowed; }
+.apply-lock-note {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: calc(13px * var(--ts, 1));
+  line-height: 1.55;
+  word-break: keep-all;
+}
 .apply-choice input {
   position: absolute;
   width: 1px;
@@ -2146,6 +2232,8 @@ fieldset.apply-field { display: block; }
   appearance: none;
 }
 .apply-day-box.is-on { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+/* 일일수강 전용 모드에서 아직 주차를 고르지 않았을 때: 이 칸만 고를 수 있다는 걸 보라 점선으로 알린다. */
+.apply-day-box.is-focus { border-color: var(--accent); border-style: dashed; background: #fbf9ff; }
 .apply-day-box:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 /* 펼쳐진 목록: 박스 바로 아래에 붙는 흰 카드. 화면 폭을 넘지 않게 min(400px, 100%) 로 묶는다. */
 .apply-day-menu {

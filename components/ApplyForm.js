@@ -31,7 +31,7 @@ const sourceKey = {
   기타: "sourceOther",
 };
 
-export default function ApplyForm({ initialCourse, nowIso }) {
+export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const { lang, t } = useI18n();
   // 신청 주차 목록은 화면을 만든 서버의 시각으로 한 번에 계산한다(서버·화면이 다른 주차를 그리지 않도록).
   const now = new Date(nowIso || Date.now());
@@ -40,11 +40,16 @@ export default function ApplyForm({ initialCourse, nowIso }) {
   const [course, setCourse] = useState(preset);
   const [role, setRole] = useState("");
   const [batch, setBatch] = useState("");
+  // 일일수강 전용 모드: 진행 중인 수업 전용 페이지에서 /apply?course=[id]&mode=oneday 로 들어온다.
+  // 일일수강이 있는 과정일 때만 위 3개 신청구분을 잠그고 일일수강 주차만 고르게 한다.
+  const oneDayMode = initialMode === "oneday";
+  const oneDay = oneDayMode && hasDayOption(course);
   // 일일수강 신청에서만 쓰는 '신청 주차'. 값은 '6|2026-12-07' 처럼 주차와 날짜를 한 문자열로 담는다.
   const [week, setWeek] = useState("");
   // 커스텀 드롭다운 두 개(신청과정·일일수강 주차) 가운데 지금 펼쳐진 것. 값은 "" | "course" | "week".
   // 하나로 상태를 같이 쓰므로 하나를 열면 다른 하나는 저절로 닫힌다.
-  const [openMenu, setOpenMenu] = useState("");
+  // 일일수강 전용 모드로 들어오면 주차 목록을 처음부터 펀쳐 둔다(일일수강만 고를 수 있는 상태라서).
+  const [openMenu, setOpenMenu] = useState(oneDayMode && hasDayOption(preset) ? "week" : "");
   // 바깥 클릭을 가려내고 Escape 뒤에 박스로 초점을 돌려주기 위한 참조.
   const courseWrapRef = useRef(null);
   const courseBtnRef = useRef(null);
@@ -521,15 +526,25 @@ export default function ApplyForm({ initialCourse, nowIso }) {
             <legend>
               {course === "intensive" || course === "practica" ? t("applyBatchPick") : t("applyBatch")} <em className="apply-req">*</em>
             </legend>
+            {/* 일일수강 전용 모드: 위 3개 신청구분은 연하게 잠그고 일일수강 주차만 고르게 한다. */}
+            {oneDay ? <p className="apply-lock-note">{t("applyOneDayOnly")}</p> : null}
             <div className={course === "intensive" || course === "practica" ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
               {applyBatchesFor(course).map((value) => (
-                <label key={value} className={batch === value ? "apply-choice is-on" : "apply-choice"}>
-                  <input type="radio" name="batch" value={value} required={!hasDayOption(course)} checked={batch === value} onChange={() => pickBatch(value)} />
+                <label key={value} className={`apply-choice${batch === value ? " is-on" : ""}${oneDay ? " is-locked" : ""}`}>
+                  <input
+                    type="radio"
+                    name="batch"
+                    value={value}
+                    required={!hasDayOption(course)}
+                    disabled={oneDay}
+                    checked={batch === value}
+                    onChange={() => pickBatch(value)}
+                  />
                   {batchLabel(value)}
                 </label>
               ))}
             </div>
-            {hasDayOption(course) ? (
+            {hasDayOption(course) && !(oneDay && !weekRows.length) ? (
               // 일일수강 신청: 3개 상자 아래에 붙는 얇은 박스가 주차 목록을 여는 버튼이다(네이티브 <select> 대신 커스텀 드롭다운).
               // 박스를 누르면 바로 아래로 흰 카드형 목록(role="listbox")이 펼쳐지고, 주차를 고르면 신청구분이 '일일수강 신청'이 된다.
               // 반대로 위 3개 상자 중 하나를 고르면 pickBatch 가 주차를 비워 이 칸은 기본값으로 돌아간다.
@@ -538,7 +553,9 @@ export default function ApplyForm({ initialCourse, nowIso }) {
                 <button
                   type="button"
                   ref={dayBtnRef}
-                  className={batch === applyDayBatch ? "apply-day-box is-on" : "apply-day-box"}
+                  className={
+                    batch === applyDayBatch ? "apply-day-box is-on" : oneDay ? "apply-day-box is-focus" : "apply-day-box"
+                  }
                   aria-haspopup="listbox"
                   aria-expanded={openMenu === "week"}
                   aria-controls={openMenu === "week" ? "apply-day-menu" : undefined}
@@ -564,7 +581,7 @@ export default function ApplyForm({ initialCourse, nowIso }) {
                   </span>
                   <span className="apply-day-arrow" aria-hidden="true" />
                 </button>
-                {openMenu === "week" ? (
+                {openMenu === "week" && weekRows.length ? (
                   <ul id="apply-day-menu" className="apply-day-menu" role="listbox" aria-label={t("batchDay")} onKeyDown={(event) => moveOptionFocus(dayWrapRef, event)}>
                     {weekRows.map((row) => {
                       const value = `${row.weekNo}|${row.date}`;
@@ -600,6 +617,7 @@ export default function ApplyForm({ initialCourse, nowIso }) {
                 ) : null}
               </div>
             ) : null}
+            {oneDay && !weekRows.length ? <p className="apply-lock-note">{t("applyNoWeeks")}</p> : null}
             {hasPackage(course) && batch !== applyDayBatch ? (
               // 신청구분 아래에 얇게 붙는 추가 선택 상자(중상급만).
               <label className={withPackage ? "apply-pack is-on" : "apply-pack"}>
