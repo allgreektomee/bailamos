@@ -951,6 +951,8 @@ html[lang="ko"] .hero-invite { word-break: keep-all; }
     letter-spacing: 0;
   }
   .stairs-hint { margin: 22px 0 20px; text-align: center; white-space: pre-line; line-height: 1.55; font-size: calc(14px * var(--ts, 1)); color: var(--muted); }
+  /* 안내문이 길어져 줄이 바뀔 때 '요' 한 글자만 떨어지지 않도록 한국어는 단어 단위로 끊는다. */
+  html[lang="ko"] .stairs-hint { word-break: keep-all; }
   /* 두 칸씩: 초급 · 초중급 / 중급 · 중상급, 상급은 한 칸 전체 */
   .stairs-steps {
     list-style: none;
