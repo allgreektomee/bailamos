@@ -2025,6 +2025,9 @@ fieldset.apply-field { display: block; }
 .apply-field select:focus,
 .apply-field textarea:focus { border-color: #231f1d; }
 .apply-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 유입경로 칩: 16개라 줄마다 폭이 들쭉날쭉하지 않도록 같은 폭 격자로 둔다(데스크톱 4열 · 모바일 3열). */
+.apply-sources { display: grid; grid-template-columns: repeat(4, 1fr); }
+.apply-sources .apply-choice { white-space: normal; word-break: keep-all; padding-left: 8px; padding-right: 8px; font-size: calc(14px * var(--ts, 1)); }
 .apply-split { display: grid; grid-template-columns: 1fr 1fr; }
 .apply-split.apply-split-3 { grid-template-columns: repeat(3, 1fr); }
 .apply-split-3 .apply-choice { word-break: keep-all; text-align: center; justify-content: center; padding-left: 6px; padding-right: 6px; }
@@ -2151,6 +2154,10 @@ fieldset.apply-field { display: block; }
 .apply .inquire-btn:disabled { opacity: 0.55; cursor: default; }
 @media (min-width: 640px) {
   .apply-pair { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 799px) {
+  /* 유입경로 칩은 모바일에서 3열. 이름이 길어도 두 줄로 넘어가 칸이 맞는다. */
+  .apply-sources { grid-template-columns: repeat(3, 1fr); }
 }
 .admin { max-width: 1080px; margin: 0 auto; padding: 36px 20px 72px; }
 .admin-login { max-width: 420px; margin: 48px auto 0; display: grid; gap: 18px; }

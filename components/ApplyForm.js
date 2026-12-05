@@ -14,12 +14,20 @@ const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower" };
 const batchKey = { "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew" };
 const sourceKey = {
   "지인 추천": "sourceFriend",
+  "오픈채팅방": "sourceOpenChat",
+  "외부단톡방": "sourceGroupChat",
   "네이버 블로그": "sourceBlog",
   유튜브: "sourceYoutube",
   인스타그램: "sourceInstagram",
+  "스레드": "sourceThreads",
   페이스북: "sourceFacebook",
   "네이버 카페": "sourceNaver",
+  "다음 카페": "sourceDaum",
   "네이버 클립": "sourceClip",
+  "네이버 지도": "sourceNaverMap",
+  "구글 지도": "sourceGoogleMap",
+  "네이버 검색": "sourceNaverSearch",
+  "구글 검색": "sourceGoogleSearch",
   기타: "sourceOther",
 };
 
@@ -428,7 +436,7 @@ export default function ApplyForm({ initialCourse }) {
           <legend>
             {t("applySource")} <em className="apply-req">*</em>
           </legend>
-          <div className="apply-choices">
+          <div className="apply-choices apply-sources">
             {applySources.map((value) => (
               <label key={value} className={source === value ? "apply-choice is-on" : "apply-choice"}>
                 <input type="radio" name="source" value={value} required checked={source === value} onChange={() => setSource(value)} />
