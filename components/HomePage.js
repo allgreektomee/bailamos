@@ -110,8 +110,8 @@ function Stairs({ items, dateQuery, lang }) {
           return (
             <li key={id} style={{ "--step": index }}>
               <div className={`stair stair-${index + 1}`}>
-                {/* 박스 위쪽(사진·이름·소개)은 글일 뿐이고, 아래 두 칸 버튼을 눌러야 넘어간다. */}
-                <div className="stair-main">
+                {/* 박스 위쪽(사진·이름·소개)을 눌러도 상세로 가고, 아래 두 칸 버튼도 따로 있다. */}
+                <Link href={href(course)} className="stair-main">
                   <span className="stair-head">
                     <StepMark id={id} />
                     <StatusTag status={course.status} />
@@ -119,7 +119,7 @@ function Stairs({ items, dateQuery, lang }) {
                   <span className="stair-name">{course.name}</span>
                   {sub ? <span className="stair-sub">{sub}</span> : null}
                   <span className="stair-lead">{t("stairLeads")[id]}</span>
-                </div>
+                </Link>
                 <CourseActions detailHref={href(course)} courseId={course.id} />
               </div>
             </li>
@@ -128,7 +128,7 @@ function Stairs({ items, dateQuery, lang }) {
         {intensive ? (
           <li>
             <div className="stair stair-wide">
-              <div className="stair-main">
+              <Link href={href(intensive)} className="stair-main">
                 <span className="stair-head">
                   <StepMark level="all" />
                   <StatusTag status={intensive.status} />
@@ -138,7 +138,7 @@ function Stairs({ items, dateQuery, lang }) {
                   {when(intensive)} · {t("weeksOf")(24)}
                 </span>
                 <span className="stair-lead">{t("stairIntensiveNote")}</span>
-              </div>
+              </Link>
               <CourseActions detailHref={href(intensive)} courseId={intensive.id} />
             </div>
           </li>
@@ -174,7 +174,7 @@ function SpecialBoxes({ items, dateQuery, lang }) {
           return (
             <li key={course.id}>
               <div className="stair">
-                <div className="stair-main">
+                <Link href={`/classes/${course.id}${dateQuery}`} className="stair-main">
                   <span className="stair-head">
                     <span className="stair-marks">
                       <StepMark level={course.level} />
@@ -186,7 +186,7 @@ function SpecialBoxes({ items, dateQuery, lang }) {
                   </span>
                   <span className="stair-sub">{t("specialSubs")[course.id]}</span>
                   <span className="stair-lead">{t("specialLeads")[course.id]}</span>
-                </div>
+                </Link>
                 <CourseActions detailHref={`/classes/${course.id}${dateQuery}`} courseId={course.id} />
               </div>
             </li>
@@ -253,8 +253,10 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes }) {
               </Link>
             ) : (
               <article className="course-card">
-                {/* 카드 위쪽(사진·글)은 링크가 아니다. 아래 '내용보기'·'바로신청'만 이동한다. */}
-                <div className="course-card-main">{body}</div>
+                {/* 카드 위쪽(사진·글)도 상세 페이지로 가는 링크. 아래 '내용보기'·'바로신청'은 카드 밖 형제로 둔다. */}
+                <Link href={detailHref} className="course-card-main">
+                  {body}
+                </Link>
                 <CourseActions detailHref={detailHref} courseId={course.id} />
               </article>
             )}
