@@ -342,3 +342,28 @@
   - 일일수강 선택 시 상단 줄 `일일수강 신청 3만원`, 중상급 특강은 `8만원`으로 표시.
 - 스크린샷: `downloads/apply-oneday-box-v2.png`(일일수강 상자 모바일·데스크톱), `downloads/apply-couple-role.png`(포지션 3칸·이름/입금자명 안내).
 - 남은 것: 관리자 포지션 필터는 `리더`·`팔로워` 둘뿐이라 `커플` 행은 '전체'에서만 보인다(필요하면 옵션 추가).
+
+### 2026-12-06 06:20 · SISI (커플 안내 위치·문구 · 커플 금액 2배 · 입금자명 안내 · 일일수강 주차 드롭다운)
+
+- 지운 님 지시 4건: ① 커플 이름 안내를 닉네임 라벨 옆으로, 부호는 `, 또는 &` ② 입금자명 안내를 라벨 바로 밑줄로, `(커플 각자 입금 시 두 분 다 적어주세요)` ③ 포지션 `커플` 선택 시 금액 2배 ④ 일일수강 신청에 남은 주차 자동 드롭다운.
+- ① `components/ApplyForm.js` 이름 라벨 `<span>` 안에 `.apply-couple-hint`(11.5px 회색)로 넣고, 아래에 있던 `.apply-sub-hint` 줄을 없앴다. 문구 ko `커플신청 시 반드시 , 또는 &를 사용하여 리더, 팔로워 순서대로 적어주세요` / en `…with , or &…` / zh `…请用 , 或 & 分隔…` / ja `…、, または & で区切って…` / es `…con , o &…`.
+  - 데스크톱 600px 폼의 2열(289px)에서는 라벨 옆에서 시작해 둘째 줄로 접히므로, `@media (min-width:640px)`에 `@supports (grid-template-rows: subgrid)`로 `.apply-pair > .apply-field { grid-row: span 2; grid-template-rows: subgrid }` + `row-gap: 8px`을 넣어 두 칸 입력 상자 top을 같게 맞췄다(1440 실측 이름·휴대폰 input top 1309 동일). subgrid 미지원 브라우저는 기존 배치 그대로.
+- ② `applyDepositorHint` ko `(커플 각자 입금 시 두 분 다 적어주세요)` — '실제 입금자명 ·' 삭제(en/zh/ja/es 동일). `.apply-depositor-hint`(margin -9px 0 2px, 11.5px)로 라벨과 입력칸 사이에 두었다.
+- ③ `lib/apply.js` `timesWon()`·`coupleTotal(id, amount, couple)` 추가, `addWon`은 `formatWon` 공용. `applyBatchLabel(id, batch, withPackage, couple)` 네 번째 인자로 2배. `ApplyForm`은 `twoPeople = role === "커플" && !isCoupleOnly(course)`로 요약 금액(once/batch/cohort/open/쁘락 패키지·합계)을, `app/api/apply/route.js`는 `coupleRole`로 시트 `수업료` 문자열을 2배로 적는다. 대회 준비반(56만원)은 `isCoupleOnly`라 그대로.
+  - 실측: 중급 일반 20→**40만원**, 일일수강 3→**6만원**, 중상급 24+쁘락5.6→**59만2천원**(시트 라벨 `일반 신청 + 쁘락 (59만2천원)`), 초급 10→20만원, 쁘락띠까 13→26만원. `00만원` 자리표시자는 2배로 만들지 않는다.
+  - **인텐시브도 2배(90→180만원)** — 요청대로 '대회 준비반 제외 전 과정'에 적용. 다만 인텐시브 수업료 안내 표(90/81/72만원)는 그대로라 화면 두 숫자가 어긋난다(지운 님 결정 대기).
+- ④ `lib/apply.js` `remainingWeeks(id, now)` + `monthDay()`: `calendarEvents`에서 그 과정(`apply` 키) 회차 중 시작 시각(한국 시각, `+09:00`)이 지나지 않은 것만. 주차 제목은 `getCourse(id).weeks`. 주차 번호가 줄어드는 자리(다음 기수)에서 끊어 **지금 기수의 남은 주차만** 보여 준다(중급: 6·7·8주차). 남은 회차가 없거나 달력에 일정이 없으면 1~8주차 기본 목록.
+  - `app/apply/page.js`가 서버 렌더 시각(`nowIso`)을 넘겨 서버·화면 목록이 갈리지 않게 했다. 화면을 오래 열어 두면 새로 고침 전까지 지난 주차가 남는다.
+  - 일일수강 상자의 `(하고 싶은 말에 신청 주차를 써주세요)`는 지웠다(`batchDayHint` 키는 남겨 둠). 상자 아래 `신청 주차 *` `<select required>`, 선택지 `6주차 (12/7) · 디아고날(혹은 오초 아뜨라스)과 볼레오`.
+  - 시트: `수업료`는 `일일수강 신청 (3만원)` 그대로(자동분배·필터 호환), 고른 주차는 **하고싶은말(note) 맨 앞** `[신청 주차: 6주차 (12/7)]`로 보낸다. `app/api/apply/route.js` `readWeek()`가 weekNo 1~30·날짜 형식만 검사(잘못된 값은 400, 시트에 아무것도 안 씀 — 라이브 400 확인).
+  - 번역 5개 언어: `applyWeekPick` `신청 주차`/`Week you attend`/`申请周次`/`申し込む週`/`Semana a la que asistes`, `applyWeekPlaceholder` `주차를 선택해 주세요`/`Choose a week`/`请选择周次`/`週を選んでください`/`Elige una semana`. 주차 제목은 커리큘럼 원문(한국어)이라 다른 언어에서도 한국어로 나온다.
+- `npm run build` 통과(47페이지). 커밋 `f052a09`(안내 위치·2배) → `cf7f2fd`(주차 드롭다운) → `94a4aca`(주차 목록 기수 경계) → main push → Vercel 배포.
+- 라이브 실측(`https://btstango.com/apply?course=intermediate`, 1440·390):
+  - 커플+일반 신청: 상단 `일반 신청 40만원`, 이름 라벨 옆 안내(데스크톱 두 줄·모바일 두 줄), 입금자명 라벨(1381–1403)과 입력칸(1436) 사이에 `(커플 각자 입금 시 두 분 다 적어주세요)`(1410–1426).
+  - 일일수강+6주차+커플: `일일수강 신청 6만원`, `신청 주차` 선택칸에 `6주차 (12/7) · 디아고날(혹은 오초 아뜨라스)과 볼레오`, 목록은 6·7·8주차 세 개(다음 기수 1주차부터는 안 나옴). 가로 넘침 없음(1440/1440, 390/390).
+  - 영어 화면: `Week you attend *`, `Choose a week`, `Week 6 (12/7) · …`, 금액 `Single-day class 30,000 won`.
+- 스크린샷: `downloads/apply-couple-hint-v2.png`(커플+일반 신청 데스크톱·모바일), `downloads/apply-oneday-week.png`(일일수강 주차 드롭다운 데스크톱·모바일).
+- 남은 것(지운 님 확인):
+  1. 인텐시브 2배 여부(위 ③).
+  2. 주차 제목 다국어가 필요하면 `courses` 번역에 weeks 를 넣어야 한다.
+  3. 일일수강을 고른 뒤 달력에 남은 회차가 없으면 1~8주차 기본 목록이 뜬다(금액은 그대로).
