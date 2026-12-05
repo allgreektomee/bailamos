@@ -2124,10 +2124,10 @@ fieldset.apply-field { display: block; }
 .apply-field .apply-pack span { display: block; margin: 0; font-size: calc(14.5px * var(--ts, 1)); font-weight: 600; }
 .apply-field .apply-pack .apply-pack-hint { margin-top: 2px; font-size: calc(12.5px * var(--ts, 1)); font-weight: 400; font-style: normal; color: var(--muted); }
 .apply-field .apply-pack .apply-pack-price { margin-left: auto; padding-left: 8px; font-weight: 800; white-space: nowrap; }
-/* 신청서 신청구분 3개 상자 아래에 왼쪽으로 붙는 '일일수강 신청' 박스.
-   2026-12-06 지운 님 지시: 별도 '신청 주차' 줄을 두지 않고 박스 자체가 주차 드롭다운이다(첫 '신청과정' 칸처럼 누르면 바로 목록이 열린다).
-   네이티브 <select> 는 글자 일부만 꾸밀 수 없어 투명한 select 를 박스 위에 겹치고, 아래 글자에서 'N주차 (M/D)'만 보라·굵게,
-   수업 내용은 더 작고 연하게 보여 준다. 금액은 위 수업료 줄에만 보인다. */
+/* 신청서 신청구분 3개 상자 아래에 왼쪽으로 붙는 '일일수강 신청' 박스 = 주차 드롭다운의 버튼.
+   2026-12-06 지운 님 지시: 네이티브 <select> 대신 커스텀 드롭다운으로 바꾼다. 박스를 누르면 바로 아래로 흰 카드형 목록이 펼쳐진다.
+   접힌 박스에서는 'N주차 (M/D)'만 보라·굵게, 수업 내용은 더 작고 연하게 한 줄로 보여 준다. 금액은 위 수업료 줄에만 보인다. */
+.apply-day-wrap { position: relative; display: block; width: 100%; }
 .apply-day-box {
   position: relative;
   display: inline-flex;
@@ -2138,32 +2138,70 @@ fieldset.apply-field { display: block; }
   padding: 3px 30px 3px 11px;
   border: 1px dashed var(--line);
   background: #fff;
+  color: var(--ink);
+  font: inherit;
   cursor: pointer;
   line-height: 1.25;
   text-align: left;
+  appearance: none;
 }
 .apply-day-box.is-on { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
-.apply-day-box:focus-within { outline: 1px solid var(--ink); outline-offset: 3px; }
-/* 박스 위에 그대로 겹치는 투명한 네이티브 select: 누르면 브라우저 주차 목록이 그 자리에서 열린다. */
-.apply-field .apply-day-box .apply-day-select {
+.apply-day-box:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+/* 펼쳐진 목록: 박스 바로 아래에 붙는 흰 카드. 화면 폭을 넘지 않게 min(400px, 100%) 로 묶는다. */
+.apply-day-menu {
   position: absolute;
-  inset: 0;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 40;
+  width: min(400px, 100%);
+  max-height: min(332px, 58vh);
   margin: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  cursor: pointer;
-  appearance: none;
-  background: none;
-  font-size: calc(13px * var(--ts, 1));
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(35, 31, 29, 0.16), 0 2px 6px rgba(35, 31, 29, 0.06);
 }
-/* 보이는 글자: 미선택이면 '일일수강 신청', 선택하면 '일일수강 · N주차 (M/D) · 수업 내용'. */
+/* 목록 한 줄: 왼쪽에 'N주차 (M/D) · 수업 내용', 오른쪽에 선택 표시. */
+.apply-day-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  cursor: pointer;
+  line-height: 1.35;
+  outline: none;
+}
+.apply-day-option:hover,
+.apply-day-option:focus-visible { background: var(--soft); }
+.apply-day-option.is-on { background: var(--accent-soft); }
+.apply-field .apply-day-menu .apply-day-option-text {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 400;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.apply-day-check {
+  flex: none;
+  width: 14px;
+  margin: 0;
+  color: var(--accent);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: center;
+}
+/* 보이는 글자(접힌 박스): 미선택이면 '일일수강 신청', 선택하면 '일일수강 · N주차 (M/D) · 수업 내용'. */
 .apply-field .apply-day-box .apply-day-view {
   display: block;
+  flex: 1 1 auto;
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -2175,10 +2213,12 @@ fieldset.apply-field { display: block; }
   color: var(--ink);
 }
 .apply-field .apply-day-box .apply-day-kicker { display: inline; margin: 0; font-size: calc(12.5px * var(--ts, 1)); font-weight: 400; color: var(--muted); }
-/* 강조: 주차와 날짜('N주차 (M/D)')만 보라색·굵게. */
-.apply-day-box .apply-day-week { font-size: calc(13px * var(--ts, 1)); font-weight: 700; color: var(--accent); }
+/* 강조: 주차와 날짜('N주차 (M/D)')만 보라색·굵게(접힌 박스·펼친 목록 모두 같은 결). */
+.apply-day-box .apply-day-week,
+.apply-day-menu .apply-day-week { font-size: calc(13px * var(--ts, 1)); font-weight: 700; color: var(--accent); }
 /* 수업 내용은 한 단계 작고 연하게. */
-.apply-field .apply-day-box .apply-day-topic { display: inline; margin: 0; font-size: calc(11px * var(--ts, 1)); font-weight: 400; color: #9a918a; }
+.apply-field .apply-day-box .apply-day-topic,
+.apply-field .apply-day-menu .apply-day-topic { display: inline; margin: 0; font-size: calc(11px * var(--ts, 1)); font-weight: 400; color: #9a918a; }
 .apply-day-box .apply-day-arrow {
   position: absolute;
   top: 50%;
@@ -2192,7 +2232,11 @@ fieldset.apply-field { display: block; }
   background-size: 6px 6px, 6px 6px;
   background-repeat: no-repeat;
   font-size: 0;
+  transform-origin: 50% 50%;
+  transition: transform 0.15s ease;
 }
+/* 목록이 열려 있을 때는 화살표를 위로 뒤집는다. */
+.apply-day-box[aria-expanded="true"] .apply-day-arrow { transform: rotate(180deg); }
 .apply-price-op { font-size: calc(18px * var(--ts, 1)); font-weight: 600; }
 .apply-price-total { margin: 10px 0 0; text-align: center; font-size: calc(20px * var(--ts, 1)); font-weight: 800; }
 .apply-hint { margin-left: 8px; color: var(--muted); font-style: normal; font-weight: 400; }
