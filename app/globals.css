@@ -2125,27 +2125,29 @@ fieldset.apply-field { display: block; }
 .apply-field .apply-pack .apply-pack-hint { margin-top: 2px; font-size: calc(12.5px * var(--ts, 1)); font-weight: 400; font-style: normal; color: var(--muted); }
 .apply-field .apply-pack .apply-pack-price { margin-left: auto; padding-left: 8px; font-weight: 800; white-space: nowrap; }
 /* 신청서 신청구분 3개 상자 아래에 왼쪽으로 짧게 붙는 '일일수강 신청' 상자.
-   전체 폭을 채우지 않고 3/4 이하로 두어 세 상자와 구분되면서 같은 라디오 그룹으로 보이게 한다. */
+   2026-12-06 지운 님 지시: 가격은 위 수업료 줄에만 보이고 상자에는 넣지 않는다.
+   위아래로 얇은 한 줄짜리로 두고, 글자는 굵게 하지 않으며 괄호 안내까지 한 줄에 들어가게 한다. */
 .apply-day {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   width: fit-content;
-  max-width: 75%;
+  max-width: 100%;
   margin-top: 8px;
-  padding: 8px 14px;
+  padding: 3px 11px;
   border: 1px dashed var(--line);
   background: #fff;
   cursor: pointer;
-  line-height: 1.3;
+  line-height: 1.25;
   text-align: left;
+  white-space: nowrap;
 }
 .apply-day::before {
   content: "";
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border: 1.5px solid var(--line);
   border-radius: 50%;
   background: #fff;
@@ -2165,9 +2167,12 @@ fieldset.apply-field { display: block; }
   min-height: 0;
 }
 .apply-day:focus-within { outline: 1px solid var(--ink); outline-offset: 3px; }
-.apply-field .apply-day .apply-day-text { display: block; margin: 0; font-size: calc(14px * var(--ts, 1)); font-weight: 600; }
-.apply-field .apply-day .apply-day-hint { display: block; margin-top: 1px; font-size: calc(11.5px * var(--ts, 1)); font-weight: 400; font-style: normal; color: var(--muted); white-space: normal; word-break: keep-all; }
-.apply-field .apply-day .apply-day-price { margin-left: auto; padding-left: 10px; font-weight: 800; white-space: nowrap; }
+.apply-field .apply-day .apply-day-text { display: inline; margin: 0; font-size: calc(13px * var(--ts, 1)); font-weight: 400; white-space: nowrap; }
+.apply-field .apply-day .apply-day-hint { display: inline; margin: 0 0 0 4px; font-size: calc(10.5px * var(--ts, 1)); font-weight: 400; font-style: normal; color: var(--muted); white-space: nowrap; }
+/* 한국어는 괄호 안내까지 한 줄에 넣는다. 다른 언어는 문구가 길어 두 줄로 접히게 둔다(넘침 방지). */
+html:not([lang="ko"]) .apply-day { white-space: normal; }
+html:not([lang="ko"]) .apply-field .apply-day .apply-day-text,
+html:not([lang="ko"]) .apply-field .apply-day .apply-day-hint { white-space: normal; word-break: keep-all; }
 .apply-price-op { font-size: calc(18px * var(--ts, 1)); font-weight: 600; }
 .apply-price-total { margin: 10px 0 0; text-align: center; font-size: calc(20px * var(--ts, 1)); font-weight: 800; }
 .apply-hint { margin-left: 8px; color: var(--muted); font-style: normal; font-weight: 400; }

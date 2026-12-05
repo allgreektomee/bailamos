@@ -344,6 +344,7 @@ export default function ApplyForm({ initialCourse }) {
             </div>
             {hasDayOption(course) ? (
               // 3개 상자 아래에 왼쪽으로 짧게 붙는 일일수강 신청 상자(같은 신청구분 라디오 그룹).
+              // 금액은 고른 뒤 위 수업료 줄에만 보이고 상자 안에는 적지 않는다.
               <label className={batch === applyDayBatch ? "apply-day is-on" : "apply-day"}>
                 <input
                   type="radio"
@@ -360,7 +361,6 @@ export default function ApplyForm({ initialCourse }) {
                   {t("batchDay")}
                   <em className="apply-day-hint">{t("batchDayHint")}</em>
                 </span>
-                {applyPrices[course]?.day ? <b className="apply-day-price">{price(applyPrices[course].day)}</b> : null}
               </label>
             ) : null}
             {hasPackage(course) && batch !== applyDayBatch ? (
