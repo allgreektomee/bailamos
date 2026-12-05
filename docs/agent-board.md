@@ -209,3 +209,17 @@
 - `stairHint`는 `components/HomePage.js` `Stairs`(정규수업 계단) 한 곳에서만 쓰인다. 특강 계단(`SpecialBoxes`)에는 안내문이 원래 없고, `specialsLead`("정규 수업 외 레벨업 특강.")에도 클릭 안내가 없다 — 손댈 곳 없음. 달력의 `monthLead`("일정을 누르면 …")는 달력 칸이 실제로 눌리는 동작이라 그대로 두었다.
 - `npm run build` 통과(`/workspace/tools/node`의 Node 22, 46페이지). 코드 커밋 `225c372`, 이 기록 커밋 `cd1e1a5`, push 후 Vercel 배포 success.
 - 라이브 `https://btstango.com` 390px에서 5개 언어 모두 `.stairs-hint`가 새 문구 두 줄로 뜨고 상자 폭 350px·`scrollWidth` 350px(넘침 없음)인 것을 확인했다. 데스크톱 1440px은 계단 목록이 숨는 화면이라 안내문도 보이지 않는다(예전과 같음). 스크린샷 `ko`·`ja`·`es`는 `/workspace/downloads/stair-hint/{lang}-390-hint.png`.
+
+### 2026-12-05 12:32 · SISI (모바일 특강 위에도 버튼 안내문 — `specialsHint` 5개 언어)
+
+- 지운 님 요청: 정규수업 안내문을 "한 계단씩 올라가요 / 아래 버튼으로 자세히 보고 신청할 수 있어요"로 바꾼 직후 "특강에도 설명해줘야지".
+- `components/HomePage.js` `SpecialBoxes` 맨 위(사진 아래·특강 박스 바로 위, 정규수업 `Stairs`의 `.stairs-hint`와 같은 자리)에 `<p className="stairs-hint">{t("specialsHint")}</p>`를 넣었다. 클래스가 같아 스타일도 자동으로 같다 — `.stairs-hint`는 `@media (max-width: 799px)` 안에서만 정의되고 `.stairs`가 데스크톱에서 `display:none`이라 PC 특강 카드 그리드는 예전 그대로다.
+- `lib/i18n.js`(ko·zh·ja·es)·`lib/en.js`(en)에 `specialsHint` 키를 `stairHint` 바로 아래에 넣었다. 둘째 줄은 `stairHint`와 같은 문장, 첫째 줄만 계단 대신 주제 고르기로 바꿨다:
+  - ko `원하는 주제를 골라 보세요\n아래 버튼으로 자세히 보고 신청할 수 있어요`
+  - en `Pick a topic you want to work on\nUse the buttons below to view details or apply`
+  - zh `选择想练习的主题\n通过下方按钮可查看详情或报名`
+  - ja `気になるテーマを選んでみてください\n下のボタンから詳細の確認や申し込みができます`
+  - es `Elige el tema que quieras trabajar\nCon los botones de abajo puedes ver los detalles o inscribirte`
+- `npm run build` 통과(46페이지). 코드 커밋 `bcdae9b`, push 후 Vercel 상태 `success`.
+- 라이브 `https://btstango.com` 390px 실측(Playwright): 5개 언어 모두 `.stairs-hint`가 2개(정규수업·특강)이고 계산 스타일이 완전히 같다 — 14px · `rgb(123,114,108)` · 가운데 정렬 · line-height 21.7px · `white-space: pre-line` · margin `22px 0 20px` · 폭 350px(`scrollWidth` 350, 넘침 없음). 특강 안내문은 `section#specials` 안에서 사진 바로 아래·`UL.stairs-steps` 바로 앞에 온다. 데스크톱 1440px는 `.stairs` `display:none`으로 안내문이 보이지 않는다(특강 카드 7장 그대로).
+- 스크린샷: `/workspace/downloads/specials-hint-ko-390.png`(특강), `specials-hint-ko-390-regular-compare.png`(정규수업 같은 위치), `specials-hint-ja-390.png`, `specials-section-mobile390.png`, `specials-section-desktop1440.png`.
