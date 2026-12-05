@@ -383,3 +383,27 @@
 - 검증: `npm run build` 통과(47페이지). 커밋 `ed94291`(기능) → `e2affb4`(수업 내용 한 줄·박스 높이) → main push → Vercel success 확인 후 라이브 실측(1920 데스크톱).
 - 스크린샷: `downloads/apply-oneday-select.png`(미선택·열린 목록·선택 후), `downloads/apply-intensive-couple.png`(커플 → 안내 표 2배).
 - 남은 것: 모바일 390 실측은 이번에 못 했다(1920만 확인). 가장 긴 주차 제목(8주차)은 390에서 말줄임으로 보인다. 신청구분 라벨 `재수강` 이 기존 번역키(`batchRetake`)대로 `B.T 기수 재수강` 으로 보이는 것은 이번 작업 전부터 있던 표기다.
+
+### 2026-12-06 06:30 · SISI (일일수강 주차를 네이티브 select → 커스텀 드롭다운 메뉴로)
+
+- 지운 님 지시: `일일수강 신청` 박스의 주차 선택을 네이티브 `<select>` 대신 **커스텀 드롭다운 메뉴**로 바꿔 달라("바꿔봐"). 겹쳐 둔 투명 select 를 없애고, 박스를 누르면 바로 아래로 흰 카드형 목록이 펼쳐지게.
+- `components/ApplyForm.js`
+  - 박스를 `<button type="button" aria-haspopup="listbox" aria-expanded>` 로 바꾸고(`apply-day-box`, 선택 시 `.is-on`), 그 아래 `{dayOpen ? <ul id="apply-day-menu" role="listbox">…}` 를 그린다. 항목은 `<li role="option" tabIndex={-1} aria-selected>`.
+  - 닫힘: 항목 선택(`pickWeek`), 바깥 `pointerdown`, `Escape`(닫은 뒤 박스로 초점 복귀), 위 3개 라디오를 고를 때(`pickBatch`), 과정을 바꿀 때. 열림: 박스 클릭 또는 박스에서 ArrowDown/ArrowUp.
+  - 키보드: 목록에서 ArrowUp/Down/Home/End 로 항목 이동, Enter/Space 로 선택. 화살표로 열면 그려진 뒤 첫(또는 마지막) 항목으로 초점을 옮긴다(`dayFocusPending` ref + `useEffect`).
+  - 전송은 그대로 state 기반이다(`weekPayload()` → `{ weekNo, date }`, `onSubmit` 의 `hasBatch(course) && !batch` 검증 그대로). `<select name="dayWeek">` 는 폼 전송에 쓰이지 않아 없애도 무방했다. 쓰이지 않게 된 `weekLabel()` 도 지웠다.
+- `app/globals.css`
+  - `.apply-day-wrap`(position:relative, width:100%) 안에 버튼 + `.apply-day-menu`(`position:absolute; top:calc(100%+5px); left:0; width:min(400px,100%); max-height:min(332px,58vh); overflow-y:auto`). 폭을 `100%`(내용 칸)로 묶어 390에서도 오른쪽으로 넘치지 않는다.
+  - 항목 `.apply-day-option`: flex 한 줄, 왼쪽 `.apply-day-option-text`(줄 바꿈 `word-break:keep-all`), 오른쪽 `.apply-day-check`(선택 시 `✓`). hover `--soft`(#f6f1ec), 선택 `.is-on` `--accent-soft`(#ece8f7).
+  - 글자 강조는 접힌 박스와 같은 규칙: `.apply-day-week` 13px·700·`--accent`(#4b34a3), `.apply-day-topic` 11px·`#9a918a`.
+  - 버튼 기본값 제거(`font:inherit`, `color:var(--ink)`, `appearance:none`), 열려 있을 때 화살표 180° 회전. 투명 select 관련 규칙(`.apply-day-select`, `:focus-within`)은 지웠다.
+- `npm run build` 통과(47페이지). 커밋 `749a28b`, main push → Vercel 배포 완료(라이브 HTML 에 `aria-haspopup="listbox"` 확인).
+- 로컬·라이브 실측(`/apply?course=intermediate`):
+  - 목록 항목 3개: `6주차 (12/7) · 디아고날(혹은 오초 아뜨라스)과 볼레오` / `7주차 (12/21) · 메디오 히로의 활용` / `8주차 (12/28) · 초중급·중급 …`.
+  - 계산된 스타일: 주차 `rgb(75,52,163)`·700·13px, 수업 내용 `rgb(154,145,138)`·400·11px. 펼친 목록 배경 흰색.
+  - 1440/1920: 목록 400×137px(폼 760 안), 390: 목록 350×137px(내용 칸 350에 딱 맞음). 가로 넘침 0px(1440/1440, 1920/1920, 390/390).
+  - 주차 선택 → 박스 `일일수강 · 6주차 (12/7) · 디아고날(혹은 오초 아뜨라스)과 볼레오`, `batch=일일수강 신청`, 위 수업료 `일일수강 신청 3만원`, 목록 닫힘. `일반 신청` 라디오를 누르면 박스가 `일일수강 신청` 으로 돌아가고 `일반 신청 20만원`.
+  - `Escape` 뒤 `aria-expanded=false`, 초점은 박스. 바깥 클릭으로 닫힘. 키보드 ArrowDown → 첫 항목 초점 → ArrowDown/Up 이동 → Enter 로 선택·닫힘.
+  - 제출 값 확인(로컬, `/api/apply` 가로채기): `batch:"일일수강 신청"`, `week:{weekNo:6,date:"2026-12-07"}` 그대로 전송, `신청 완료` 화면. 콘솔 오류 없음.
+- 스크린샷: `downloads/apply-oneday-custom-dropdown.png`(1440·1920·390 펼친 상태 한 장), 낱장 `downloads/apply-oneday-custom-dropdown-1440.png` / `-1920.png` / `-390.png`.
+- 남은 것: 8주차처럼 긴 주제는 목록에서 두 줄로 접힌다(말줄임 아님). 주차 제목 다국어는 이전과 같이 한국어 원문.
