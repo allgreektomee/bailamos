@@ -196,3 +196,15 @@
   - 위쪽 요소는 `DIV`·`closest('a')` 없음·`cursor: auto`, 버튼은 `A`·`cursor: pointer`로 확인.
 - 스크린샷: `/workspace/downloads/home-courses-desktop-1440.png`, `home-specials-desktop-1440.png`, `home-courses-mobile-390.png`, `home-specials-mobile-390.png`.
 - 남은 것(지운 님 확인 필요): 모바일 계단 위 안내문 `한 계단씩 올라가요 / 누르면 자세히 보고 신청할 수 있어요`(`stairHint`, 5개 언어 모두 "탭하면 상세·신청")가 이제 동작과 어긋난다. 아래 버튼을 가리키는 문구로 바꾸는 게 맞아 보이지만 문구 결정이라 손대지 않았다.
+
+### 2026-12-05 12:35 · SISI (모바일 계단 위 안내문 `stairHint` 5개 언어를 버튼 동작에 맞게)
+
+- 지운 님 승인: 위 기록의 남은 것 — 계단 위 안내문이 "누르면/탭하면 상세·신청"인데 이제 박스 위쪽은 넘어가지 않으므로 아래 두 칸 버튼을 가리키게 바꿨다. 문구는 지운 님이 정해 준 5개 언어 그대로.
+- `lib/i18n.js`(ko·zh·ja·es)·`lib/en.js`(en) `stairHint` — 두 줄 구조(`한 계단씩 올라가요\n…`)와 마침표 없음 스타일은 그대로 두고 둘째 줄만 바꿨다.
+  - ko `한 계단씩 올라가요\n아래 버튼으로 자세히 보고 신청할 수 있어요`
+  - en `Climb one step at a time\nUse the buttons below to view details or apply`
+  - zh `一步一步往上走\n通过下方按钮可查看详情或报名`
+  - ja `一段ずつ上がっていきます\n下のボタンから詳細の確認や申し込みができます`
+  - es `Se sube un escalón a la vez\nCon los botones de abajo puedes ver los detalles o inscribirte`
+- `stairHint`는 `components/HomePage.js` `Stairs`(정규수업 계단) 한 곳에서만 쓰인다. 특강 계단(`SpecialBoxes`)에는 안내문이 원래 없고, `specialsLead`("정규 수업 외 레벨업 특강.")에도 클릭 안내가 없다 — 손댈 곳 없음. 달력의 `monthLead`("일정을 누르면 …")는 달력 칸이 실제로 눌리는 동작이라 그대로 두었다.
+- `npm run build` 통과(`/workspace/tools/node`의 Node 22, 46페이지). 코드 커밋 뒤 push → Vercel 자동 배포, 라이브 `https://btstango.com`에서 확인.
