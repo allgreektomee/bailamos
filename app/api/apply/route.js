@@ -1,4 +1,4 @@
-import { applyBatchesFor, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasPackage, practicaPackagePrice, addWon, applyRoles, applySources } from "@/lib/apply";
+import { applyBatchesFor, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasPackage, practicaPackagePrice, addWon, applyRoles, applySources, isCoupleOnly, coupleName } from "@/lib/apply";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -14,16 +14,28 @@ export async function POST(request) {
   }
 
   const course = applyCourseById(body.course);
-  const name = clip(body.name, 80);
   const depositor = clip(body.depositor, 80);
   const phone = clip(body.phone, 30);
   const note = clip(body.note, 2000);
   const sourceOther = clip(body.sourceOther, 80);
   const batch = course && hasBatch(course.id) ? body.batch : "";
-  if (!course || !applyRoles.includes(body.role) || !applySources.includes(body.source)) {
+  if (!course || !applySources.includes(body.source)) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   if (hasBatch(course.id) && !applyBatchesFor(course.id).includes(batch)) {
+    return Response.json({ ok: false, error: "invalid" }, { status: 400 });
+  }
+  // 커플 전용 과정은 포지션 대신 두 사람 이름을 받아 포지션 '커플', 이름 '리더 & 팔로워'로 적는다.
+  // 그 밖의 과정은 기존처럼 리더/팔로워 중 하나를 받는다.
+  const couple = isCoupleOnly(course.id);
+  const leaderName = clip(body.leader, 37);
+  const followerName = clip(body.follower, 37);
+  const role = couple ? "커플" : String(body.role || "");
+  const name = couple ? coupleName(leaderName, followerName) : clip(body.name, 80);
+  if (couple && (!leaderName || !followerName)) {
+    return Response.json({ ok: false, error: "invalid" }, { status: 400 });
+  }
+  if (!couple && !applyRoles.includes(role)) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   // 인텐시브는 입금자명 칸 대신 수업료 안내가 있어 비워 두고 보낸다.
@@ -40,7 +52,7 @@ export async function POST(request) {
 
   const payload = {
     course: course.option,
-    role: body.role,
+    role,
     // 시트의 신청구분 칸에는 입금 금액까지 '일반 신청 + 쁘락 (29만6천원)'처럼 적는다. 금액은 lib/apply.js 에서 읽는다.
     batch: applyBatchLabel(course.id, batch, withPackage),
     package: withPackage ? "쁘락띠까 패키지 함께 신청" : "",

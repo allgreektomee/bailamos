@@ -215,7 +215,7 @@ export default function CourseDetail({ courseId, today, dateQuery }) {
 
   const meta = (
     <dl className="meta">
-      {course.day && course.track !== "special" ? (
+      {course.day && (course.track !== "special" || course.showWhen) ? (
         <>
           <dt>{t("when")}</dt>
           <dd>

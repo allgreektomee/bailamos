@@ -7,7 +7,7 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse } from "@/lib/curriculum";
 import { dayName, localizeCourse, won } from "@/lib/i18n";
-import { applyBatchesFor, applyCourses, applyCourseById, applyPrices, intensiveFees, hasBatch, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, applyRoles, applySources, depositAccount } from "@/lib/apply";
+import { applyBatchesFor, applyCourses, applyCourseById, applyPrices, intensiveFees, hasBatch, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower" };
@@ -33,6 +33,9 @@ export default function ApplyForm({ initialCourse }) {
   // 중상급에서만 쓰는 '쁘락띠까 패키지 함께 신청' 선택.
   const [withPackage, setWithPackage] = useState(false);
   const [name, setName] = useState("");
+  // 커플 전용 과정(대회 준비반)에서만 쓰는 두 사람 닉네임.
+  const [leader, setLeader] = useState("");
+  const [follower, setFollower] = useState("");
   const [depositor, setDepositor] = useState("");
   const [phone, setPhone] = useState("");
   const [source, setSource] = useState("");
@@ -117,6 +120,12 @@ export default function ApplyForm({ initialCourse }) {
       setError(t("applyRequired"));
       return;
     }
+    // 커플 전용 과정은 두 사람 이름이 모두 있어야 하고, 시트에는 '리더 & 팔로워'로 합쳐 보낸다.
+    const couple = isCoupleOnly(course);
+    if (couple && (!leader.trim() || !follower.trim())) {
+      setError(t("applyRequired"));
+      return;
+    }
     setStatus("sending");
     setError("");
     try {
@@ -125,10 +134,12 @@ export default function ApplyForm({ initialCourse }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           course,
-          role,
+          role: couple ? "커플" : role,
+          leader: couple ? leader.trim() : "",
+          follower: couple ? follower.trim() : "",
           batch: hasBatch(course) ? batch : "",
           package: hasPackage(course) && withPackage,
-          name,
+          name: couple ? coupleName(leader.trim(), follower.trim()) : name,
           depositor,
           phone,
           source,
@@ -169,6 +180,8 @@ export default function ApplyForm({ initialCourse }) {
   }
 
   const preview = coursePreview(course);
+  // 커플 전용 과정: 포지션 대신 리더·팔로워 닉네임을 둘 다 받는다.
+  const couple = isCoupleOnly(course);
   // 신청구분이 있는 과정은 고른 구분의 금액 하나만 보여 준다.
   // 재수강 금액이 따로 있는 과정(초중급·중급·인텐시브)은 그 금액을, 없는 과정은 기수 금액을 재수강에 쓴다.
   // 인텐시브는 일반 재수강 금액(openRetake)까지 따로 있다.
@@ -211,9 +224,10 @@ export default function ApplyForm({ initialCourse }) {
             <>
               <p className="apply-price">
                 {applyPrices[course].once ? (
-                  // 초급은 금액 앞에 '수업료'를 붙인다.
+                  // 초급은 금액 앞에 '수업료'를, 대회 준비반은 '커플 신청'을 붙인다.
                   <span className="is-on">
                     {course === "beginner" ? `${t("applyPriceTuition")} ` : null}
+                    {course === "competition" ? `${t("applyCoupleLabel")} ` : null}
                     {price(applyPrices[course].once)}
                   </span>
                 ) : applyPrices[course].term ? (
@@ -258,6 +272,7 @@ export default function ApplyForm({ initialCourse }) {
                 </p>
               ) : null}
               {course === "practica" ? <p className="apply-price-note">{t("applyPracticaNote")}</p> : null}
+              {course === "competition" ? <p className="apply-price-note">{t("applyCoupleNote")}</p> : null}
             </>
           ) : null}
           <select
@@ -271,6 +286,11 @@ export default function ApplyForm({ initialCourse }) {
               if (!applyBatchesFor(next).includes(batch)) setBatch("");
               // 중상급이 아니면 쁘락띠까 패키지 선택을 남기지 않는다.
               if (!hasPackage(next)) setWithPackage(false);
+              // 커플 전용 과정이 아니면 두 사람 닉네임을 남기지 않는다.
+              if (!isCoupleOnly(next)) {
+                setLeader("");
+                setFollower("");
+              }
             }}
           >
             <option value="">{t("applyPick")}</option>
@@ -282,19 +302,21 @@ export default function ApplyForm({ initialCourse }) {
           </select>
         </div>
 
-        <fieldset className="apply-field">
-          <legend>
-            {t("applyRole")} <em className="apply-req">*</em>
-          </legend>
-          <div className="apply-choices apply-split">
-            {applyRoles.map((value) => (
-              <label key={value} className={role === value ? "apply-choice is-on" : "apply-choice"}>
-                <input type="radio" name="role" value={value} required checked={role === value} onChange={() => setRole(value)} />
-                {t(roleKey[value])}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {couple ? null : (
+          <fieldset className="apply-field">
+            <legend>
+              {t("applyRole")} <em className="apply-req">*</em>
+            </legend>
+            <div className="apply-choices apply-split">
+              {applyRoles.map((value) => (
+                <label key={value} className={role === value ? "apply-choice is-on" : "apply-choice"}>
+                  <input type="radio" name="role" value={value} required checked={role === value} onChange={() => setRole(value)} />
+                  {t(roleKey[value])}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         {course && hasBatch(course) ? (
           <fieldset className="apply-field">
@@ -323,20 +345,46 @@ export default function ApplyForm({ initialCourse }) {
           </fieldset>
         ) : null}
 
-        <div className="apply-pair">
-          <label className="apply-field">
-            <span>
-              {t("applyName")} <em className="apply-req">*</em>
-            </span>
-            <input name="name" autoComplete="name" value={name} required maxLength={80} onChange={(event) => setName(event.target.value)} />
-          </label>
-          <label className="apply-field">
-            <span>
-              {t("applyPhone")} <em className="apply-req">*</em>
-            </span>
-            <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} required maxLength={30} onChange={(event) => setPhone(event.target.value)} />
-          </label>
-        </div>
+        {couple ? (
+          // 대회 준비반: 포지션 대신 두 사람 닉네임을 한 줄에 나란히 받고, 휴대폰은 아래에 둔다.
+          <>
+            <div className="apply-pair">
+              <label className="apply-field">
+                <span>
+                  {t("applyLeaderName")} <em className="apply-req">*</em>
+                </span>
+                <input name="leader" autoComplete="name" value={leader} required maxLength={37} onChange={(event) => setLeader(event.target.value)} />
+              </label>
+              <label className="apply-field">
+                <span>
+                  {t("applyFollowerName")} <em className="apply-req">*</em>
+                </span>
+                <input name="follower" value={follower} required maxLength={37} onChange={(event) => setFollower(event.target.value)} />
+              </label>
+            </div>
+            <label className="apply-field">
+              <span>
+                {t("applyPhone")} <em className="apply-req">*</em>
+              </span>
+              <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} required maxLength={30} onChange={(event) => setPhone(event.target.value)} />
+            </label>
+          </>
+        ) : (
+          <div className="apply-pair">
+            <label className="apply-field">
+              <span>
+                {t("applyName")} <em className="apply-req">*</em>
+              </span>
+              <input name="name" autoComplete="name" value={name} required maxLength={80} onChange={(event) => setName(event.target.value)} />
+            </label>
+            <label className="apply-field">
+              <span>
+                {t("applyPhone")} <em className="apply-req">*</em>
+              </span>
+              <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} required maxLength={30} onChange={(event) => setPhone(event.target.value)} />
+            </label>
+          </div>
+        )}
 
         {course === "intensive" ? (
           // 인텐시브는 입금자명 대신 수업료 설명란을 둔다(단톡방 개설 후 안내와 함께 입금).
