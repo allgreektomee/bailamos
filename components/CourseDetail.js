@@ -210,8 +210,9 @@ function NextPreview({ preview, today, action }) {
 }
 
 // '진행중인 수업 확인 / 일일수강 신청하기' 두 줄 버튼 — 다음 수업 미리보기 알약 바로 옆에 붙는다.
-// 다음 기수 모집 공지가 올라오기 전에는 연하게 잠그고(disabled), 공지가 올라와
-// resolveCourse 가 ongoingCourse 를 내보내면 그때 전용 페이지(/classes/[id]/ongoing)로 연결한다.
+// 다음 기수 모집 공지가 올라오기 전에는 연하게 잠그고(disabled), 공지로 커리큘럼이 바뀐
+// 과정만 resolveCourse 의 ongoingAvailable 이 true 가 되어 전용 페이지(/classes/[id]/ongoing)로 연결한다.
+// 2026-12-06 지운 님 정정 — 개강일이 달력으로 자동 전환된 것만으로는 열지 않는다(autoCohort).
 function OngoingLink({ courseId, enabled }) {
   const { t } = useI18n();
   const label = t("ongoingApply");

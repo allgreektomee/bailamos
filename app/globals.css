@@ -934,6 +934,9 @@ html[lang="ko"] .hero-invite { word-break: keep-all; }
 }
 .course-name .topic-tag { display: flex; margin: 7px 0 0; padding: 2px 9px 3px; font-size: calc(12px * var(--ts, 1)); font-weight: 700; }
 .course-when, .course-lead { margin: 4px 0 0; font-size: calc(14.5px * var(--ts, 1)); color: var(--muted); line-height: 1.45; }
+/* 과정 프리뷰 카드의 개강 날짜 — 요일·시간 바로 위에 라벨·강조 없이 같은 글씨·색으로 둔다(2026-12-06 지운 님 지시). */
+.course-opening { margin: 4px 0 0; font-size: calc(14.5px * var(--ts, 1)); color: var(--muted); line-height: 1.45; }
+.apply-preview .course-opening + .course-when { margin-top: 2px; }
 .course-lead {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -2111,6 +2114,7 @@ fieldset.apply-field { display: block; }
 }
 .apply-preview .course-kicker { margin-top: 20px; }
 .apply-preview .course-name { margin-top: 10px; }
+.apply-preview .course-opening,
 .apply-preview .course-when,
 .apply-preview .course-lead { margin-top: 10px; }
 .apply-preview:hover img { transform: none; }

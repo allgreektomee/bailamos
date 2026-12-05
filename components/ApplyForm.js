@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import CourseName, { splitCourseName } from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
-import { classes, getCourse } from "@/lib/curriculum";
-import { dayName, localizeCourse, won } from "@/lib/i18n";
+import { classes, getCourse, openingFor, resolveCourse, seoulToday } from "@/lib/curriculum";
+import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
 import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
@@ -35,6 +35,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const { lang, t } = useI18n();
   // 신청 주차 목록은 화면을 만든 서버의 시각으로 한 번에 계산한다(서버·화면이 다른 주차를 그리지 않도록).
   const now = new Date(nowIso || Date.now());
+  // 과정 프리뷰 카드의 개강 날짜·요일은 화면을 만든 서버의 날짜로 계산한다(상세 페이지와 같은 기준).
+  const today = seoulToday(now);
   // 기본은 '과정을 선택하세요'. 수업 상세에서 ?course=... 로 들어올 때만 그 과정이 미리 선택된다.
   const preset = applyCourseById(initialCourse) ? initialCourse : "";
   const [course, setCourse] = useState(preset);
@@ -226,20 +228,28 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         position: "center",
         kicker: t("gather"),
         name: t("practicaName"),
+        // 쁘락띠까는 기수 개념이 없어(시즌·패키지) 개강 날짜 없이 요일·시간만 보여 준다.
+        opening: "",
         when: `${t("practicaDay")} · 16:00–19:00`,
         lead: t("practicaLead"),
       };
     }
     const raw = getCourse(id);
     if (!raw) return null;
-    const item = localizeCourse(raw, lang);
+    // 상세 페이지와 같은 두 기수 분리(resolveCourse)를 거친 과정을 그린다 — 상세가 다음 기수로 넘어가면
+    // 카드의 개강 날짜·요일·시간도 같이 넘어간다. 일일수강 전용 모드(mode=oneday)는 진행 중이던 기수 기준.
+    const view = resolveCourse(id, today);
+    const source = oneDayMode ? view?.ongoingCourse || view?.course || raw : view?.course || raw;
+    const item = localizeCourse(source, lang, Boolean(source.ownCurriculum));
     const group = classes.filter((entry) => (entry.track === "special") === (raw.track === "special"));
     const index = group.findIndex((entry) => entry.id === id);
+    const opening = openingFor(source, today, !oneDayMode);
     return {
       image: item.image,
       position: item.imagePosition || "center",
       kicker: `${String(index + 1).padStart(2, "0")} · ${raw.track === "special" ? t("specials") : t("regular")}`,
       name: item.name,
+      opening: raw.private ? "" : opening ? t("openingOn")(longDate(lang, opening)) : t("openingTbd"),
       // 8주 고정 일정인 특강(대회 준비반)은 요일·시간을 카드에 같이 보여 준다.
       when: item.day && (raw.track !== "special" || raw.showWhen) ? `${dayName(lang, item.day)} ${item.time}` : "",
       lead: item.lead,
@@ -386,6 +396,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               <p className="course-name">
                 <CourseName name={preview.name} />
               </p>
+              {preview.opening ? <p className="course-opening">{preview.opening}</p> : null}
               {preview.when ? <p className="course-when">{preview.when}</p> : null}
               <p className="course-lead">{preview.lead}</p>
             </div>
