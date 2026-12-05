@@ -292,3 +292,32 @@
   2. 대회 준비반 카드의 `바로신청` 버튼은 그대로다(발스·밀롱가 등 다른 '준비중' 특강과 같은 기존 동작). 숨기려면 `applyHref`를 상태로 거르는 결정이 필요하다.
   3. **시트 자동 분배 스크립트의 `SOURCE_CATEGORY`가 7개만 안다** — 새 경로는 '유입경로 분류'(G열)에 `기타`로 떨어진다(원문 F열은 그대로). Apps Script를 배포해야 반영되므로 손대지 않았다. 넣을 줄: `'오픈채팅방': '오픈채팅방'` `'외부단톡방': '외부단톡방'` `'스레드': '스레드'` `'다음 카페': '네이버·다음 카페'` `'네이버 지도': '네이버 지도'` `'구글 지도': '구글 지도'` `'네이버 검색': '네이버 검색'` `'구글 검색': '구글 검색'`.
   4. 중상급 특강은 오늘(12/6) 2회차가 끝나면 모집중인 과정이 하나도 없어 상단 공지가 '문의하기' 안내로 바뀐다.
+
+### 2026-12-06 04:46 · SISI (신청서 '일일수강 신청' 상자 + 상단 성비 안내 강조)
+
+- 지운 님 지시 2건: ① 신청구분 3개 상자(Ｂ.T 기수 신청·재수강·일반 신청) 아래에 "조금 얇고 긴" **일일수강 신청** 상자를 하나 더 — 꽉 채우지 말고 왼쪽으로 짧게 3/4 이하, 괄호 글자는 작아도 됨, "모든 수업"에 넣고 **금액은 각 수업 일반 신청 기준 5천원 비싸게**. ② 신청 페이지 **첫 소개글 바로 다음**에 "일일수강 신청 시 성비 문제로 신청이 거절될 수 있습니다." 강조 표시.
+- `lib/apply.js`
+  - `applyDayBatch = "일일수강 신청"`, `hasDayOption(id)`(=`hasBatch`이면서 인텐시브·쁘락띠까가 아닌 모든 과정), `applyBatchOptions(id)`(기존 구분 + 일일수강) 추가. 화면 3칸 격자는 `applyBatchesFor`를 그대로 쓰고, 상자는 `ApplyForm`이 따로 그린다.
+  - `applyPrices`에 `day` 추가: 초중급 `2만5천원`(16만원/8회=2만+5천), 중급 `3만원`, 중상급 `3만5천원`, 중상급 특강(히로) `4만5천원`(2주 8만원/2회=4만+5천 → 어제 히로·줄리 님 45,000원과 같은 금액). 나머지 과정(상급·초급/초중급/중급/상급 특강·밀롱가·발스)은 일반 수업료가 아직 `00만원`이라 `day`를 비워 두고 금액을 그리지 않는다.
+  - `applyBatchPrice()`가 `일일수강 신청`이면 `row.day`를 돌려주고, `applyBatchLabel()`이 시트 신청구분 칸에 `일일수강 신청 (3만원)`처럼 금액을 붙인다(금액 없으면 `일일수강 신청`만).
+- `app/api/apply/route.js` — 검증을 `applyBatchOptions(course.id)`로 바꿔 `일일수강 신청`이 통과한다(시트 D열 신청구분에 위 문자열 기록).
+- `components/ApplyForm.js` — 3칸 격자 바로 아래 `<label class="apply-day">` 라디오(같은 `name="batch"`), 과정 변경 시 남은 선택 정리도 `applyBatchOptions` 기준. 상자 안은 왼쪽 `일일수강 신청` + 작은 `(하고 싶은 말에 신청 주차를 써주세요)` + 오른쪽 금액(있을 때만). 중상급에서 일일수강을 고르면 8주짜리 `쁘락띠까 패키지` 선택은 접히고 해제된다(함께 고를 수 없는 조합).
+- `app/globals.css` — `.apply-day`(왼쪽 정렬 `width: fit-content; max-width: 75%`, 점선 테두리, 라디오 점 표시, 선택 시 보라), `.apply-warn`(첫 소개글 아래 보라 왼쪽 띠 + 연보라 배경 + 굵은 보라 글자).
+- 번역 5개 언어(`lib/i18n.js` ko·zh·ja·es, `lib/en.js` en): `batchDay` `batchDayHint` `applyDayWarn`.
+  - ko `일일수강 신청` / `(하고 싶은 말에 신청 주차를 써주세요)` / `일일수강 신청 시 성비 문제로 신청이 거절될 수 있습니다.`
+  - en `Single-day class` / `(Write the week you want to attend in the message)` / `A single-day registration may be declined to keep the leader–follower balance.`
+  - zh `单日上课报名` / `（请在“想说的话”里写明想上的周次）` / `单日报名可能因男女比例问题而被拒绝。`
+  - ja `1日受講の申し込み` / `（「伝えたいこと」に受講したい週をご記入ください）` / `1日受講のお申し込みは、男女比の調整のためお断りする場合があります。`
+  - es `Clase de un día` / `(Indica en «Algo que quieras decir» la semana que quieres)` / `La inscripción a una clase de un día puede rechazarse por el equilibrio entre líderes y seguidores.`
+- `npm run build` 통과 → 커밋 `65879a8`, main push → Vercel 배포 후 라이브 실측.
+- 라이브 `https://btstango.com/apply?course=intermediate`(ko), Playwright 실측:
+  - 데스크톱 1440: 상자 너비 303px = 폼(600px)의 **50.5%**, 높이 52px, 3칸 격자는 194.7px씩 그대로. 일일수강 선택 시 상단 수업료 줄이 `일일수강 신청 3만원`. 가로 넘침 없음(1440/1440).
+  - 모바일 390: 상자 262.5px = **75%**(요청한 3/4 상한), 높이 67px(괄호 안내가 두 줄), 3칸 격자 111px씩, 넘침 없음(390/390).
+  - 상단 안내는 첫 소개글(`과정을 고르고 아래 항목을 보내 주세요.`) 바로 아래, 글자색 `rgb(75,52,163)`·배경 `rgb(236,232,247)`.
+  - 중상급: 상자 3만5천원, 선택 전에도 쁘락띠까 패키지 상자가 바로 아래에 겹침 없이 붙는다(선택하면 패키지 상자는 숨겨짐). 중상급 특강(히로) 4만5천원.
+  - 5개 언어(`bailamos-lang`) 모두 안내·상자 문구가 번역대로 뜨고 영어 상자는 한 줄(50.5%).
+- 스크린샷: `downloads/apply-oneday-option.png`(데스크톱·모바일 상단 안내 + 상자 합본), `apply-oneday-int-desktop-{top,box}.png`, `apply-oneday-int-mobile-{top,box}.png`, `apply-oneday-upper-{desktop,mobile}-box.png`, `apply-oneday-giro-mobile-box.png`, `apply-oneday-en-desktop-{top,box}.png`.
+- 남은 것(지운 님 확인):
+  1. **중상급 특강(히로)의 일반 수업료가 아직 `00만원`** — 일일수강 상자에만 4만5천원이 뜬다. 2주 8만원으로 채우면 화면 금액이 서로 맞는다(`applyPrices.giro`).
+  2. 시트 신청구분 칸은 `일일수강 신청 (3만원)`처럼 들어간다. 관리자 화면 '신청구분' 필터는 일반/기수/재수강 세 갈래뿐이라 이 줄은 어디에도 걸리지 않는다 — 관리자 검색 스크립트에 `일일수강` 갈래를 넣어야 한다(Apps Script 배포 필요).
+  3. 일일수강은 주차를 '하고 싶은말'로 받으므로 출석부·입금 확인은 지금처럼 사장님이 직접 본다.
