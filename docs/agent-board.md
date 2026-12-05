@@ -367,3 +367,19 @@
   1. 인텐시브 2배 여부(위 ③).
   2. 주차 제목 다국어가 필요하면 `courses` 번역에 weeks 를 넣어야 한다.
   3. 일일수강을 고른 뒤 달력에 남은 회차가 없으면 1~8주차 기본 목록이 뜬다(금액은 그대로).
+
+### 2026-12-06 06:20 · SISI (인텐시브 커플 안내 표 2배 · 일일수강 신청 박스 자체를 주차 드롭다운으로)
+
+- 지운 님 지시: ① 인텐시브에서 포지션 `커플`을 고르면 아래 `수업료 안내` 표의 총액·분납도 2배 ② `일일수강 신청` 박스를 첫 `신청과정` 칸처럼 박스 자체를 누르면 주차 목록이 바로 열리게 ③ 박스 안 주차 글씨는 색·굵기로 강조(정정: 요일 없이 `N주차 (M/D)`까지 강조, 수업 내용은 더 작고 연하게).
+- ① `lib/apply.js` 에 `intensiveFeeRows(couple = false)` 추가 — `intensiveFeeRows(true)` 는 `timesWon(..., 2)` 로 total·split 네 금액을 모두 2배(13.5만원 → 27만원). `components/ApplyForm.js` 는 `intensiveFeeRows(twoPeople)` 만 그린다. 리더·팔로워는 그대로(90/81/72만원).
+  - 실측(라이브 ko): 일반 180만원(60/30/60/30) · 일반 재수강 162만원(54/27/54/27) · B.T 기수 신청 162만원 · 재수강 144만원(48/24/48/24). en: 1,800,000 / 1,620,000 / 1,620,000 / 1,440,000. 리더로 되돌리면 900,000.
+  - 시트 쪽은 이미 `app/api/apply/route.js` 의 `coupleRole` → `applyBatchLabel` 이 2배로 적고 있었다(6:20 이전 작업).
+- ②③ `components/ApplyForm.js`: 별도 `신청 주차 *` 줄을 없애고, `apply-day-box`(div) 안에 **투명한 네이티브 `<select>`**(`apply-day-select`, `position:absolute; inset:0; opacity:0`)를 겹쳤다. 아래 보이는 글자(`apply-day-view`)는 직접 그리므로 부분 강조가 된다 — `일일수강`(12.5px 회색) · **`6주차 (12/7)`**(13px, weight 700, `--accent` #4b34a3) · `· 디아고날…`(11px, #9a918a). 옵션 글자는 `6주차 (12/7) · 주제` 그대로.
+  - 주차를 고르면 `batch="일일수강 신청"` + `week` 가 서고 위 라디오 3개는 자동 해제, 박스는 `.is-on`(보라 테두리·연보라 배경), 위 수업료 줄은 `일일수강 신청 3만원`(커플 6만원). 위 라디오를 누르면 `pickBatch` 가 `week` 를 비워 박스가 `일일수강 신청` 기본값으로 돌아간다.
+  - `<select>` 는 라디오 그룹 밖이라 일일수강이 있는 과정은 라디오 `required` 를 끄고(`required={!hasDayOption(course)}`), `onSubmit` 에서 `hasBatch(course) && !batch` 면 `applyRequired` 오류로 막는다.
+  - 박스 크기: 미선택 118×25px, 주차 선택 시 글자 폭만큼(중급 6주차 = 366×25px). 폼 왼쪽 정렬, `max-width:100%` + 말줄임이라 가로 넘침 없음.
+  - 번역 5개 언어 `applyDayShort`(일일수강/Single day/单日/1日/Un día) 추가.
+  - 처음엔 JS 로 글자 폭을 재어 select 폭을 맞췄지만, 라벨을 직접 그리면서 그 측정이 필요 없어져 지웠다.
+- 검증: `npm run build` 통과(47페이지). 커밋 `ed94291`(기능) → `e2affb4`(수업 내용 한 줄·박스 높이) → main push → Vercel success 확인 후 라이브 실측(1920 데스크톱).
+- 스크린샷: `downloads/apply-oneday-select.png`(미선택·열린 목록·선택 후), `downloads/apply-intensive-couple.png`(커플 → 안내 표 2배).
+- 남은 것: 모바일 390 실측은 이번에 못 했다(1920만 확인). 가장 긴 주차 제목(8주차)은 390에서 말줄임으로 보인다. 신청구분 라벨 `재수강` 이 기존 번역키(`batchRetake`)대로 `B.T 기수 재수강` 으로 보이는 것은 이번 작업 전부터 있던 표기다.
