@@ -238,3 +238,17 @@
   - 5개 언어 라이브 확인 — ko `다음 수업 미리보기` / en `Next class preview` / ja `次回クラスのプレビュー` / zh `下期课程预览` / es `Vista previa de la próxima clase`, 날짜 형식도 각 언어(`Sat, January 30, 2027`, `2027年1月30日（土）`, `2027年1月30日（周六）`, `sábado, 30 de enero de 2027`).
   - 다른 과정(advanced·upper-intermediate·ocho·walk·intensive·practica·private)에는 `.next-preview-toggle`가 0개 — 미리보기는 초급·초중급·중급 세 곳에만 붙어 있다.
 - 스크린샷: `/workspace/downloads/next-preview-beginner.png`, `next-preview-beginner-mobile.png`, `next-preview-intermediate.png`, `next-preview-intermediate-mobile.png`.
+
+### 2026-12-05 15:55 · SISI (대회 준비반 8주 특강 · 커플 전용 신청서)
+
+- 지운 님 확정: 2027-01-07(목) 개강, 매주 목요일 21:30–23:00, 8주, 스튜디오 엘리, **커플 신청만**, 8주 1커플 560,000원(1인 280,000원), 개강 7일 전까지 전액 환불·이후 환불 불가(커플 양도 가능). 8주 커리큘럼은 3주차 모의 실전 론다(까미나따·론다 위주) → 8주차 최종 실전 론다 통합, 주차별 제목만 표기.
+- `lib/curriculum.js`: `id: "competition"` 추가(`status: "open"`, `track: "special"`, `level: 4`, 사진 `/teachers/couple.jpg?v=2`). 특강인데도 요일·시간을 라벨 박스에 보여 주려고 `showWhen: true`를 두고 `components/CourseDetail.js`의 `meta` 조건을 `(course.track !== "special" || course.showWhen)`로 넓혔다. 커플 전용 표시는 `coupleOnly: true`.
+- `lib/calendar.js`: `key: "competition"`, `kind: "special"`, `time: "21:30–23:00"`, 2027-01-07~02-25 8회. 같은 날 상급(20:00–21:20)과 10분 간격으로 겹치지 않는다. 1/7에 `개강`(달력에서는 `개강 예정`) 배지.
+- `lib/apply.js`: `applyCourses`에 `16 competition` 추가, `applyPrices.competition = { once: "56만원" }`, `hasBatch()`에서 커플 전용 과정 제외, `isCoupleOnly()`·`coupleName()` 추가. `applyBatchLabel("competition", "")` → `커플 신청 (56만원)` — 다른 과정과 같은 `(금액)` 꼴이라 금액 대조가 그대로 읽는다.
+- `components/ApplyForm.js`: 커플 전용 과정이면 포지션 라디오를 감추고 `리더 닉네임`·`팔로워 닉네임` 두 칸(둘 다 required) + 휴대폰. 수강료는 `커플 신청 56만원`, 아래에 "두 분 이름을 모두 적어 주세요…" 안내. 과정 카드에 `목 21:30–23:00`도 표시(`raw.showWhen`).
+- `app/api/apply/route.js`: 커플 과정은 포지션 `커플`, 이름 `리더 & 팔로워`로 시트 전송(둘 중 하나라도 비면 400). 다른 과정의 리더/팔로워 검증은 그대로.
+- i18n: `lib/i18n.js`·`lib/en.js`에 과정 이름(Competition Prep / 备赛班 / コンペ対策クラス / Preparación para Competencia), 소개·안내·8주 커리큘럼, `specialLeads`·`specialSubs`, `calNames`·`calMains`, 새 키 `applyLeaderName`·`applyFollowerName`·`applyCoupleLabel`·`applyCoupleNote` 5개 언어.
+- 시트: `수업 매핑` A16에 `16 competition` / `27.01 대회 준비반 (목요일)` / `2027-01-07` / 빈 출석부ID / `27.01 대회 준비반 출석부` / `basic` / 사용 `Y`를 넣었다(기존 빈 줄·안내 줄은 그대로). `apply-automation.gs`는 포지션 `커플`을 `role === '팔로워'`가 아니므로 리더 자리에 넣고, 통합 명단에는 1건으로 적는다(리더/팔로워 집계에는 안 잡힘) — 오류 없음. 커플이라 이름이 `리더 & 팔로워` 한 칸으로 들어간다.
+- `npm run build` 통과. 커밋 `b79de0b`(본체)·`165abb4`(신청 카드 시간), main push → Vercel 배포 완료. 라이브 btstango.com에서 상세·신청·2027년 1월 달력·5개 언어 확인.
+- 스크린샷: `/workspace/downloads/competition-detail.png`, `competition-apply.png`, `competition-apply-mobile.png`, `competition-calendar-2027-01.png`, `competition-specials-desktop.png`, `competition-specials-mobile.png`.
+- 남은 것(지운 님 확인): 단계 표시는 임의로 장미 4송이로 두었다. 1주차 1/7이 설날 연휴(2027-02-06~08)와 겹치지 않아 휴강 없이 8회를 그대로 넣었다. 실제 신청은 시트에 넣지 않았다(화면 확인까지만).
