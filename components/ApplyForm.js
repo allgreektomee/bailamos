@@ -7,7 +7,7 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse } from "@/lib/curriculum";
 import { dayName, localizeCourse, won } from "@/lib/i18n";
-import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, intensiveFees, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
@@ -82,11 +82,23 @@ export default function ApplyForm({ initialCourse, nowIso }) {
 
   /** 일일수강 신청에서 고를 수 있는 남은 주차. 지난 회차는 달력에서 자동으로 빠진다. */
   const weekRows = course ? remainingWeeks(course, now) : [];
+  // 일일수강으로 고른 주차. 박스 안에 그 주차 글자를 다시 그리려고 목록에서 찾는다.
+  const pickedWeek = week ? weekRows.find((row) => `${row.weekNo}|${row.date}` === week) : null;
+  const pickedParts = pickedWeek ? weekParts(pickedWeek) : null;
 
   /** 주차 선택지 글자: '6주차 (12/7) · 사까다 콤비네이션'. 날짜·제목이 없으면 있는 것만 적는다. */
   function weekLabel(row) {
+    const parts = weekParts(row);
+    return `${parts.label}${parts.topic}`;
+  }
+
+  /** 주차를 두 조각으로 나눈다. 박스 안에서 'N주차 (M/D)'만 보라·굵게, 수업 내용은 더 작고 연하게 보여 준다. */
+  function weekParts(row) {
     const md = monthDay(row.date);
-    return `${t("weekUnit")(row.weekNo)}${md ? ` (${md})` : ""}${row.topic ? ` · ${row.topic}` : ""}`;
+    return {
+      label: `${t("weekUnit")(row.weekNo)}${md ? ` (${md})` : ""}`,
+      topic: row.topic ? ` · ${row.topic}` : "",
+    };
   }
 
   /** 고른 주차를 서버로 보낼 꼴({ weekNo, date })로 바꾼다. 일일수강이 아니면 보내지 않는다. */
@@ -151,6 +163,12 @@ export default function ApplyForm({ initialCourse, nowIso }) {
   async function onSubmit(event) {
     event.preventDefault();
     if (source === "기타" && !sourceOther.trim()) {
+      setError(t("applyRequired"));
+      return;
+    }
+    // 신청구분은 3개 상자나 일일수강 신청(주차) 중 하나를 고르면 된다.
+    // 일일수강 칸은 <select> 라 라디오의 필수 검증에 걸리지 않아 여기서 함께 확인한다.
+    if (hasBatch(course) && !batch) {
       setError(t("applyRequired"));
       return;
     }
@@ -369,46 +387,55 @@ export default function ApplyForm({ initialCourse, nowIso }) {
             <div className={course === "intensive" || course === "practica" ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
               {applyBatchesFor(course).map((value) => (
                 <label key={value} className={batch === value ? "apply-choice is-on" : "apply-choice"}>
-                  <input type="radio" name="batch" value={value} required checked={batch === value} onChange={() => pickBatch(value)} />
+                  <input type="radio" name="batch" value={value} required={!hasDayOption(course)} checked={batch === value} onChange={() => pickBatch(value)} />
                   {batchLabel(value)}
                 </label>
               ))}
             </div>
             {hasDayOption(course) ? (
-              // 3개 상자 아래에 왼쪽으로 짧게 붙는 일일수강 신청 상자(같은 신청구분 라디오 그룹).
-              // 금액은 고른 뒤 위 수업료 줄에만 보이고 상자 안에는 적지 않는다.
-              <label className={batch === applyDayBatch ? "apply-day is-on" : "apply-day"}>
-                <input
-                  type="radio"
-                  name="batch"
-                  value={applyDayBatch}
-                  checked={batch === applyDayBatch}
-                  onChange={() => {
+              // 일일수강 신청: 3개 상자 아래에 붙는 얇은 박스 자체가 주차 드롭다운이다.
+              // 첫 '신청과정' 칸처럼 박스를 누르면 바로 아래로 주차 목록이 열리고, 주차를 고르면 신청구분이 '일일수강 신청'이 된다.
+              // 반대로 위 3개 상자 중 하나를 고르면 pickBatch 가 주차를 비워 이 칸은 기본값으로 돌아간다.
+              // 네이티브 <select> 는 글자 일부만 꾸밀 수 없어, 투명한 <select> 를 박스 위에 겹치고 아래 글자로 보여 준다
+              // ('N주차 (M/D)'는 보라·굵게, 수업 내용은 더 작고 연하게). 금액은 위 수업료 줄에만 보인다.
+              <div className={batch === applyDayBatch ? "apply-day-box is-on" : "apply-day-box"}>
+                <select
+                  name="dayWeek"
+                  aria-label={t("batchDay")}
+                  className="apply-day-select"
+                  value={week}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    if (!value) {
+                      pickBatch("");
+                      return;
+                    }
                     pickBatch(applyDayBatch);
+                    setWeek(value);
                     // 일일수강에는 8주짜리 쁘락띠까 패키지를 함께 고를 수 없다.
                     setWithPackage(false);
                   }}
-                />
-                <span className="apply-day-text">
-                  {t("batchDay")}
-                </span>
-              </label>
-            ) : null}
-            {batch === applyDayBatch ? (
-              // 일일수강은 들을 주차를 달력에 남은 회차에서 고른다. 지난 주차는 목록에 없다.
-              <label className="apply-field apply-week">
-                <span>
-                  {t("applyWeekPick")} <em className="apply-req">*</em>
-                </span>
-                <select name="week" required value={week} onChange={(event) => setWeek(event.target.value)}>
-                  <option value="">{t("applyWeekPlaceholder")}</option>
+                >
+                  <option value="">{t("batchDay")}</option>
                   {weekRows.map((row) => (
                     <option key={`${row.weekNo}|${row.date}`} value={`${row.weekNo}|${row.date}`}>
                       {weekLabel(row)}
                     </option>
                   ))}
                 </select>
-              </label>
+                <span className="apply-day-view" aria-hidden="true">
+                  {pickedParts ? (
+                    <>
+                      <span className="apply-day-kicker">{t("applyDayShort")} · </span>
+                      <b className="apply-day-week">{pickedParts.label}</b>
+                      <span className="apply-day-topic">{pickedParts.topic}</span>
+                    </>
+                  ) : (
+                    t("batchDay")
+                  )}
+                </span>
+                <span className="apply-day-arrow" aria-hidden="true" />
+              </div>
             ) : null}
             {hasPackage(course) && batch !== applyDayBatch ? (
               // 신청구분 아래에 얇게 붙는 추가 선택 상자(중상급만).
@@ -469,11 +496,12 @@ export default function ApplyForm({ initialCourse, nowIso }) {
 
         {course === "intensive" ? (
           // 인텐시브는 입금자명 대신 수업료 설명란을 둔다(단톡방 개설 후 안내와 함께 입금).
+          // 포지션 '커플'이면 두 사람 수업료라 표의 총액·분납도 두 배로 보여 준다(intensiveFeeRows).
           <div className="apply-field">
             <div className="apply-fee">
               <p className="apply-fee-head">{t("feeGuideHead")}</p>
               <ul className="apply-fee-list">
-                {intensiveFees.map((row) => (
+                {intensiveFeeRows(twoPeople).map((row) => (
                   <li key={row.batch} className="apply-fee-item">
                     <p className="apply-fee-name">
                       <b>{t(batchKey[row.batch])}</b>

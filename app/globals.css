@@ -2124,57 +2124,74 @@ fieldset.apply-field { display: block; }
 .apply-field .apply-pack span { display: block; margin: 0; font-size: calc(14.5px * var(--ts, 1)); font-weight: 600; }
 .apply-field .apply-pack .apply-pack-hint { margin-top: 2px; font-size: calc(12.5px * var(--ts, 1)); font-weight: 400; font-style: normal; color: var(--muted); }
 .apply-field .apply-pack .apply-pack-price { margin-left: auto; padding-left: 8px; font-weight: 800; white-space: nowrap; }
-/* 신청서 신청구분 3개 상자 아래에 왼쪽으로 짧게 붙는 '일일수강 신청' 상자.
-   2026-12-06 지운 님 지시: 가격은 위 수업료 줄에만 보이고 상자에는 넣지 않는다.
-   위아래로 얇은 한 줄짜리로 두고, 글자는 굵게 하지 않으며 괄호 안내까지 한 줄에 들어가게 한다. */
-.apply-day {
+/* 신청서 신청구분 3개 상자 아래에 왼쪽으로 붙는 '일일수강 신청' 박스.
+   2026-12-06 지운 님 지시: 별도 '신청 주차' 줄을 두지 않고 박스 자체가 주차 드롭다운이다(첫 '신청과정' 칸처럼 누르면 바로 목록이 열린다).
+   네이티브 <select> 는 글자 일부만 꾸밀 수 없어 투명한 select 를 박스 위에 겹치고, 아래 글자에서 'N주차 (M/D)'만 보라·굵게,
+   수업 내용은 더 작고 연하게 보여 준다. 금액은 위 수업료 줄에만 보인다. */
+.apply-day-box {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
   width: fit-content;
   max-width: 100%;
   margin-top: 8px;
-  padding: 3px 11px;
+  padding: 3px 30px 3px 11px;
   border: 1px dashed var(--line);
   background: #fff;
   cursor: pointer;
   line-height: 1.25;
   text-align: left;
-  white-space: nowrap;
 }
-.apply-day::before {
-  content: "";
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid var(--line);
-  border-radius: 50%;
-  background: #fff;
-}
-.apply-day.is-on { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }.apply-day.is-on::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px #fff; }
-.apply-day input {
+.apply-day-box.is-on { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+.apply-day-box:focus-within { outline: 1px solid var(--ink); outline-offset: 3px; }
+/* 박스 위에 그대로 겹치는 투명한 네이티브 select: 누르면 브라우저 주차 목록이 그 자리에서 열린다. */
+.apply-field .apply-day-box .apply-day-select {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
   border: 0;
-  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  background: none;
+  font-size: calc(13px * var(--ts, 1));
 }
-.apply-day:focus-within { outline: 1px solid var(--ink); outline-offset: 3px; }
-.apply-field .apply-day .apply-day-text { display: inline; margin: 0; font-size: calc(13px * var(--ts, 1)); font-weight: 400; white-space: nowrap; }
-.apply-field .apply-day .apply-day-hint { display: inline; margin: 0 0 0 4px; font-size: calc(10.5px * var(--ts, 1)); font-weight: 400; font-style: normal; color: var(--muted); white-space: nowrap; }
-/* 한국어는 괄호 안내까지 한 줄에 넣는다. 다른 언어는 문구가 길어 두 줄로 접히게 둔다(넘침 방지). */
-html:not([lang="ko"]) .apply-day { white-space: normal; }
-html:not([lang="ko"]) .apply-field .apply-day .apply-day-text,
-html:not([lang="ko"]) .apply-field .apply-day .apply-day-hint { white-space: normal; word-break: keep-all; }
-/* 일일수강 신청을 고르면 그 아래에 붙는 '신청 주차' 선택칸. */
-.apply-week { margin-top: 6px; }
-.apply-week select { background-color: #fff; }
+/* 보이는 글자: 미선택이면 '일일수강 신청', 선택하면 '일일수강 · N주차 (M/D) · 수업 내용'. */
+.apply-field .apply-day-box .apply-day-view {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 400;
+  color: var(--ink);
+}
+.apply-field .apply-day-box .apply-day-kicker { display: inline; margin: 0; font-size: calc(12.5px * var(--ts, 1)); font-weight: 400; color: var(--muted); }
+/* 강조: 주차와 날짜('N주차 (M/D)')만 보라색·굵게. */
+.apply-day-box .apply-day-week { font-size: calc(13px * var(--ts, 1)); font-weight: 700; color: var(--accent); }
+/* 수업 내용은 한 단계 작고 연하게. */
+.apply-field .apply-day-box .apply-day-topic { font-size: calc(11px * var(--ts, 1)); font-weight: 400; color: #9a918a; }
+.apply-day-box .apply-day-arrow {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  margin: -7px 0 0;
+  background-image: linear-gradient(45deg, transparent 50%, #231f1d 50%), linear-gradient(135deg, #231f1d 50%, transparent 50%);
+  background-position: 2px 4px, 8px 4px;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  font-size: 0;
+}
 .apply-price-op { font-size: calc(18px * var(--ts, 1)); font-weight: 600; }
 .apply-price-total { margin: 10px 0 0; text-align: center; font-size: calc(20px * var(--ts, 1)); font-weight: 800; }
 .apply-hint { margin-left: 8px; color: var(--muted); font-style: normal; font-weight: 400; }
