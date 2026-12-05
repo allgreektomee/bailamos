@@ -182,3 +182,17 @@
   - 모바일 390px: 계단 박스 안에서 버튼 65×38px, 한 줄(줄 폭 137px). 특강 계단도 같음. 일본어는 `詳細を見る`가 5글자라 두 줄로 접히며 각 버튼이 폭 137px 전체를 쓴다(잘림 없음, `scrollWidth` 검사).
   - 링크: 초급 `바로신청`을 눌러 `/apply?course=beginner`로 이동하고 신청과정 셀렉트가 `BAILAMOS TANGO 초급`로 선택된 것을 확인. `/classes/beginner`·`/classes/walk`·`/apply?course=walk` 모두 200.
 - 스크린샷: `/workspace/downloads/home-course-buttons-desktop.png`, `home-course-buttons-mobile.png`, `home-course-buttons-mobile-specials.png`, `home-course-buttons-mobile-ja.png`, `home-course-buttons-desktop-private.png`.
+
+### 2026-12-05 12:10 · SISI (홈 수업 박스 위쪽 클릭 링크 제거 — 넘어가는 것은 아래 두 칸 버튼만)
+
+- 지운 님 요청: "박스 상단을 누를때는 안넘어가게 설정 바꿔줘 버튼을 누를때만 페이지가 넘어가게".
+- `components/HomePage.js`: 정규수업 계단(`.stair-main`)·인텐시브 넓은 칸·특강 계단(`SpecialBoxes`)·데스크톱 카드 위쪽(`.course-card-main`)을 `<Link>`에서 `<div>`로 바꿨다. 넘어가는 곳은 `.course-actions`의 `내용보기`(`/classes/{id}`)와 `바로신청`(`/apply?course={id}`) 두 버튼뿐이다.
+- 개인레슨은 예외 — `.course-card-private`(데스크톱 보라 알약)·`.stair-solo`(모바일 알약)는 기존처럼 `<Link>`로 카드 전체가 `/classes/private`로 간다.
+- `app/globals.css`: `.course-card-main`·`.stair-main`에서 `text-decoration: none`을 빼고(더는 `<a>`가 아님) 주석을 "위쪽은 글"로 고쳤다. 카드 위쪽에 남아 있던 링크 같은 반응도 정리 — `.course-card:hover img` 사진 확대는 `.course-card-private:hover img`로 좁혔고, 모바일 `.stair:active` 테두리 반응은 지웠다(`.stair-solo:active`는 그대로). 버튼 `.course-btn`의 `cursor: pointer`와 hover 색은 그대로다.
+- `npm run build` 통과. 코드 커밋 `800af11`(main에 push, Vercel 자동 배포 완료).
+- 라이브 `https://btstango.com` 실측(Playwright, 클릭 후 URL 비교):
+  - 데스크톱 1440px: 정규수업 사진·소개글 클릭 `ok-stayed`, `내용보기` → `/classes/beginner`, `바로신청` → `/apply?course=beginner`, 특강 사진 클릭 `ok-stayed`, 특강 `내용보기` → `/classes/walk`, `바로신청` → `/apply?course=walk`, 개인레슨 카드 클릭 → `/classes/private`.
+  - 모바일 390px: 정규수업 이름·소개글 클릭 `ok-stayed`, 두 버튼 정상 이동, 특강·인텐시브 위쪽 클릭 `ok-stayed`, 특강·인텐시브 버튼 정상 이동, 개인레슨 알약 → `/classes/private`.
+  - 위쪽 요소는 `DIV`·`closest('a')` 없음·`cursor: auto`, 버튼은 `A`·`cursor: pointer`로 확인.
+- 스크린샷: `/workspace/downloads/home-courses-desktop-1440.png`, `home-specials-desktop-1440.png`, `home-courses-mobile-390.png`, `home-specials-mobile-390.png`.
+- 남은 것(지운 님 확인 필요): 모바일 계단 위 안내문 `한 계단씩 올라가요 / 누르면 자세히 보고 신청할 수 있어요`(`stairHint`, 5개 언어 모두 "탭하면 상세·신청")가 이제 동작과 어긋난다. 아래 버튼을 가리키는 문구로 바꾸는 게 맞아 보이지만 문구 결정이라 손대지 않았다.
