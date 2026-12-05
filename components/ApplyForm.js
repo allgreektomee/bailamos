@@ -7,11 +7,11 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse } from "@/lib/curriculum";
 import { dayName, localizeCourse, won } from "@/lib/i18n";
-import { applyBatchesFor, applyCourses, applyCourseById, applyPrices, intensiveFees, hasBatch, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, intensiveFees, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower" };
-const batchKey = { "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew" };
+const batchKey = { "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew", "일일수강 신청": "batchDay" };
 const sourceKey = {
   "지인 추천": "sourceFriend",
   "오픈채팅방": "sourceOpenChat",
@@ -207,6 +207,8 @@ export default function ApplyForm({ initialCourse }) {
       {/* 쁘락띠까는 수업이 아니라 패키지를 받으므로 제목부터 '패키지 신청'이다. */}
       <h1>{course === "practica" ? t("applyPackage") : t("applyTitle")}</h1>
       <p className="apply-lead">{t("applyLead")}</p>
+      {/* 일일수강 신청은 성비를 맞추기 위해 거절될 수 있다는 점을 첫 소개글 바로 아래에 강조한다. */}
+      <p className="apply-warn">{t("applyDayWarn")}</p>
       <form className="apply-form" onSubmit={onSubmit}>
         <div className="apply-field">
           <span>
@@ -291,8 +293,8 @@ export default function ApplyForm({ initialCourse }) {
             onChange={(event) => {
               const next = event.target.value;
               setCourse(next);
-              // 과정을 바꿔 그 과정에 없는 신청구분(인텐시브의 '일반 재수강')이 남지 않게 한다.
-              if (!applyBatchesFor(next).includes(batch)) setBatch("");
+              // 과정을 바꿔 그 과정에 없는 신청구분(인텐시브의 '일반 재수강', 일일수강)이 남지 않게 한다.
+              if (!applyBatchOptions(next).includes(batch)) setBatch("");
               // 중상급이 아니면 쁘락띠까 패키지 선택을 남기지 않는다.
               if (!hasPackage(next)) setWithPackage(false);
               // 커플 전용 과정이 아니면 두 사람 닉네임을 남기지 않는다.
@@ -340,7 +342,28 @@ export default function ApplyForm({ initialCourse }) {
                 </label>
               ))}
             </div>
-            {hasPackage(course) ? (
+            {hasDayOption(course) ? (
+              // 3개 상자 아래에 왼쪽으로 짧게 붙는 일일수강 신청 상자(같은 신청구분 라디오 그룹).
+              <label className={batch === applyDayBatch ? "apply-day is-on" : "apply-day"}>
+                <input
+                  type="radio"
+                  name="batch"
+                  value={applyDayBatch}
+                  checked={batch === applyDayBatch}
+                  onChange={() => {
+                    setBatch(applyDayBatch);
+                    // 일일수강에는 8주짜리 쁘락띠까 패키지를 함께 고를 수 없다.
+                    setWithPackage(false);
+                  }}
+                />
+                <span className="apply-day-text">
+                  {t("batchDay")}
+                  <em className="apply-day-hint">{t("batchDayHint")}</em>
+                </span>
+                {applyPrices[course]?.day ? <b className="apply-day-price">{price(applyPrices[course].day)}</b> : null}
+              </label>
+            ) : null}
+            {hasPackage(course) && batch !== applyDayBatch ? (
               // 신청구분 아래에 얇게 붙는 추가 선택 상자(중상급만).
               <label className={withPackage ? "apply-pack is-on" : "apply-pack"}>
                 <input type="checkbox" checked={withPackage} onChange={(event) => setWithPackage(event.target.checked)} />

@@ -1,4 +1,4 @@
-import { applyBatchesFor, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasPackage, practicaPackagePrice, addWon, applyRoles, applySources, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasPackage, practicaPackagePrice, addWon, applyRoles, applySources, isCoupleOnly, coupleName } from "@/lib/apply";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -22,7 +22,7 @@ export async function POST(request) {
   if (!course || !applySources.includes(body.source)) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
-  if (hasBatch(course.id) && !applyBatchesFor(course.id).includes(batch)) {
+  if (hasBatch(course.id) && !applyBatchOptions(course.id).includes(batch)) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   // 커플 전용 과정은 포지션 대신 두 사람 이름을 받아 포지션 '커플', 이름 '리더 & 팔로워'로 적는다.
