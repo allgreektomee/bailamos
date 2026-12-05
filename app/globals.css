@@ -2176,6 +2176,28 @@ html:not([lang="ko"]) .apply-field .apply-day .apply-day-hint { white-space: nor
 .apply-price-op { font-size: calc(18px * var(--ts, 1)); font-weight: 600; }
 .apply-price-total { margin: 10px 0 0; text-align: center; font-size: calc(20px * var(--ts, 1)); font-weight: 800; }
 .apply-hint { margin-left: 8px; color: var(--muted); font-style: normal; font-weight: 400; }
+/* 커플 신청 안내: '닉네임 혹은 이름' 라벨 바로 옆에 작은 글자로 붙인다(두 줄까지 접힌다). */
+.apply-couple-hint {
+  margin-left: 8px;
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 400;
+  font-size: calc(11.5px * var(--ts, 1));
+  line-height: 1.35;
+  word-break: keep-all;
+}
+/* 커플 각자 입금 안내: 입금자명 라벨 바로 밑줄, 입력칸 위. */
+.apply-depositor-hint {
+  margin: -9px 0 2px;
+  color: var(--muted);
+  font-size: calc(11.5px * var(--ts, 1));
+  line-height: 1.35;
+  word-break: keep-all;
+}
+@media (max-width: 799px) {
+  .apply-couple-hint,
+  .apply-depositor-hint { font-size: calc(11px * var(--ts, 1)); }
+}
 /* 커플 신청 안내: 이름·휴대폰 한 줄 아래. 데스크톱은 한 줄, 모바일은 글자를 줄여 보기 좋게 두 줄까지. */
 .apply-sub-hint {
   margin: 6px 0 0;
@@ -2226,6 +2248,11 @@ html:not([lang="ko"]) .apply-field .apply-day .apply-day-hint { white-space: nor
 .apply .inquire-btn:disabled { opacity: 0.55; cursor: default; }
 @media (min-width: 640px) {
   .apply-pair { grid-template-columns: 1fr 1fr; }
+  /* 이름 라벨 옆 커플 안내가 두 줄로 접혀도 두 칸의 입력 상자가 같은 높이에 서도록 라벨 줄을 공유한다. */
+  @supports (grid-template-rows: subgrid) {
+    .apply-pair { grid-template-rows: auto auto; row-gap: 8px; }
+    .apply-pair > .apply-field { grid-row: span 2; grid-template-rows: subgrid; }
+  }
 }
 @media (max-width: 799px) {
   /* 유입경로 칩은 모바일에서 3열. 이름이 길어도 두 줄로 넘어가 칸이 맞는다. */

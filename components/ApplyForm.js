@@ -7,7 +7,7 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse } from "@/lib/curriculum";
 import { dayName, localizeCourse, won } from "@/lib/i18n";
-import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, intensiveFees, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, intensiveFees, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
@@ -195,9 +195,13 @@ export default function ApplyForm({ initialCourse }) {
   // 재수강 금액이 따로 있는 과정(초중급·중급·인텐시브)은 그 금액을, 없는 과정은 기수 금액을 재수강에 쓴다.
   // 인텐시브는 일반 재수강 금액(openRetake)까지 따로 있다.
   const batchPrice = applyBatchPrice(course, batch);
+  // 포지션 '커플'은 두 사람이 함께 듣는 신청이라 금액을 두 배로 보여 준다(대회 준비반은 이미 커플 금액).
+  const twoPeople = role === "커플" && !couple;
+  const batchPriceView = coupleTotal(course, batchPrice, twoPeople);
   // 중상급에서 쁘락띠까 패키지를 함께 고르면 두 금액을 더한 합계를 보여 준다.
   const packageOn = hasPackage(course) && withPackage;
-  const packageTotal = packageOn && batchPrice ? addWon(batchPrice, practicaPackagePrice) : "";
+  const packagePriceView = coupleTotal(course, practicaPackagePrice, twoPeople);
+  const packageTotal = packageOn && batchPrice ? coupleTotal(course, addWon(batchPrice, practicaPackagePrice), twoPeople) : "";
 
   return (
     <article className="detail apply">
@@ -239,24 +243,24 @@ export default function ApplyForm({ initialCourse }) {
                   <span className="is-on">
                     {course === "beginner" ? `${t("applyPriceTuition")} ` : null}
                     {course === "competition" ? `${t("applyCoupleLabel")} ` : null}
-                    {price(applyPrices[course].once)}
+                    {price(coupleTotal(course, applyPrices[course].once, twoPeople))}
                   </span>
                 ) : applyPrices[course].term ? (
                   <span className="is-on">
-                    {t("applyPriceTerm")} {price(applyPrices[course].term)}
+                    {t("applyPriceTerm")} {price(coupleTotal(course, applyPrices[course].term, twoPeople))}
                   </span>
                 ) : batchPrice || course === "practica" ? (
                   // 신청구분이 있는 모든 과정: 고르기 전에는 '수업료'만, 고르면 그 구분의 라벨과 금액만 보여 준다.
                   batch ? (
                     <>
                       <span className="is-on">
-                        {batchLabel(batch)} {price(batchPrice)}
+                        {batchLabel(batch)} {price(batchPriceView)}
                       </span>
                       {packageOn ? (
                         <>
                           <span className="apply-price-op">+</span>
                           <span className="is-on">
-                            {t("batchPracticaPack")} {price(practicaPackagePrice)}
+                            {t("batchPracticaPack")} {price(packagePriceView)}
                           </span>
                         </>
                       ) : null}
@@ -267,11 +271,11 @@ export default function ApplyForm({ initialCourse }) {
                 ) : (
                   <>
                     <span className={batch === "B.T 기수 신청" || batch === "재수강" ? "is-on" : batch ? "is-dim" : ""}>
-                      {t("applyPriceCohort")} · {t("applyPriceRetake")} {price(applyPrices[course].cohort)}
+                      {t("applyPriceCohort")} · {t("applyPriceRetake")} {price(coupleTotal(course, applyPrices[course].cohort, twoPeople))}
                     </span>
                     <span className="apply-price-mark" aria-hidden="true" />
                     <span className={batch === "일반 신청" ? "is-on" : batch ? "is-dim" : ""}>
-                      {t("applyPriceOpen")} {price(applyPrices[course].open)}
+                      {t("applyPriceOpen")} {price(coupleTotal(course, applyPrices[course].open, twoPeople))}
                     </span>
                   </>
                 )}
@@ -371,7 +375,7 @@ export default function ApplyForm({ initialCourse }) {
                   {t("applyPackageAdd")}
                   <em className="apply-pack-hint">{t("applyPackageHint")}</em>
                 </span>
-                <b className="apply-pack-price">{price(practicaPackagePrice)}</b>
+                <b className="apply-pack-price">{price(packagePriceView)}</b>
               </label>
             ) : null}
           </fieldset>
@@ -406,6 +410,8 @@ export default function ApplyForm({ initialCourse }) {
             <label className="apply-field">
               <span>
                 {t("applyName")} <em className="apply-req">*</em>
+                {/* 커플 신청은 한 칸에 두 이름을 적으므로 구분자·순서를 이름 라벨 바로 옆에 알린다. */}
+                {couple ? null : <em className="apply-couple-hint">{t("applyCoupleNameHint")}</em>}
               </span>
               <input name="name" autoComplete="name" value={name} required maxLength={80} onChange={(event) => setName(event.target.value)} />
             </label>
@@ -416,10 +422,6 @@ export default function ApplyForm({ initialCourse }) {
               <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} required maxLength={30} onChange={(event) => setPhone(event.target.value)} />
             </label>
           </div>
-        )}
-        {couple ? null : (
-          // 커플 신청은 한 칸에 두 이름을 적으므로 구분자·순서를 이름 바로 아래에 알린다.
-          <p className="apply-sub-hint">{t("applyCoupleNameHint")}</p>
         )}
 
         {course === "intensive" ? (
@@ -448,9 +450,9 @@ export default function ApplyForm({ initialCourse }) {
             <span>
               {t("applyDepositor")} <em className="apply-req">*</em> <em className="apply-hint">{t("applyDepositHint")}</em>
             </span>
+            {/* 커플 각자 입금 안내는 입금자명 라벨 바로 밑줄(입력칸 위)에 둔다. */}
+            <p className="apply-depositor-hint">{t("applyDepositorHint")}</p>
             <input name="depositor" aria-label={t("applyDepositor")} value={depositor} required maxLength={80} onChange={(event) => setDepositor(event.target.value)} />
-            {/* 실제 입금자명과 커플 각자 입금 안내. 이름 칸 안내와 같은 작은 글자로 한 줄에 둔다. */}
-            <p className="apply-sub-hint">{t("applyDepositorHint")}</p>
             <button type="button" className="apply-copy" onClick={copyAccount}>
               {copied ? t("applyCopied") : t("applyCopy")}
             </button>

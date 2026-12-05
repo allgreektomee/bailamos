@@ -1,4 +1,4 @@
-import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasPackage, practicaPackagePrice, addWon, applyRoles, applySources, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasPackage, practicaPackagePrice, addWon, coupleTotal, applyRoles, applySources, isCoupleOnly, coupleName } from "@/lib/apply";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -38,6 +38,8 @@ export async function POST(request) {
   if (!couple && !applyRoles.includes(role)) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
+  // 포지션 '커플'은 두 사람 수업료라 시트 금액도 두 배로 적는다(커플 전용 과정은 금액이 이미 커플 금액).
+  const coupleRole = role === "커플" && !couple;
   // 인텐시브는 입금자명 칸 대신 수업료 안내가 있어 비워 두고 보낸다.
   if (!name || (!depositor && course.id !== "intensive") || !phone) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
@@ -48,13 +50,13 @@ export async function POST(request) {
   // 중상급에서 쁘락띠까 패키지를 함께 신청하면 수업료에 더해 합계를 서버에서 다시 계산한다.
   const withPackage = hasPackage(course.id) && body.package === true;
   const basePrice = withPackage ? applyBatchPrice(course.id, batch) : "";
-  const total = basePrice ? addWon(basePrice, practicaPackagePrice) : "";
+  const total = basePrice ? coupleTotal(course.id, addWon(basePrice, practicaPackagePrice), coupleRole) : "";
 
   const payload = {
     course: course.option,
     role,
     // 시트의 신청구분 칸에는 입금 금액까지 '일반 신청 + 쁘락 (29만6천원)'처럼 적는다. 금액은 lib/apply.js 에서 읽는다.
-    batch: applyBatchLabel(course.id, batch, withPackage),
+    batch: applyBatchLabel(course.id, batch, withPackage, coupleRole),
     package: withPackage ? "쁘락띠까 패키지 함께 신청" : "",
     total,
     name,
