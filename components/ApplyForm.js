@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import CourseName from "@/components/CourseName";
+import CourseName, { splitCourseName } from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse } from "@/lib/curriculum";
@@ -42,12 +42,16 @@ export default function ApplyForm({ initialCourse, nowIso }) {
   const [batch, setBatch] = useState("");
   // 일일수강 신청에서만 쓰는 '신청 주차'. 값은 '6|2026-12-07' 처럼 주차와 날짜를 한 문자열로 담는다.
   const [week, setWeek] = useState("");
-  // 주차 드롭다운(커스텀 목록)이 펼쳐져 있는지. 박스(버튼)를 누르면 바로 아래로 목록이 열린다.
-  const [dayOpen, setDayOpen] = useState(false);
+  // 커스텀 드롭다운 두 개(신청과정·일일수강 주차) 가운데 지금 펼쳐진 것. 값은 "" | "course" | "week".
+  // 하나로 상태를 같이 쓰므로 하나를 열면 다른 하나는 저절로 닫힌다.
+  const [openMenu, setOpenMenu] = useState("");
   // 바깥 클릭을 가려내고 Escape 뒤에 박스로 초점을 돌려주기 위한 참조.
+  const courseWrapRef = useRef(null);
+  const courseBtnRef = useRef(null);
   const dayWrapRef = useRef(null);
   const dayBtnRef = useRef(null);
   // 박스에서 화살표 키로 목록을 열었을 때, 목록이 그려진 뒤 어느 항목으로 초점을 옮길지(첫/마지막).
+  const courseFocusPending = useRef("");
   const dayFocusPending = useRef("");
   // 중상급에서만 쓰는 '쁘락띠까 패키지 함께 신청' 선택.
   const [withPackage, setWithPackage] = useState(false);
@@ -70,8 +74,22 @@ export default function ApplyForm({ initialCourse, nowIso }) {
     return found ? localizeCourse(getCourse(id), lang).name : id;
   }
 
-  function courseLabel(id) {
-    return `BAILAMOS TANGO ${courseName(id)}`;
+  /** 과정 이름을 세 조각으로 나눈다. '초중급 트레이닝 특강(Eje, Pivot, Ocho)' →
+   *  브랜드 / 핵심 과정명 / 괄호 안 수업 내용. 박스와 펼친 목록이 같은 조각을 쓴다(5개 언어 모두). */
+  function courseParts(id) {
+    const { base, topic } = splitCourseName(courseName(id));
+    return { brand: "BAILAMOS TANGO", name: base, topic };
+  }
+
+  /** 과정 이름 조각 그리기: 브랜드는 작은 연한 회색, 과정명은 보라·굵게, 괄호 안 내용은 다시 작은 회색. */
+  function courseTextView(parts) {
+    return (
+      <>
+        <span className="apply-course-brand">{parts.brand}</span>{" "}
+        <b className="apply-course-key">{parts.name}</b>
+        {parts.topic ? <span className="apply-course-topic"> ({parts.topic})</span> : null}
+      </>
+    );
   }
 
   /** 신청구분 라벨. 쁘락띠까는 신청 구분을 '패키지 신청 · 연속 신청'으로 보여 준다(시트에 적히는 값은 그대로). */
@@ -113,7 +131,7 @@ export default function ApplyForm({ initialCourse, nowIso }) {
   function pickBatch(value) {
     setBatch(value);
     if (value !== applyDayBatch) setWeek("");
-    setDayOpen(false);
+    setOpenMenu("");
   }
 
   /** 주차 목록에서 한 주차를 고른다. 신청구분도 함께 '일일수강 신청'이 된다. */
@@ -122,21 +140,39 @@ export default function ApplyForm({ initialCourse, nowIso }) {
     setWeek(value || "");
     // 일일수강에는 8주짜리 쁘락띠까 패키지를 함께 고를 수 없다.
     setWithPackage(false);
-    setDayOpen(false);
+    setOpenMenu("");
   }
 
-  // 주차 목록이 펼쳐진 동안: 바깥을 누르거나 Escape 를 치면 닫는다.
+  /** 과정을 고른다. 그 과정에 없는 신청구분(인텐시브의 '일반 재수강', 일일수강)이나
+   *  패키지·커플 이름이 남지 않게 함께 정리하고, 열려 있던 목록을 닫는다. */
+  function pickCourse(next) {
+    setCourse(next);
+    if (!applyBatchOptions(next).includes(batch)) setBatch("");
+    // 과정을 바꾸면 신청 주차도 다시 고른다.
+    setWeek("");
+    if (!hasPackage(next)) setWithPackage(false);
+    if (!isCoupleOnly(next)) {
+      setLeader("");
+      setFollower("");
+    }
+    setOpenMenu("");
+    // 목록이 닫힌 뒤 초점을 다시 박스로 돌려 키보드·스크린리더로 이어 고를 수 있게 한다(마우스로 골라도 같다).
+    courseBtnRef.current?.focus?.();
+  }
+
+  // 목록이 펼쳐진 동안: 바깥을 누르거나 Escape 를 치면 닫는다.
   useEffect(() => {
-    if (!dayOpen) return undefined;
+    if (!openMenu) return undefined;
     function onPointerDown(event) {
-      if (dayWrapRef.current && !dayWrapRef.current.contains(event.target)) setDayOpen(false);
+      const inside = [courseWrapRef.current, dayWrapRef.current].some((wrap) => wrap?.contains(event.target));
+      if (!inside) setOpenMenu("");
     }
     function onKeyDown(event) {
-      if (event.key === "Escape") {
-        setDayOpen(false);
-        // 닫은 뒤에는 다시 박스로 초점을 돌려 키보드로 이어 쓸 수 있게 한다.
-        dayBtnRef.current?.focus?.();
-      }
+      if (event.key !== "Escape") return;
+      const btn = openMenu === "course" ? courseBtnRef : dayBtnRef;
+      setOpenMenu("");
+      // 닫은 뒤에는 다시 박스로 초점을 돌려 키보드로 이어 쓸 수 있게 한다.
+      btn.current?.focus?.();
     }
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -144,20 +180,28 @@ export default function ApplyForm({ initialCourse, nowIso }) {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [dayOpen]);
+  }, [openMenu]);
 
   // 화살표 키로 목록을 열었으면 그려진 뒤 첫(또는 마지막) 항목으로 초점을 옮긴다.
   useEffect(() => {
-    if (!dayOpen || !dayFocusPending.current) return;
+    if (openMenu !== "course" || !courseFocusPending.current) return;
+    const items = Array.from(courseWrapRef.current?.querySelectorAll('[role="option"]') || []);
+    const target = courseFocusPending.current === "last" ? items[items.length - 1] : items[0];
+    courseFocusPending.current = "";
+    target?.focus?.();
+  }, [openMenu, course]);
+
+  useEffect(() => {
+    if (openMenu !== "week" || !dayFocusPending.current) return;
     const items = Array.from(dayWrapRef.current?.querySelectorAll('[role="option"]') || []);
     const target = dayFocusPending.current === "last" ? items[items.length - 1] : items[0];
     dayFocusPending.current = "";
     target?.focus?.();
-  }, [dayOpen, week]);
+  }, [openMenu, week]);
 
-  /** 목록 안에서 위·아래 화살표로 항목을 옮겨 다닌다(초점은 항목에 둔다). */
-  function moveDayFocus(event) {
-    const items = Array.from(dayWrapRef.current?.querySelectorAll('[role="option"]') || []);
+  /** 목록 안에서 위·아래 화살표·Home·End 로 항목을 옮겨 다닌다(초점은 항목에 둔다). */
+  function moveOptionFocus(wrapRef, event) {
+    const items = Array.from(wrapRef.current?.querySelectorAll('[role="option"]') || []);
     if (!items.length) return;
     const at = items.indexOf(document.activeElement);
     const last = items.length - 1;
@@ -223,8 +267,13 @@ export default function ApplyForm({ initialCourse, nowIso }) {
       setError(t("applyRequired"));
       return;
     }
+    // 신청과정은 커스텀 드롭다운이라 네이티브 required 검증이 없으므로 여기서 먼저 확인한다.
+    if (!course) {
+      setError(t("applyRequired"));
+      return;
+    }
     // 신청구분은 3개 상자나 일일수강 신청(주차) 중 하나를 고르면 된다.
-    // 일일수강 칸은 <select> 라 라디오의 필수 검증에 걸리지 않아 여기서 함께 확인한다.
+    // 일일수강 칸은 라디오가 아니라 별도 박스라 라디오의 필수 검증에 걸리지 않아 여기서 함께 확인한다.
     if (hasBatch(course) && !batch) {
       setError(t("applyRequired"));
       return;
@@ -391,34 +440,64 @@ export default function ApplyForm({ initialCourse, nowIso }) {
               {course === "competition" ? <p className="apply-price-note">{t("applyCoupleNote")}</p> : null}
             </>
           ) : null}
-          <select
-            name="course"
-            value={course}
-            required
-            onChange={(event) => {
-              const next = event.target.value;
-              setCourse(next);
-              // 과정을 바꿔 그 과정에 없는 신청구분(인텐시브의 '일반 재수강', 일일수강)이 남지 않게 한다.
-              if (!applyBatchOptions(next).includes(batch)) setBatch("");
-              // 과정을 바꾸면 신청 주차도 다시 고르고, 열려 있던 주차 목록도 닫는다.
-              setWeek("");
-              setDayOpen(false);
-              // 중상급이 아니면 쁘락띠까 패키지 선택을 남기지 않는다.
-              if (!hasPackage(next)) setWithPackage(false);
-              // 커플 전용 과정이 아니면 두 사람 닉네임을 남기지 않는다.
-              if (!isCoupleOnly(next)) {
-                setLeader("");
-                setFollower("");
-              }
-            }}
-          >
-            <option value="">{t("applyPick")}</option>
-            {applyCourses.map((item) => (
-              <option key={item.id} value={item.id}>
-                {courseLabel(item.id)}
-              </option>
-            ))}
-          </select>
+          {/* 신청과정: 네이티브 <select> 대신 커스텀 드롭다운. 박스를 누르면 바로 아래로 흰 카드형 목록(role="listbox")이 펼쳐진다.
+              박스·목록 모두 'BAILAMOS TANGO'는 작은 회색, 과정명만 보라·굵게, 괄호 안 수업 내용은 다시 작은 회색. */}
+          <div className="apply-course-wrap" ref={courseWrapRef}>
+            <button
+              type="button"
+              ref={courseBtnRef}
+              className={course ? "apply-course-box is-on" : "apply-course-box"}
+              aria-haspopup="listbox"
+              aria-expanded={openMenu === "course"}
+              aria-controls={openMenu === "course" ? "apply-course-menu" : undefined}
+              onClick={() => setOpenMenu(openMenu === "course" ? "" : "course")}
+              onKeyDown={(event) => {
+                // 박스에서 위·아래 화살표를 누르면 목록을 열고 그 끝 항목으로 초점을 옮긴다.
+                if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                event.preventDefault();
+                courseFocusPending.current = event.key === "ArrowUp" ? "last" : "first";
+                setOpenMenu("course");
+              }}
+            >
+              <span className={course ? "apply-course-view" : "apply-course-view is-empty"}>
+                {course ? courseTextView(courseParts(course)) : t("applyPick")}
+              </span>
+              <span className="apply-course-arrow" aria-hidden="true" />
+            </button>
+            {openMenu === "course" ? (
+              <ul
+                id="apply-course-menu"
+                className="apply-course-menu"
+                role="listbox"
+                aria-label={t("applyCourse")}
+                onKeyDown={(event) => moveOptionFocus(courseWrapRef, event)}
+              >
+                {applyCourses.map((item) => {
+                  const picked = item.id === course;
+                  return (
+                    <li
+                      key={item.id}
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={picked}
+                      className={picked ? "apply-course-option is-on" : "apply-course-option"}
+                      onClick={() => pickCourse(item.id)}
+                      onKeyDown={(event) => {
+                        if (event.key !== "Enter" && event.key !== " ") return;
+                        event.preventDefault();
+                        pickCourse(item.id);
+                      }}
+                    >
+                      <span className="apply-course-option-text">{courseTextView(courseParts(item.id))}</span>
+                      <span className="apply-course-check" aria-hidden="true">
+                        {picked ? "✓" : ""}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
         </div>
 
         {couple ? null : (
@@ -461,15 +540,15 @@ export default function ApplyForm({ initialCourse, nowIso }) {
                   ref={dayBtnRef}
                   className={batch === applyDayBatch ? "apply-day-box is-on" : "apply-day-box"}
                   aria-haspopup="listbox"
-                  aria-expanded={dayOpen}
-                  aria-controls={dayOpen ? "apply-day-menu" : undefined}
-                  onClick={() => setDayOpen((open) => !open)}
+                  aria-expanded={openMenu === "week"}
+                  aria-controls={openMenu === "week" ? "apply-day-menu" : undefined}
+                  onClick={() => setOpenMenu(openMenu === "week" ? "" : "week")}
                   onKeyDown={(event) => {
                     // 박스에서 위·아래 화살표를 누르면 목록을 열고 그 끝 항목으로 초점을 옮긴다.
                     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
                     event.preventDefault();
                     dayFocusPending.current = event.key === "ArrowUp" ? "last" : "first";
-                    setDayOpen(true);
+                    setOpenMenu("week");
                   }}
                 >
                   <span className="apply-day-view">
@@ -485,8 +564,8 @@ export default function ApplyForm({ initialCourse, nowIso }) {
                   </span>
                   <span className="apply-day-arrow" aria-hidden="true" />
                 </button>
-                {dayOpen ? (
-                  <ul id="apply-day-menu" className="apply-day-menu" role="listbox" aria-label={t("batchDay")} onKeyDown={moveDayFocus}>
+                {openMenu === "week" ? (
+                  <ul id="apply-day-menu" className="apply-day-menu" role="listbox" aria-label={t("batchDay")} onKeyDown={(event) => moveOptionFocus(dayWrapRef, event)}>
                     {weekRows.map((row) => {
                       const value = `${row.weekNo}|${row.date}`;
                       const parts = weekParts(row);

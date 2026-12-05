@@ -2237,6 +2237,116 @@ fieldset.apply-field { display: block; }
 }
 /* 목록이 열려 있을 때는 화살표를 위로 뒤집는다. */
 .apply-day-box[aria-expanded="true"] .apply-day-arrow { transform: rotate(180deg); }
+/* 신청과정 드롭다운(2026-12-06, 지운 님 지시): 일일수강 주차 드롭다운과 같은 결의 커스텀 목록.
+   박스·목록 모두 'BAILAMOS TANGO'는 작은 연한 회색(11px), 과정명만 보라·굵게(14px), 괄호 안 수업 내용은 다시 작은 회색으로 나눠 그린다. */
+.apply-course-wrap { position: relative; display: block; width: 100%; }
+.apply-course-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 40px 10px 14px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  line-height: 1.4;
+  text-align: left;
+  appearance: none;
+}
+.apply-course-box:hover { border-color: #c9bfb2; }
+.apply-course-box:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+/* 펼친 목록: 박스 바로 아래에 붙는 흰 카드. 폭은 박스와 같게 두어 오른쪽으로 넘치지 않는다. */
+.apply-course-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 40;
+  width: 100%;
+  max-height: min(430px, 62vh);
+  margin: 0;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(35, 31, 29, 0.16), 0 2px 6px rgba(35, 31, 29, 0.06);
+}
+.apply-course-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 11px;
+  cursor: pointer;
+  line-height: 1.45;
+  outline: none;
+}
+.apply-course-option:hover,
+.apply-course-option:focus-visible { background: var(--soft); }
+.apply-course-option.is-on { background: var(--accent-soft); }
+.apply-field .apply-course-menu .apply-course-option-text {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: calc(13.5px * var(--ts, 1));
+  font-weight: 400;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.apply-course-check {
+  flex: none;
+  width: 14px;
+  margin: 0;
+  color: var(--accent);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+}
+/* 보이는 글자(접힌 박스): 미선택이면 '과정을 선택하세요', 선택하면 'BAILAMOS TANGO 과정명 (수업 내용)'. */
+.apply-field .apply-course-box .apply-course-view {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: calc(13.5px * var(--ts, 1));
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.apply-field .apply-course-box .apply-course-view.is-empty { font-size: calc(15px * var(--ts, 1)); color: var(--muted); }
+/* 강조: 브랜드와 괄호 안 수업 내용은 작고 연하게, 과정명만 보라색·굵게(박스·목록 모두 같은 결). */
+.apply-field .apply-course-box .apply-course-brand,
+.apply-field .apply-course-menu .apply-course-brand { display: inline; margin: 0; font-size: calc(11px * var(--ts, 1)); font-weight: 400; letter-spacing: 0.01em; color: #9a918a; }
+.apply-field .apply-course-box .apply-course-key,
+.apply-field .apply-course-menu .apply-course-key { display: inline; margin: 0; font-size: calc(14px * var(--ts, 1)); font-weight: 700; color: var(--accent); }
+.apply-field .apply-course-box .apply-course-topic,
+.apply-field .apply-course-menu .apply-course-topic { display: inline; margin: 0; font-size: calc(11px * var(--ts, 1)); font-weight: 400; color: #9a918a; }
+.apply-course-box .apply-course-arrow {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  margin: -7px 0 0;
+  background-image: linear-gradient(45deg, transparent 50%, #231f1d 50%), linear-gradient(135deg, #231f1d 50%, transparent 50%);
+  background-position: 2px 4px, 8px 4px;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  font-size: 0;
+  transform-origin: 50% 50%;
+  transition: transform 0.15s ease;
+}
+.apply-course-box[aria-expanded="true"] .apply-course-arrow { transform: rotate(180deg); }
 .apply-price-op { font-size: calc(18px * var(--ts, 1)); font-weight: 600; }
 .apply-price-total { margin: 10px 0 0; text-align: center; font-size: calc(20px * var(--ts, 1)); font-weight: 800; }
 .apply-hint { margin-left: 8px; color: var(--muted); font-style: normal; font-weight: 400; }

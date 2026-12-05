@@ -407,3 +407,23 @@
   - 제출 값 확인(로컬, `/api/apply` 가로채기): `batch:"일일수강 신청"`, `week:{weekNo:6,date:"2026-12-07"}` 그대로 전송, `신청 완료` 화면. 콘솔 오류 없음.
 - 스크린샷: `downloads/apply-oneday-custom-dropdown.png`(1440·1920·390 펼친 상태 한 장), 낱장 `downloads/apply-oneday-custom-dropdown-1440.png` / `-1920.png` / `-390.png`.
 - 남은 것: 8주차처럼 긴 주제는 목록에서 두 줄로 접힌다(말줄임 아님). 주차 제목 다국어는 이전과 같이 한국어 원문.
+
+### 2026-12-06 07:10 · SISI (신청과정 드롭다운도 커스텀 목록으로 · 브랜드/과정명/괄호 설명 3단 강조)
+
+- 지운 님 지시: 신청서 맨 위 `신청과정` 드롭박스도 `일일수강 신청`과 같은 커스텀 드롭다운으로 바꾸고, `BAILAMOS TANGO`는 작게 회색, 수업 이름만 보라색 굵게, 괄호 안 수업 내용은 작게 회색으로 보여 달라.
+- `components/ApplyForm.js`
+  - 두 드롭다운의 열림 상태를 하나로 합쳤다 — `openMenu`(`"" | "course" | "week"`). 하나를 열면 다른 하나는 자동으로 닫히고, 바깥 클릭·`Escape`(초점은 그 박스로 복귀)도 한 곳에서 처리한다.
+  - `<select name="course">` 삭제 → `<button type="button" aria-haspopup="listbox" aria-expanded aria-controls>` + `<ul role="listbox">` / `<li role="option" aria-selected>`. 박스에서 ArrowDown/Up 으로 열면 첫/마지막 항목에 초점(`courseFocusPending`), 목록에서 ArrowUp/Down/Home/End 이동, Enter/Space 선택. 항목을 고르면 `pickCourse` 가 기존 초기화(신청구분·주차·패키지·커플 이름)를 그대로 하고 초점을 박스로 돌린다.
+  - 이름은 `splitCourseName()`(components/CourseName.js)으로 `브랜드 / 과정명 / 괄호 안 내용` 세 조각으로 나눠 그리고, 박스와 목록이 같은 `courseTextView()` 를 쓴다. 5개 언어 모두 이름 데이터 그대로라 따로 번역키를 더하지 않았다.
+  - 커스텀 드롭다운이 되면서 네이티브 `required` 가 사라져 `onSubmit` 앞에 `if (!course) setError(applyRequired)` 를 넣었다.
+  - 과정을 바꿀 때의 초기화는 기존 `onChange` 안의 코드를 `pickCourse(next)` 로 그대로 옮겼다(동작 동일).
+- `app/globals.css`: `.apply-course-wrap/box/menu/option/check/arrow` 추가 — 박스는 폼 입력칸과 같은 폭·높이(600×48 / 350×48), 목록은 `width:100%; max-height:min(430px,62vh); overflow-y:auto` 흰 카드.
+  - 글자: `.apply-course-brand` 11px·400·`#9a918a`, `.apply-course-key` 14px·700·`--accent`(#4b34a3), `.apply-course-topic` 11px·400·`#9a918a`. 미선택 박스는 `과정을 선택하세요`(15px·`--muted`).
+- 검증(로컬 build + next start):
+  - `npm run build` 통과(47페이지). eslint 는 이번에 손대지 않은 기존 오류(`ApplyForm` 37행 `Date.now` 등 4건)만 그대로다.
+  - 1440/1920: 박스 600×48, 목록 600×430(15행, 안쪽 스크롤), 390: 박스 350×48, 목록 350×430 — 가로 넘침 0px(1440/1440, 1920/1920, 390/390). 긴 두 특강 이름은 390에서 두 줄로 접힌다(말줄임 아님).
+  - 계산된 스타일 실측: 브랜드 11px·400·rgb(154,145,138) / 과정명 14px·700·rgb(75,52,163) / 괄호 11px·400·rgb(154,145,138).
+  - 동작: `?course=intermediate` 프리셋 유지 · 주차 선택 → 과정 변경 시 주차·신청구분 초기화 · 과정 미선택 제출 시 `필수 항목을 채워 주세요.` · 전송값 `course:"intermediate", batch:"일일수강 신청", week:{weekNo:6,date:"2026-12-07"}` 그대로 · 콘솔 오류 없음.
+  - 두 드롭다운: 주차 목록을 연 채 과정 박스를 누르면 주차가 닫히고 과정만 열린다(반대도 같음).
+  - 5개 언어(ko/en/zh/ja/es) 목록 15행 모두 브랜드·과정명·괄호 분리 확인. 영어 `Beginner training workshop (Caminata, Abrazo)`, 중국어 전각 괄호 `（Hiro 组合）` 도 같이 처리된다.
+- 스크린샷: `downloads/apply-course-custom-dropdown.png`(라이브 1440·390 펼친 상태 한 장), 낱장 `-1440.png` / `-390.png`.
