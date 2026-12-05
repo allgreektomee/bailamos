@@ -419,7 +419,7 @@ export default function ApplyForm({ initialCourse }) {
         )}
         {couple ? null : (
           // 커플 신청은 한 칸에 두 이름을 적으므로 구분자·순서를 이름 바로 아래에 알린다.
-          <p className="apply-name-hint">{t("applyCoupleNameHint")}</p>
+          <p className="apply-sub-hint">{t("applyCoupleNameHint")}</p>
         )}
 
         {course === "intensive" ? (
@@ -449,6 +449,8 @@ export default function ApplyForm({ initialCourse }) {
               {t("applyDepositor")} <em className="apply-req">*</em> <em className="apply-hint">{t("applyDepositHint")}</em>
             </span>
             <input name="depositor" aria-label={t("applyDepositor")} value={depositor} required maxLength={80} onChange={(event) => setDepositor(event.target.value)} />
+            {/* 실제 입금자명과 커플 각자 입금 안내. 이름 칸 안내와 같은 작은 글자로 한 줄에 둔다. */}
+            <p className="apply-sub-hint">{t("applyDepositorHint")}</p>
             <button type="button" className="apply-copy" onClick={copyAccount}>
               {copied ? t("applyCopied") : t("applyCopy")}
             </button>
