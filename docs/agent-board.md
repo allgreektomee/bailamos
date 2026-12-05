@@ -168,3 +168,17 @@
 - 디자인은 기존 연보라 톤(`--accent-soft` 바탕·`#ddd0ff` 테두리·`--accent` 글씨·12px 둥근 모서리·14px 굵게·가운데 정렬). `.apply-copy`와 10px 간격.
 - 처음엔 `.apply-copy-note`가 그리드 칸의 min-content를 키워 일본어 모바일에서 입금자명 입력·복사 버튼·안내가 폼 폭(350px)을 넘어 366px로 밀려났다. `width: 100%; min-width: 0`을 넣어 350px로 맞췄고, 일본어 문구도 `ボタンを`을 빼 두 줄로 줄였다. 다른 언어는 처음부터 350px·두 줄.
 - `npm run build` 통과(46페이지, `/workspace/tools/node`의 Node 22). 코드 커밋 `e82f1be`·`198f210`, Vercel 배포 후 라이브 `https://btstango.com/apply?course=beginner`에서 확인 — 계좌 복사 클릭 시 클립보드에 `3333-35-9507665`가 들어가고 버튼이 `복사됨`으로 바뀌는 것까지 확인. 5개 언어·데스크톱 1440px·모바일 390px 스크린샷은 `/workspace/downloads/copy-note/`에 있다(`ko-desktop-clean-field.png`, `ko-mobile-field.png`, `ko-practica-mobile-field.png`, `ja-mobile-field.png`, `en-desktop-field.png` 등).
+
+### 2026-12-05 11:40 · SISI (홈 수업 박스 아래 '내용보기'·'바로신청' 두 칸 버튼)
+
+- 지운 님 요청: "홈피 수업 박스 아래 내용보기와 바로신청 박스를 작게 만들어서 내용보기는 상세 페이지 바로신청은 신청 페이지로 연결되게 만들어줘 모바일기준 누르기 힘들정도로 작으면 안돼".
+- `components/HomePage.js`에 `CourseActions`를 만들어 정규수업 6개(초급·초중급·중급·중상급·상급·인텐시브)와 특강 7개 카드에 붙였다. 왼쪽 `내용보기` → `/classes/{id}{dateQuery}`, 오른쪽 `바로신청` → `applyHref(id)`(`/apply?course=…`). `applyHref`가 없는 과정(개인레슨)은 `바로신청`을 그리지 않는다 — 개인레슨 보라색 알약(`.course-card-private`, `.stair-solo`)은 마크업·디자인·링크를 그대로 두었다.
+- `<a>` 안에 `<a>`가 들어가지 않도록 카드는 `<article className="course-card">`로 두고 위쪽(사진·글)만 `<Link className="course-card-main">`로 감쌌다. 모바일 계단(`.stair`)도 같은 이유로 `<div className="stair">` + 안쪽 `<Link className="stair-main">` + 아래 `.course-actions` 구조로 바꿨다(모바일에서는 `.course-grid-3`·`.course-grid-boxes`가 숨어 있어 계단 박스에 버튼이 없으면 아예 보이지 않는다).
+- CSS(`app/globals.css`): `.course-actions`(flex, gap 6px, wrap), `.course-btn`(flex 1 1 0, min-height 38px, radius 6px, 13px/600, nowrap). `내용보기`는 흰 바탕 + `var(--line)` 테두리, `바로신청`은 `var(--accent-soft)` 바탕 + `#ddd0ff` 테두리 + `var(--accent)` 글씨 700(특강 알약과 같은 톤). 모바일 계단 안에서는 12px·좌우 6px로 줄여 높이는 38px 그대로 두었다.
+- 같은 줄 카드의 글 길이가 달라도 버튼이 카드 바닥에 맞도록 `.course-grid > li:not(.course-private-item){display:flex}`, `.course-card:not(.course-card-private){display:flex;flex-direction:column}`, `.course-actions{margin-top:auto;padding-top:10px}`를 넣었다(수정 전에는 상급 카드에 요일 줄이 없어 그 카드만 버튼이 26px 위에 떴다).
+- i18n 키 두 개를 5개 언어에 넣었다: `courseDetails` ko 내용보기 / en Details / zh 查看详情 / ja 詳細を見る / es Ver más, `courseApply` ko 바로신청 / en Apply / zh 立即报名 / ja 申し込む / es Inscribirse. `lib/i18n.js`(ko·zh·ja·es), `lib/en.js`(en).
+- `npm run build` 통과(46페이지). 코드 커밋 `49a64ee`·`57d6445`, Vercel 배포 후 라이브 `https://btstango.com`에서 확인.
+  - 데스크톱 1440px: 정규 6장·특강 7장 모두 버튼 38px 높이·두 칸 균등 폭(158px/120px), 여섯 장 버튼 y좌표 동일(547px). 개인레슨 알약은 그대로(166px, 안쪽 링크 0개).
+  - 모바일 390px: 계단 박스 안에서 버튼 65×38px, 한 줄(줄 폭 137px). 특강 계단도 같음. 일본어는 `詳細を見る`가 5글자라 두 줄로 접히며 각 버튼이 폭 137px 전체를 쓴다(잘림 없음, `scrollWidth` 검사).
+  - 링크: 초급 `바로신청`을 눌러 `/apply?course=beginner`로 이동하고 신청과정 셀렉트가 `BAILAMOS TANGO 초급`로 선택된 것을 확인. `/classes/beginner`·`/classes/walk`·`/apply?course=walk` 모두 200.
+- 스크린샷: `/workspace/downloads/home-course-buttons-desktop.png`, `home-course-buttons-mobile.png`, `home-course-buttons-mobile-specials.png`, `home-course-buttons-mobile-ja.png`, `home-course-buttons-desktop-private.png`.
