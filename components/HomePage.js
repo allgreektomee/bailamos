@@ -167,6 +167,7 @@ function SpecialBoxes({ items, dateQuery, lang }) {
   const { t } = useI18n();
   return (
     <div className="stairs stairs-specials">
+      <p className="stairs-hint">{t("specialsHint")}</p>
       <ul className="stairs-steps">
         {items.map((item) => {
           const course = localizeCourse(item, lang);
