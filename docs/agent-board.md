@@ -427,3 +427,23 @@
   - 두 드롭다운: 주차 목록을 연 채 과정 박스를 누르면 주차가 닫히고 과정만 열린다(반대도 같음).
   - 5개 언어(ko/en/zh/ja/es) 목록 15행 모두 브랜드·과정명·괄호 분리 확인. 영어 `Beginner training workshop (Caminata, Abrazo)`, 중국어 전각 괄호 `（Hiro 组合）` 도 같이 처리된다.
 - 스크린샷: `downloads/apply-course-custom-dropdown.png`(라이브 1440·390 펼친 상태 한 장), 낱장 `-1440.png` / `-390.png`.
+
+### 2026-12-06 07:20 · SISI (진행중인 수업 확인 · 일일수강 신청하기 버튼 · /classes/[id]/ongoing · 신청서 일일수강 전용 모드)
+
+- 지운 님 지시: ① 수업 상세의 `다음 수업 미리보기` 옆에 `진행중인 수업 확인 · 일일수강 신청하기` 버튼을 두고, 다음 기수 공지 전에는 연하게 비활성화(확정: 숨기지 않고 `disabled`). ② 다음 기수 모집 공지를 올리면 메인 상세는 새 기수로 바뀌고, 버튼이 활성화되며 변경 전(진행 중) 기수를 상세와 같은 틀의 전용 페이지(`/classes/[id]/ongoing`)로 보여 준다. ③ 그 페이지의 신청 버튼은 `?mode=oneday` — 신청구분 위 3가지는 잠그고 일일수강만 활성. ④ 초급~중급은 커리큘럼이 바뀌기 전엔 미리보기가 `현재 기수와 동일한…`, 공지 뒤에는 다다음 개강일로 넘어가고 다다음 커리가 없으면 `커리큘럼은 준비 중입니다`.
+- `lib/curriculum.js`: 과정별 `nextCohort`(선택) 자리와 `resolveCourse(id)` 추가. `nextCohort` 를 채우면 `course`(공지한 새 기수 — start/end/sessions/skips/weeks/day/time… 덮어씀)와 `ongoingCourse`(바뀌기 전 스냅샷), `announced` 를 내보낸다. 채우지 않으면 `ongoingCourse: null` 이고 버튼은 잠긴다. 채우는 모양은 함수 위 주석에 예시로 적어 두었다.
+  - 메인 상세의 미리보기: `after = 새 기수 start` → `openingAfter()` 로 그 뒤 첫 개강을 잡고, `nextCohort.upcoming` 이 없으면 `pending`(준비 중), 있으면 그 주차 목록을 변경 내역으로 노출.
+  - 진행 중 기수의 미리보기: `opening = nextCohort.start` — 공지된 다음 기수를 그대로 가리킨다.
+- `lib/calendar.js`: `openingAfter(applyKey, iso)` — 기준일 뒤 첫 `개강` 일정(당일 제외). 기존 `nextOpening` 은 그대로.
+- `components/CourseDetail.js`: `resolveCourse` 로 두 기수를 갈라 그리고, `NextPreview` 안에 `.next-preview-row`(알약 두 개)를 두어 펼친 안내 박스는 줄 아래 폭 전체를 쓴다. 잠긴 버튼은 `<button disabled title="다음 기수 모집 공지가 올라오면 열립니다.">`, 공지 뒤에는 `/classes/[id]/ongoing` 링크(`.is-on`). `mode="ongoing"` 이면 상단에 `현재 진행 중인 수업` 배지 + `공지된 다음 기수 수업 보기 →`(공지 전엔 `수업 상세 보기 →`)를 두고, 신청 버튼 href 에 `&mode=oneday` 를 붙이며 그 줄의 버튼은 감춘다. 일일수강이 없는 과정(`hasDayOption` 거짓: 초급·인텐시브·쁘락띠까·대회 준비반 등)과 `nextPreview` 가 없는 과정에는 버튼을 두지 않는다 → 실제로는 초중급·중급 두 곳에만 보인다.
+- `app/classes/[id]/ongoing/page.js` 신설: `nextPreview`+일일수강이 있는 과정만 `generateStaticParams`. 공지가 올라와 스냅샷이 있거나 지금 실제로 진행 중(`classState === "ongoing"`)일 때만 열리고, 그 밖에는 404. 오늘 기준 `/classes/intermediate/ongoing` 은 열리고(중급 11/02~12/28), `/classes/beginner-intermediate/ongoing`·`/classes/beginner/ongoing` 은 404.
+- `app/apply/page.js` + `components/ApplyForm.js`: `mode=oneday` 를 `initialMode` 로 넘겨 일일수강 전용 모드. 위 3개 라디오 `disabled` + `.is-locked`(연한 회색), 신청구분 위에 `일일수강 신청만 받습니다. 아래에서 들으실 주차를 골라 주세요.`, 주차 박스는 `.is-focus`(보라 점선)로 강조하고 들어오면 목록이 바로 펼쳐진다. 일반 `/apply?course=…` 는 그대로 3개 모두 활성. 일일수강이 없는 과정(대회 준비반)에 `mode=oneday` 가 붙어도 잠기지 않는다. 남은 회차가 없으면 박스 대신 `지금은 신청할 수 있는 남은 회차가 없습니다.` 안내.
+- `lib/i18n.js`(+`lib/en.js`): 5개 언어 9키 — `ongoingApply`, `ongoingLocked`, `ongoingBadge`, `ongoingNextCourse`, `ongoingDetail`, `nextPending`, `applyOneDayOnly`, `applyNoWeeks`. `localizeCourse(course, lang, keepWeeks)` 3번째 인자 추가: 새 기수 커리큘럼(한국어 원문)을 지금 기수 번역 사전으로 덮지 않는다. 다음 기수로 넘어간 미리보기(`after`/`opening`)는 기존 `nextPreview.changes` 번역을 쓰지 않는다.
+- 검증(로컬 build 49페이지 + 라이브):
+  - 상세 1440/390: 버튼이 미리보기 알약 바로 옆(`next-preview-row`), `disabled`·`title` 확인, 가로 넘침 0px.
+  - 일일수강 전용 모드: 라디오 3개 모두 `disabled`, 안내문 노출, 주차 목록 3개(6·7·8주차) 자동 펼침, 주차 선택 시 `일일수강 신청 3만원`, 일반 `/apply?course=intermediate` 는 3개 모두 활성·안내 없음.
+  - 공지 상태는 임시 `nextCohort` 픽스처로 확인 후 되돌렸다: 메인 상세는 새 기수 주차로 바뀌고 미리보기는 `추후 공지`+`커리큘럼은 준비 중입니다`(다다음 없음) / 다다음 주차 8개 노출(있음), 버튼은 링크로 활성, 전용 페이지는 11/02 기수 주차 그대로 + `공지된 다음 기수 수업 보기 →` + `&mode=oneday`. 영어에서 새 기수 주차가 지금 기수 번역으로 덮이지 않는 것도 확인.
+  - 5개 언어 버튼·배지·안내문 실측(ko/en/zh/ja/es).
+- 배포: 커밋 `e27db55` → main push → Vercel success. 라이브 `btstango.com/classes/intermediate`, `/classes/intermediate/ongoing`, `/apply?course=intermediate&mode=oneday` 에서 재확인.
+- 스크린샷: `downloads/class-detail-ongoing-btn.png`(1440·390 — 미리보기 옆 회색 잠금 버튼), `downloads/apply-oneday-only-mode.png`(1440·390 — 위 3개 잠김 + 일일수강 주차만), `downloads/class-ongoing-page.png`(전용 페이지 상단 배지).
+- 남은 것: ① 실제 공지를 올릴 때 그 과정에 `nextCohort` 를 채워야 버튼이 열린다(지금은 0개 과정 — 초중급·중급 모두 잠김). ② 다다음 개강 예정일은 달력의 `개강` 일정에서 나오므로, 다다음 기수를 달력에 넣어야 날짜가 뜬다(없으면 `추후 공지`). ③ 메인 상세가 새 기수로 바뀌어도 홈 카드의 `status`·문구는 별도라 공지 때 함께 손봐야 한다. ④ 초급은 일일수강 신청이 없어 버튼 대상이 아니다(미리보기만).
