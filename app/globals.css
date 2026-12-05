@@ -1251,12 +1251,14 @@ a.inquire-btn { text-decoration: none; }
 /* 수업 상세 '다음 수업 미리보기': 요일·시간 아래의 작은 알약 버튼과,
    누르면 아래로 부드럽게 펼쳐지는 안내 박스(2026-12-05 초중급 샘플). */
 .next-preview { margin-top: 16px; }
-/* 알약 두 개('다음 수업 미리보기' · '진행중인 수업 확인')가 한 줄에 서고, 펼쳐지는 안내 박스는
-   그 줄 아래로 폭 전체를 쓴다(안내 박스가 알약 폭에 갇히지 않게 줄을 따로 둔다). */
-.next-preview-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+/* 알약 두 개('다음 수업 미리보기' · '진행중인 수업 확인 / 일일수강 신청하기')가 늘 한 줄에 서고,
+   펼쳐지는 안내 박스는 그 줄 아래로 폭 전체를 쓴다(안내 박스가 알약 폭에 갇히지 않게 줄을 따로 둔다).
+   오른쪽 알약이 두 줄이라 모바일 390px 에서도 접히지 않도록 아래 @media 에서 폭을 줄인다. */
+.next-preview-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 10px; }
 .next-preview-toggle {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   gap: 6px;
   padding: 6px 14px 7px;
   border: 1px solid #ddd0ff;
@@ -1314,11 +1316,13 @@ a.inquire-btn { text-decoration: none; }
   .next-preview-inner { padding: 0; }
   .next-preview-card { padding: 13px 14px; }
 }
-/* '진행중인 수업 확인 · 일일수강 신청하기' — 다음 수업 미리보기 옆의 알약 버튼.
-   다음 기수 공지 전에는 연하게 잠그고(disabled), 공지가 올라오면 보라 테두리로 살아난다. */
+/* '진행중인 수업 확인 / 일일수강 신청하기' — 다음 수업 미리보기 옆의 두 줄 알약 버튼.
+   문구의 줄바꿈(\n)을 그대로 살려 두 줄로 가운데 정렬하고, 다음 기수 공지 전에는 연하게
+   잠그고(disabled), 공지가 올라오면 보라 테두리로 살아난다. */
 .ongoing-btn {
   display: inline-flex;
   align-items: center;
+  flex: none; /* 두 줄 문구의 폭을 지키고, 좁은 화면에서는 왼쪽 알약이 먼저 줄어들게 한다. */
   gap: 7px;
   max-width: 100%;
   padding: 6px 14px 7px;
@@ -1330,9 +1334,11 @@ a.inquire-btn { text-decoration: none; }
   font-size: calc(13.5px * var(--ts, 1));
   font-weight: 700;
   letter-spacing: 0.02em;
-  line-height: 1.35;
-  text-align: left;
+  line-height: 1.25;
+  text-align: center;
   text-decoration: none;
+  white-space: pre-line;
+  word-break: keep-all;
   cursor: not-allowed;
 }
 .ongoing-btn-dot {
@@ -1351,6 +1357,30 @@ a.inquire-btn { text-decoration: none; }
   cursor: pointer;
 }
 .ongoing-btn.is-on:hover { background: #e3ddf6; }
+/* 390px(카드 안쪽 312px)에서 두 알약이 접히지 않고 한 줄에 서도록 글자·여백을 줄인다.
+   오른쪽 알약은 두 줄 그대로 두고, 왼쪽 '다음 수업 미리보기'도 한 줄을 지킨다. */
+@media (max-width: 560px) {
+  .next-preview-row { gap: 6px; }
+  .next-preview-toggle { padding: 5px 10px 6px; font-size: calc(12px * var(--ts, 1)); letter-spacing: 0.01em; gap: 4px; }
+  .ongoing-btn { padding: 5px 9px 6px; font-size: calc(12px * var(--ts, 1)); letter-spacing: 0.01em; gap: 5px; line-height: 1.25; }
+  .ongoing-btn-dot { width: 6px; height: 6px; }
+}
+/* 일본어·스페인어는 알약 문구가 길어 390px 에서 12px 로는 한 줄에 들어가지 않는다.
+   그 두 언어만 11px 로 조금 줄여, 두 알약이 접히지 않고 두 줄 버튼도 두 줄을 지키게 한다. */
+@media (max-width: 560px) {
+  html[lang="ja"] .next-preview-toggle,
+  html[lang="ja"] .ongoing-btn,
+  html[lang="es"] .next-preview-toggle,
+  html[lang="es"] .ongoing-btn {
+    font-size: calc(11px * var(--ts, 1));
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+/* 아주 좁은 화면(380px 이하)에서는 한 줄을 포기하고 자연스럽게 아래로 접히게 둔다. */
+@media (max-width: 380px) {
+  .next-preview-row { flex-wrap: wrap; }
+}
 /* 진행 중인 수업 전용 페이지 맨 위: 배지 + 공지된 다음 기수로 돌아가는 링크. */
 .ongoing-bar {
   display: flex;

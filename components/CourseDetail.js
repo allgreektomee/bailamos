@@ -6,8 +6,8 @@ import CourseName from "@/components/CourseName";
 import { useContactDialog } from "@/components/ContactDialog";
 import PrivateLessons from "@/components/PrivateLessons";
 import { useI18n } from "@/components/Language";
-import { resolveCourse } from "@/lib/curriculum";
-import { applyHref, hasDayOption } from "@/lib/apply";
+import { hasClassFrame, resolveCourse } from "@/lib/curriculum";
+import { applyHref } from "@/lib/apply";
 import { dayName, localizeCourse, longDate } from "@/lib/i18n";
 import { nextOpening, openingAfter } from "@/lib/calendar";
 import { privateLessons } from "@/lib/teachers";
@@ -209,7 +209,7 @@ function NextPreview({ preview, today, action }) {
   );
 }
 
-// '진행중인 수업 확인 · 일일수강 신청하기' — 다음 수업 미리보기 알약 바로 옆에 붙는 버튼.
+// '진행중인 수업 확인 / 일일수강 신청하기' 두 줄 버튼 — 다음 수업 미리보기 알약 바로 옆에 붙는다.
 // 다음 기수 모집 공지가 올라오기 전에는 연하게 잠그고(disabled), 공지가 올라와
 // resolveCourse 가 ongoingCourse 를 내보내면 그때 전용 페이지(/classes/[id]/ongoing)로 연결한다.
 function OngoingLink({ courseId, enabled }) {
@@ -240,8 +240,10 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
   const ongoing = mode === "ongoing";
   const source = ongoing ? view.ongoingCourse || view.course : view.course;
   const course = localizeCourse(source, lang, Boolean(source.ownCurriculum));
-  // 공지가 없어도 지금 실제로 진행 중인 수업이면 전용 페이지는 열린다(버튼은 공지 전까지 잠금).
-  const canOneDay = hasDayOption(course.id);
+  // 두 버튼 틀은 인텐시브·대회 준비반·개인레슨을 뺀 모든 과정에 깔린다(2026-12-06 지운 님 지시).
+  // 미리보기 데이터를 아직 적지 않은 과정은 달력의 다음 개강일 + '커리큘럼은 준비 중입니다'로 그린다.
+  const framed = hasClassFrame(course.id);
+  const preview = course.nextPreview || { key: course.id, pending: true, curriculumChanged: false, changes: [] };
   // 요일·시간은 두 줄로: 첫 줄 "매주 토요일 18:10–19:10", 둘째 줄 "(수업 후 …)" 보충 설명.
   const when = course.day ? t("every")(dayName(lang, course.day), course.time, "") : "";
   const intro = course.intro?.length ? course.intro : [course.lead];
@@ -325,13 +327,11 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           <ClassFlash flash={course.flash} notice={course.notice} leadNote={course.leadNote} packageNote={course.packageNote} />
         ) : null}
         {meta}
-        {course.nextPreview ? (
+        {framed ? (
           <NextPreview
-            preview={course.nextPreview}
+            preview={preview}
             today={today}
-            action={
-              !ongoing && canOneDay ? <OngoingLink courseId={course.id} enabled={view.announced} /> : null
-            }
+            action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.announced} /> : null}
           />
         ) : null}
         {course.warn ? <div className="warn">{course.warn}</div> : null}

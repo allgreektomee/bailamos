@@ -1,16 +1,17 @@
 import { notFound } from "next/navigation";
 import CourseDetail from "@/components/CourseDetail";
-import { classes, classState, resolveCourse, resolveToday } from "@/lib/curriculum";
-import { hasDayOption } from "@/lib/apply";
+import { classes, classState, hasClassFrame, resolveCourse, resolveToday } from "@/lib/curriculum";
 
 /** 진행 중인 수업 전용 페이지(/classes/[id]/ongoing).
  *  다음 기수 모집 공지를 올려 두면(lib/curriculum.js 의 nextCohort) 그 공지로 바뀌기 전
  *  기수를 상세와 같은 틀로 그대로 보여 주고, 신청 버튼은 일일수강 전용 모드로 보낸다.
- *  공지가 아직 없어도 지금 실제로 진행 중인 수업이면열려 있다(버튼은 공지 전까지 잠금).
- *  일일수강이 없는 과정(초급·인텐시브·쁘락띠까·대회 준비반 등)은 이 페이지를 두지 않는다. */
+ *  공지가 아직 없어도 지금 실제로 진행 중인 수업이면 열려 있다(버튼은 공지 전까지 잠금).
+ *  2026-12-06 — 두 버튼 틀을 모든 정규수업·특강에 깔면서, 전용 페이지도 그 틀이 있는 과정
+ *  전체(인텐시브·대회 준비반·개인레슨만 제외)를 받는다. */
+
 
 function ongoingIds() {
-  return classes.filter((course) => course.nextPreview && hasDayOption(course.id)).map((course) => course.id);
+  return classes.filter((course) => hasClassFrame(course)).map((course) => course.id);
 }
 
 export function generateStaticParams() {
