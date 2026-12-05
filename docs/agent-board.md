@@ -272,3 +272,23 @@
   - 모바일 390(5개 언어): 특강 계단 마지막 칸이 대회 준비반·`올레벨` 알약, `a.stair-main` href `/classes/competition`. 박스 위쪽 클릭 → `/classes/competition`, `내용보기` → `/classes/competition`, `바로신청` → `/apply?course=competition`. 정규수업 계단 위쪽 클릭도 `/classes/intermediate`로 이동. 가로 넘침 없음(`scrollWidth` 390 = `clientWidth` 390).
   - 신청서(`/apply`) 과정 드롭다운은 `lib/apply.js` `applyCourses`의 자체 순서라 이번 변경에 영향 없음 — 대회 준비반은 여전히 `중급 특강` 다음, `중상급 특강` 앞이다. 카드 번호만 `08 · 특강`으로 바뀐다. 홈과 순서를 맞추려면 별도로 옮겨야 한다.
 - 스크린샷: `/workspace/downloads/final-desktop-specials.png`, `final2-mobile-specials-ko.png`, `verify-mobile-competition-box-ko.png`, `verify-desktop-competition-card.png`.
+
+### 2026-12-06 04:20 · SISI (신청서 유입경로 16개로 확장 · 대회 준비반 준비중)
+
+- 지운 님 지시: 신청서 '수업 정보는 어디에서 알게 되셨나요?'에 항목을 늘리고(오픈채팅방·외부단톡방·스레드·네이버 지도·구글 지도·네이버 검색·구글 검색 → 뒤이어 다음 카페 → 이어서 "보기 편하게 정렬"), 대회 준비반을 '모집중'에서 '준비중'으로 내려 홈 상단 공지에서 뺐다.
+- `lib/apply.js` `applySources` — 8개 → **16개**. 성격별 주석 묶음 순서:
+  `지인 추천 · 오픈채팅방 · 외부단톡방` / `인스타그램 · 스레드 · 페이스북 · 유튜브` / `네이버 블로그 · 네이버 클립 · 네이버 카페 · 다음 카페` / `네이버 검색 · 네이버 지도 · 구글 검색 · 구글 지도` / `기타`.
+  시트 F열(유입경로)에는 이 문자열이 그대로 적힌다.
+- `components/ApplyForm.js` `sourceKey`에 8개 키 추가: `sourceOpenChat` `sourceGroupChat` `sourceThreads` `sourceDaum` `sourceNaverMap` `sourceGoogleMap` `sourceNaverSearch` `sourceGoogleSearch`.
+- 번역 5개 언어(`lib/i18n.js` ko·zh·ja·es, `lib/en.js` en): ko `오픈채팅방/외부단톡방/스레드/다음 카페/네이버 지도/구글 지도/네이버 검색/구글 검색`, en `Open chat/Group chat/Threads/Daum Cafe/Naver Map/Google Maps/Naver Search/Google Search`, zh `开放聊天/外部群聊/Threads/Daum Cafe/Naver 地图/Google 地图/Naver 搜索/Google 搜索`, ja `オープンチャット/外部グループチャット/Threads/Daum カフェ/Naver マップ/Google マップ/Naver 検索/Google 検索`, es `Chat abierto/Chat grupal/Threads/Cafe de Daum/Mapa de Naver/Google Maps/Búsqueda de Naver/Búsqueda de Google`.
+- `app/globals.css` — 유입경로 칩만 `.apply-sources` 격자로 바꿨다(데스크톱 4열 · 799px 이하 3열, 글자 14px, `word-break: keep-all`). flex-wrap이면 16개가 줄마다 들쭉날쭉해 보여서다. `.apply-split`(포지션·신청구분)은 그대로.
+- `app/api/apply/route.js` — `applySources.includes(body.source)`를 그대로 참조하므로 배열 확장만으로 16개 모두 통과한다. 라이브에서 없는 경로를 보내면 `400 invalid`(시트에 아무것도 안 씀)까지 확인.
+- `lib/curriculum.js` `competition` `status: "open"` → `"soon"`. 상태는 `HomePage.js`의 `StatusTag`·`OpenNotice` 두 곳에서만 읽는다.
+- `npm run build` 통과 → 코드 커밋 `31221c5`, main push → Vercel `success`(40초).
+- 라이브 `https://btstango.com/apply`(ko): 칩 **16개**, 모바일 390은 3열(칸 111px·높이 48px, `clientWidth 350 = scrollWidth 350`, 문서 390/390), 데스크톱 1440은 4열(칸 144px, 4줄, 600/600, 1440/1440) — 넘침 없음. 선택 상태(스레드)는 보라 배경 `rgb(75,52,163)`·흰 글자 그대로. 5개 언어 모두 16개 라벨이 같은 순서(es `Búsqueda de Naver` 등). 스크린샷 `downloads/apply-sources-updated.png`(모바일+데스크톱 합본), `apply-sources-mobile-390.png`, `apply-sources-desktop-1440.png`, `apply-sources-en-1440.png`, `apply-sources-mobile-390-selected.png`.
+- 홈 라이브: 상단 `개강 수업 신청 바로가기` 목록에 **중상급 특강(히로 콤비네이션) 한 줄만** 남았고, 모바일 특강 계단의 대회 준비반 배지가 `준비중`(`stair-status-soon`)으로 바뀌었다. 스크린샷 `downloads/home-notice-mobile-390.png`, `home-competition-soon-mobile.png`.
+- 남은 것(지운 님 확인):
+  1. **데스크톱 특강 카드에는 상태 배지가 원래 없다** — `CourseList` 카드는 `StatusTag`를 그리지 않아 1440 화면에서 보이는 배지는 0개다(바뀐 건 모바일 계단과 상단 공지). 데스크톱 카드에도 '준비중'을 달려면 `course-kicker` 옆에 넣는 별도 작업이 필요하다.
+  2. 대회 준비반 카드의 `바로신청` 버튼은 그대로다(발스·밀롱가 등 다른 '준비중' 특강과 같은 기존 동작). 숨기려면 `applyHref`를 상태로 거르는 결정이 필요하다.
+  3. **시트 자동 분배 스크립트의 `SOURCE_CATEGORY`가 7개만 안다** — 새 경로는 '유입경로 분류'(G열)에 `기타`로 떨어진다(원문 F열은 그대로). Apps Script를 배포해야 반영되므로 손대지 않았다. 넣을 줄: `'오픈채팅방': '오픈채팅방'` `'외부단톡방': '외부단톡방'` `'스레드': '스레드'` `'다음 카페': '네이버·다음 카페'` `'네이버 지도': '네이버 지도'` `'구글 지도': '구글 지도'` `'네이버 검색': '네이버 검색'` `'구글 검색': '구글 검색'`.
+  4. 중상급 특강은 오늘(12/6) 2회차가 끝나면 모집중인 과정이 하나도 없어 상단 공지가 '문의하기' 안내로 바뀐다.
