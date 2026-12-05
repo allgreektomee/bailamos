@@ -447,3 +447,24 @@
 - 배포: 커밋 `e27db55` → main push → Vercel success. 라이브 `btstango.com/classes/intermediate`, `/classes/intermediate/ongoing`, `/apply?course=intermediate&mode=oneday` 에서 재확인.
 - 스크린샷: `downloads/class-detail-ongoing-btn.png`(1440·390 — 미리보기 옆 회색 잠금 버튼), `downloads/apply-oneday-only-mode.png`(1440·390 — 위 3개 잠김 + 일일수강 주차만), `downloads/class-ongoing-page.png`(전용 페이지 상단 배지).
 - 남은 것: ① 실제 공지를 올릴 때 그 과정에 `nextCohort` 를 채워야 버튼이 열린다(지금은 0개 과정 — 초중급·중급 모두 잠김). ② 다다음 개강 예정일은 달력의 `개강` 일정에서 나오므로, 다다음 기수를 달력에 넣어야 날짜가 뜬다(없으면 `추후 공지`). ③ 메인 상세가 새 기수로 바뀌어도 홈 카드의 `status`·문구는 별도라 공지 때 함께 손봐야 한다. ④ 초급은 일일수강 신청이 없어 버튼 대상이 아니다(미리보기만).
+
+### 2026-12-06 07:35 · SISI (진행중 버튼 두 줄 · 모든 정규수업·특강에 두 버튼 틀)
+
+- 지운 님 지시: 모바일에서 `진행중인 수업 확인 · 일일수강 신청하기` 버튼이 아랫줄로 떨어지고, 문구를 `진행중인 수업 확인 / 일일수강 신청하기` 두 줄로 해서 `다음 수업 미리보기` 오른쪽에 두라. 이어서 "모든 수업에 다 적용해서 아직 내용 없는 수업들도 이 틀은 적용해줘 특강 포함" → "인텐시브반 제외" → "대회 준비반 제외" 순으로 범위가 확정됐다.
+- `lib/i18n.js`·`lib/en.js`: `ongoingApply` 를 5개 언어 모두 두 줄로 — ko `진행중인 수업 확인\n일일수강 신청하기`, en `See the ongoing class\nBook a single day`, zh `查看进行中的课程\n单日课报名`, ja `進行中のクラスを見る\n1日受講の申し込み`, es `Ver la clase en curso\nInscribirse por un día`. 다른 문구는 그대로다.
+- `app/globals.css`:
+  - `.ongoing-btn` 은 `white-space: pre-line` + `text-align: center` + `line-height: 1.25` 로 두 줄을 가운데 정렬, `flex: none` 으로 두 줄 폭을 지킨다(좁을 때는 왼쪽 알약이 먼저 줄어든다).
+  - `.next-preview-row` 는 `flex-wrap: nowrap` — 두 알약이 늘 한 줄. 모바일(≤560px)에서 알약 글자 12px·여백 축소, 일본어·스페인어만 11px(문구가 길어 12px 로는 390 에서 안 들어간다). 380px 이하에서만 다시 접히게 뒀다.
+- `lib/curriculum.js`: `hasClassFrame(id)` 추가 — 인텐시브·대회 준비반·개인레슨만 `false`. `resolveCourse` 의 미리보기 기본값에 `key: course.id` 를 넣어, `nextPreview` 를 따로 적지 않은 과정도 달력의 다음 `개강` 일정을 개강 예정일로 쓴다.
+- `components/CourseDetail.js`: `course.nextPreview` 가 없어도 `{ key: id, pending: true }` 폴백으로 `NextPreview` 를 그리고, 진행중 버튼도 일일수강 여부와 상관없이 모든 `hasClassFrame` 과정에 둔다(공지 전엔 `disabled`). 폴백 박스는 `개강 예정일`(달력에 없으면 `추후 공지`) + `커리큘럼은 준비 중입니다`.
+- `app/classes/[id]/ongoing/page.js`: `generateStaticParams`·접근 조건을 `hasClassFrame` 기준으로 넓혔다(인텐시브·대회 준비반·개인레슨 제외).
+- 검증(로컬 build 59페이지 + 라이브 `btstango.com`):
+  - 1440·390 모두 `다음 수업 미리보기` 오른쪽에 두 줄 버튼이 **한 줄에 나란히**(중급·중상급·중상급 특강·발스·쁘락띠까). 가로 넘침 0px.
+  - 실측: 1440 알약 146.8×35.9 + 버튼 149.5×48.8(13.5px), 390 알약 125.9×31.6 + 버튼 126.2×43(12px). 두 줄 버튼 텍스트는 `진행중인 수업 확인 / 일일수강 신청하기`, `white-space: pre-line`, `text-align: center`.
+  - 폴백 확인: 중상급 `2027년 1월 3일 (일) 14:30–15:50` + `커리큘럼은 준비 중입니다`, 상급 `2027년 1월 7일 (목)`, 발스·쁘락띠까는 `추후 공지`. 초급·중급은 기존 `현재 기수와 동일한 커리큘럼으로 진행됩니다`.
+  - 제외 확인: `/classes/intensive`, `/classes/competition` 에는 두 알약 줄이 없다(0개). `/classes/private` 도 제외(개인레슨은 기수 개념이 없어 문의만 받는다).
+  - `/classes/intermediate/ongoing` 은 그대로 열리고(상단 배지 + 일일수강 전용 신청), 문의·신청 버튼 줄은 두 알약 아래에서 정상.
+  - 콘솔 오류 없음.
+- 배포: 커밋 `0f9c329` → main push → Vercel success.
+- 스크린샷: `downloads/class-detail-ongoing-btn-v2.png`(1440 + 390 + 중상급 폴백 390 한 장), 낱장 `-1440.png` / `-390.png` / `-upper-open-390.png`.
+- 남은 것: ① 스페인어는 알약 문구가 길어 390 에서 왼쪽 `다음 수업 미리보기` 만 두 줄로 접힌다(오른쪽 두 줄 버튼은 그대로). 문구를 `Próxima clase` 로 줄이면 한 줄이 된다. ② 실제 공지를 올릴 때 그 과정에 `nextCohort` 를 채워야 진행중 버튼이 열린다(지금은 0개 과정). ③ 일본어는 이전부터 상세 `dd` 긴 줄이 390 에서 55px 넘치는데 이번 작업과 무관한 기존 문제다.
