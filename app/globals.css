@@ -2176,6 +2176,17 @@ html:not([lang="ko"]) .apply-field .apply-day .apply-day-hint { white-space: nor
 .apply-price-op { font-size: calc(18px * var(--ts, 1)); font-weight: 600; }
 .apply-price-total { margin: 10px 0 0; text-align: center; font-size: calc(20px * var(--ts, 1)); font-weight: 800; }
 .apply-hint { margin-left: 8px; color: var(--muted); font-style: normal; font-weight: 400; }
+/* 커플 신청 안내: 이름·휴대폰 한 줄 아래. 데스크톱은 한 줄, 모바일은 글자를 줄여 보기 좋게 두 줄까지. */
+.apply-name-hint {
+  margin: 6px 0 0;
+  font-size: calc(11.5px * var(--ts, 1));
+  line-height: 1.35;
+  color: var(--muted);
+  white-space: nowrap;
+}
+@media (max-width: 799px) {
+  .apply-name-hint { white-space: normal; word-break: keep-all; font-size: calc(11px * var(--ts, 1)); }
+}
 .apply-copy {
   width: 100%;
   min-height: 64px;

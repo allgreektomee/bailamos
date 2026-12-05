@@ -10,7 +10,7 @@ import { dayName, localizeCourse, won } from "@/lib/i18n";
 import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, intensiveFees, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
-const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower" };
+const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
 const batchKey = { "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew", "일일수강 신청": "batchDay" };
 const sourceKey = {
   "지인 추천": "sourceFriend",
@@ -318,7 +318,7 @@ export default function ApplyForm({ initialCourse }) {
             <legend>
               {t("applyRole")} <em className="apply-req">*</em>
             </legend>
-            <div className="apply-choices apply-split">
+            <div className="apply-choices apply-split apply-split-3">
               {applyRoles.map((value) => (
                 <label key={value} className={role === value ? "apply-choice is-on" : "apply-choice"}>
                   <input type="radio" name="role" value={value} required checked={role === value} onChange={() => setRole(value)} />
@@ -416,6 +416,10 @@ export default function ApplyForm({ initialCourse }) {
               <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} required maxLength={30} onChange={(event) => setPhone(event.target.value)} />
             </label>
           </div>
+        )}
+        {couple ? null : (
+          // 커플 신청은 한 칸에 두 이름을 적으므로 구분자·순서를 이름 바로 아래에 알린다.
+          <p className="apply-name-hint">{t("applyCoupleNameHint")}</p>
         )}
 
         {course === "intensive" ? (
