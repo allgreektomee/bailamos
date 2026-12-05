@@ -1243,6 +1243,65 @@ a.inquire-btn { text-decoration: none; }
 
 /* 초급 상세: 사진 → 라벨 박스(신청·문의 버튼이 박스 안 맨 아래) → 소개 박스 → 커리큘럼 박스 */
 .inquire.inquire-in-card { margin-top: 22px; }
+
+/* 수업 상세 '다음 수업 미리보기': 요일·시간 아래의 작은 알약 버튼과,
+   누르면 아래로 부드럽게 펼쳐지는 안내 박스(2026-12-05 초중급 샘플). */
+.next-preview { margin-top: 16px; }
+.next-preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 7px;
+  border: 1px solid #ddd0ff;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: calc(13.5px * var(--ts, 1));
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.next-preview-toggle:hover { background: #e3ddf6; }
+.next-preview-caret {
+  font-size: 0.9em;
+  line-height: 1;
+  transition: transform 200ms ease;
+}
+.next-preview-toggle[aria-expanded="true"] .next-preview-caret { transform: rotate(180deg); }
+.next-preview-box {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  transition: grid-template-rows 250ms ease, opacity 180ms ease, margin-top 250ms ease;
+}
+.next-preview-box.is-open { grid-template-rows: 1fr; opacity: 1; margin-top: 10px; }
+.next-preview-inner {
+  min-height: 0;
+  padding: 14px 16px;
+  border: 1px solid #ddd0ff;
+  border-radius: 12px;
+  background: #fbf9ff;
+}
+.next-preview-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: calc(14.5px * var(--ts, 1));
+  line-height: 1.55;
+}
+.next-preview-facts dt { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.next-preview-facts dd { margin: 0; word-break: keep-all; }
+.next-preview-changes-label { margin: 11px 0 0; color: var(--muted); font-size: calc(13px * var(--ts, 1)); font-weight: 700; }
+.next-preview-changes { margin: 4px 0 0; padding-left: 17px; font-size: calc(14px * var(--ts, 1)); line-height: 1.6; }
+@media (max-width: 560px) {
+  .next-preview-facts { grid-template-columns: 1fr; gap: 2px; }
+  .next-preview-facts dd { margin: 0 0 8px; }
+  .next-preview-facts dd:last-child { margin-bottom: 0; }
+  .next-preview-inner { padding: 13px 14px; }
+}
 .detail .detail-story {
   margin-top: 14px;
   border-color: transparent;

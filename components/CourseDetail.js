@@ -1,12 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import CourseName from "@/components/CourseName";
 import { useContactDialog } from "@/components/ContactDialog";
 import PrivateLessons from "@/components/PrivateLessons";
 import { useI18n } from "@/components/Language";
 import { getCourse } from "@/lib/curriculum";
-import { dayName, localizeCourse } from "@/lib/i18n";
+import { dayName, localizeCourse, longDate } from "@/lib/i18n";
+import { nextOpening } from "@/lib/calendar";
 import { applyHref } from "@/lib/links";
 import { privateLessons } from "@/lib/teachers";
 
@@ -130,7 +132,68 @@ function WeekList({ course, weekUnit }) {
   return <WeekRows weeks={course.weeks} id={course.id} weekUnit={weekUnit} />;
 }
 
-export default function CourseDetail({ courseId, dateQuery }) {
+// '다음 수업 미리보기' — 라벨 박스 안, 요일·시간 줄 아래의 작은 알약 버튼과
+// 누르면 아래로 펼쳐지는 안내 박스(2026-12-05 지운 님 요청, 초중급 샘플).
+// 개강 예정일은 preview.key 로 달력(lib/calendar.js)의 '개강' 일정에서 찾고, 달력에 그 일정이
+// 없으면 '추후 공지'로 쓴다. 커리큘럼이 같으면 같다는 문장, 바뀌면 변경 안내와 변경 내역을 보여 준다.
+function NextPreview({ preview, today }) {
+  const { lang, t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const opening = nextOpening(preview.key, today);
+  const changed = Boolean(preview.curriculumChanged);
+  const changes = preview.changes || [];
+  return (
+    <div className="next-preview">
+      <button
+        type="button"
+        className="next-preview-toggle"
+        aria-expanded={open}
+        aria-controls="next-preview-panel"
+        onClick={() => setOpen((value) => !value)}
+      >
+        {t("nextPreview")}
+        <span className="next-preview-caret" aria-hidden="true">
+          ▾
+        </span>
+      </button>
+      <div
+        id="next-preview-panel"
+        className={open ? "next-preview-box is-open" : "next-preview-box"}
+        role="region"
+        aria-label={t("nextPreview")}
+        aria-hidden={!open}
+      >
+        <div className="next-preview-inner">
+          <dl className="next-preview-facts">
+            <dt>📅 {t("nextPreviewWhen")}</dt>
+            <dd>
+              {opening
+                ? `${longDate(lang, opening.date)}${opening.time ? ` ${opening.time}` : ""}`
+                : t("nextTbd")}
+            </dd>
+            <dt>📋 {t("curriculum")}</dt>
+            <dd>{changed ? t("nextChanged") : t("nextSame")}</dd>
+          </dl>
+          {changed && changes.length ? (
+            <>
+              <p className="next-preview-changes-label">{t("nextChanges")}</p>
+              <ul className="next-preview-changes">
+                {changes.map((change, index) => (
+                  <li key={`${change.week ?? ""}-${index}`}>
+                    {change.week ? `${t("weekUnit")(change.week)} — ` : ""}
+                    {change.topic}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function CourseDetail({ courseId, today, dateQuery }) {
   const { lang, t } = useI18n();
   const course = localizeCourse(getCourse(courseId), lang);
   // 요일·시간은 두 줄로: 첫 줄 "매주 토요일 18:10–19:10", 둘째 줄 "(수업 후 …)" 보충 설명.
@@ -207,6 +270,7 @@ export default function CourseDetail({ courseId, dateQuery }) {
           <ClassFlash flash={course.flash} notice={course.notice} leadNote={course.leadNote} packageNote={course.packageNote} />
         ) : null}
         {meta}
+        {course.nextPreview ? <NextPreview preview={course.nextPreview} today={today} /> : null}
         {course.warn ? <div className="warn">{course.warn}</div> : null}
         <Inquire courseId={course.id} boxed />
       </div>
