@@ -164,29 +164,31 @@ function NextPreview({ preview, today }) {
         aria-hidden={!open}
       >
         <div className="next-preview-inner">
-          <dl className="next-preview-facts">
-            <dt>📅 {t("nextPreviewWhen")}</dt>
-            <dd>
-              {opening
-                ? `${longDate(lang, opening.date)}${opening.time ? ` ${opening.time}` : ""}`
-                : t("nextTbd")}
-            </dd>
-            <dt>📋 {t("curriculum")}</dt>
-            <dd>{changed ? t("nextChanged") : t("nextSame")}</dd>
-          </dl>
-          {changed && changes.length ? (
-            <>
-              <p className="next-preview-changes-label">{t("nextChanges")}</p>
-              <ul className="next-preview-changes">
-                {changes.map((change, index) => (
-                  <li key={`${change.week ?? ""}-${index}`}>
-                    {change.week ? `${t("weekUnit")(change.week)} — ` : ""}
-                    {change.topic}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
+          <div className="next-preview-card">
+            <dl className="next-preview-facts">
+              <dt>📅 {t("nextPreviewWhen")}</dt>
+              <dd>
+                {opening
+                  ? `${longDate(lang, opening.date)}${opening.time ? ` ${opening.time}` : ""}`
+                  : t("nextTbd")}
+              </dd>
+              <dt>📋 {t("curriculum")}</dt>
+              <dd>{changed ? t("nextChanged") : t("nextSame")}</dd>
+            </dl>
+            {changed && changes.length ? (
+              <>
+                <p className="next-preview-changes-label">{t("nextChanges")}</p>
+                <ul className="next-preview-changes">
+                  {changes.map((change, index) => (
+                    <li key={`${change.week ?? ""}-${index}`}>
+                      {change.week ? `${t("weekUnit")(change.week)} — ` : ""}
+                      {change.topic}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </div>
         </div>
       </div>
     </div>
