@@ -207,4 +207,5 @@
   - ja `一段ずつ上がっていきます\n下のボタンから詳細の確認や申し込みができます`
   - es `Se sube un escalón a la vez\nCon los botones de abajo puedes ver los detalles o inscribirte`
 - `stairHint`는 `components/HomePage.js` `Stairs`(정규수업 계단) 한 곳에서만 쓰인다. 특강 계단(`SpecialBoxes`)에는 안내문이 원래 없고, `specialsLead`("정규 수업 외 레벨업 특강.")에도 클릭 안내가 없다 — 손댈 곳 없음. 달력의 `monthLead`("일정을 누르면 …")는 달력 칸이 실제로 눌리는 동작이라 그대로 두었다.
-- `npm run build` 통과(`/workspace/tools/node`의 Node 22, 46페이지). 코드 커밋 뒤 push → Vercel 자동 배포, 라이브 `https://btstango.com`에서 확인.
+- `npm run build` 통과(`/workspace/tools/node`의 Node 22, 46페이지). 코드 커밋 `225c372`, 이 기록 커밋 `cd1e1a5`, push 후 Vercel 배포 success.
+- 라이브 `https://btstango.com` 390px에서 5개 언어 모두 `.stairs-hint`가 새 문구 두 줄로 뜨고 상자 폭 350px·`scrollWidth` 350px(넘침 없음)인 것을 확인했다. 데스크톱 1440px은 계단 목록이 숨는 화면이라 안내문도 보이지 않는다(예전과 같음). 스크린샷 `ko`·`ja`·`es`는 `/workspace/downloads/stair-hint/{lang}-390-hint.png`.
