@@ -6,7 +6,7 @@ import CourseName from "@/components/CourseName";
 import { useContactDialog } from "@/components/ContactDialog";
 import PrivateLessons from "@/components/PrivateLessons";
 import { useI18n } from "@/components/Language";
-import { hasClassFrame, resolveCourse } from "@/lib/curriculum";
+import { hasClassFrame, openingFor, resolveCourse } from "@/lib/curriculum";
 import { applyHref } from "@/lib/apply";
 import { dayName, localizeCourse, longDate } from "@/lib/i18n";
 import { nextOpening, openingAfter } from "@/lib/calendar";
@@ -235,11 +235,16 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
   const { lang, t } = useI18n();
   // 상세(/classes/[id])는 공지된 다음 기수(있으면)를, 진행 중 기수 페이지(mode="ongoing")는
   // 바뀌기 전 스냅샷을 그린다. 공지가 없으면 둘 다 지금 데이터 그대로다.
-  const view = resolveCourse(courseId);
+  const view = resolveCourse(courseId, today);
   if (!view) return null;
   const ongoing = mode === "ongoing";
   const source = ongoing ? view.ongoingCourse || view.course : view.course;
   const course = localizeCourse(source, lang, Boolean(source.ownCurriculum));
+  // 정보표 맨 윗줄 '개강일'(2026-12-06 지운 님 지시): 요일·시간 위에 보라색 굵게로 강조한다.
+  // 3주차가 지난 기수는 달력의 다음 기수 개강일로 자동 전환되고, 없으면 '추후 공지 · 준비중'.
+  // 진행 중인 수업 페이지에서는 바뀌기 전 기수의 개강일을 그대로 보여 준다(auto=false).
+  const openingShown = !source.private;
+  const opening = openingShown ? openingFor(source, today, !ongoing) : null;
   // 두 버튼 틀은 인텐시브·대회 준비반·개인레슨을 뺀 모든 과정에 깔린다(2026-12-06 지운 님 지시).
   // 미리보기 데이터를 아직 적지 않은 과정은 달력의 다음 개강일 + '커리큘럼은 준비 중입니다'로 그린다.
   const framed = hasClassFrame(course.id);
@@ -261,6 +266,14 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
 
   const meta = (
     <dl className="meta">
+      {openingShown ? (
+        <>
+          <dt className="opening-label">{t("openingDate")}</dt>
+          <dd className="opening-date">
+            {opening ? t("openingOn")(longDate(lang, opening)) : t("openingTbd")}
+          </dd>
+        </>
+      ) : null}
       {course.day && (course.track !== "special" || course.showWhen) ? (
         <>
           <dt>{t("when")}</dt>
@@ -331,7 +344,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           <NextPreview
             preview={preview}
             today={today}
-            action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.announced} /> : null}
+            action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable} /> : null}
           />
         ) : null}
         {course.warn ? <div className="warn">{course.warn}</div> : null}

@@ -180,6 +180,15 @@ dl.meta {
 dl.meta dt { color: #6f655e; }
 dl.meta dd { margin: 0; word-break: keep-all; }
 
+/* 개강일 — 요일·시간 바로 위에서 보라색 굵게로 먼저 눈에 들어오게 한다(2026-12-06 지운 님 지시). */
+dl.meta dt.opening-label,
+dl.meta dd.opening-date {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+dl.meta dt.opening-label { letter-spacing: -0.01em; }
+
 .warn {
   margin-top: 14px;
   padding: 12px 14px;

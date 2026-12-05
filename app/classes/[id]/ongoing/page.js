@@ -35,9 +35,9 @@ export default async function Page({ params, searchParams }) {
   const today = resolveToday(raw);
   const dateQuery = typeof raw === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `?date=${raw}` : "";
 
-  const view = resolveCourse(course.id);
-  // 공지가 올라와 바뀌기 전 기수가 남아 있거나, 지금 실제로 진행 중일 때만 연다.
-  if (!view?.ongoingCourse && classState(course, today) !== "ongoing") notFound();
+  const view = resolveCourse(course.id, today);
+  // 공지했거나 자동 전환된 다음 기수가 있어 바뀌기 전 기수가 남아 있거나, 지금 실제로 진행 중일 때만 연다.
+  if (!view?.ongoingAvailable && classState(course, today) !== "ongoing") notFound();
 
   return <CourseDetail courseId={course.id} today={today} dateQuery={dateQuery} mode="ongoing" />;
 }
