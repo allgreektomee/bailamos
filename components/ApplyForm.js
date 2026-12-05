@@ -7,7 +7,7 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse } from "@/lib/curriculum";
 import { dayName, localizeCourse, won } from "@/lib/i18n";
-import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, intensiveFees, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, intensiveFees, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
@@ -31,13 +31,17 @@ const sourceKey = {
   기타: "sourceOther",
 };
 
-export default function ApplyForm({ initialCourse }) {
+export default function ApplyForm({ initialCourse, nowIso }) {
   const { lang, t } = useI18n();
+  // 신청 주차 목록은 화면을 만든 서버의 시각으로 한 번에 계산한다(서버·화면이 다른 주차를 그리지 않도록).
+  const now = new Date(nowIso || Date.now());
   // 기본은 '과정을 선택하세요'. 수업 상세에서 ?course=... 로 들어올 때만 그 과정이 미리 선택된다.
   const preset = applyCourseById(initialCourse) ? initialCourse : "";
   const [course, setCourse] = useState(preset);
   const [role, setRole] = useState("");
   const [batch, setBatch] = useState("");
+  // 일일수강 신청에서만 쓰는 '신청 주차'. 값은 '6|2026-12-07' 처럼 주차와 날짜를 한 문자열로 담는다.
+  const [week, setWeek] = useState("");
   // 중상급에서만 쓰는 '쁘락띠까 패키지 함께 신청' 선택.
   const [withPackage, setWithPackage] = useState(false);
   const [name, setName] = useState("");
@@ -76,8 +80,29 @@ export default function ApplyForm({ initialCourse }) {
     return value && !/^0+만원$/.test(value) ? won(lang, value) : value;
   }
 
-  function coursePreview(id) {
-    if (id === "practica") {
+  /** 일일수강 신청에서 고를 수 있는 남은 주차. 지난 회차는 달력에서 자동으로 빠진다. */
+  const weekRows = course ? remainingWeeks(course, now) : [];
+
+  /** 주차 선택지 글자: '6주차 (12/7) · 사까다 콤비네이션'. 날짜·제목이 없으면 있는 것만 적는다. */
+  function weekLabel(row) {
+    const md = monthDay(row.date);
+    return `${t("weekUnit")(row.weekNo)}${md ? ` (${md})` : ""}${row.topic ? ` · ${row.topic}` : ""}`;
+  }
+
+  /** 고른 주차를 서버로 보낼 꼴({ weekNo, date })로 바꾼다. 일일수강이 아니면 보내지 않는다. */
+  function weekPayload() {
+    if (batch !== applyDayBatch || !week) return null;
+    const [weekNo, date] = week.split("|");
+    return { weekNo: Number(weekNo), date: date || "" };
+  }
+
+  /** 신청구분을 바꿔 신청 주차가 남지 않게 한다. */
+  function pickBatch(value) {
+    setBatch(value);
+    if (value !== applyDayBatch) setWeek("");
+  }
+
+  function coursePreview(id) {    if (id === "practica") {
       return {
         image: "/videos/practica-2026-11-22.jpg",
         position: "center",
@@ -147,6 +172,7 @@ export default function ApplyForm({ initialCourse }) {
           leader: couple ? leader.trim() : "",
           follower: couple ? follower.trim() : "",
           batch: hasBatch(course) ? batch : "",
+          week: weekPayload(),
           package: hasPackage(course) && withPackage,
           name: couple ? coupleName(leader.trim(), follower.trim()) : name,
           depositor,
@@ -299,6 +325,8 @@ export default function ApplyForm({ initialCourse }) {
               setCourse(next);
               // 과정을 바꿔 그 과정에 없는 신청구분(인텐시브의 '일반 재수강', 일일수강)이 남지 않게 한다.
               if (!applyBatchOptions(next).includes(batch)) setBatch("");
+              // 과정을 바꾸면 신청 주차도 다시 고른다.
+              setWeek("");
               // 중상급이 아니면 쁘락띠까 패키지 선택을 남기지 않는다.
               if (!hasPackage(next)) setWithPackage(false);
               // 커플 전용 과정이 아니면 두 사람 닉네임을 남기지 않는다.
@@ -341,7 +369,7 @@ export default function ApplyForm({ initialCourse }) {
             <div className={course === "intensive" || course === "practica" ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
               {applyBatchesFor(course).map((value) => (
                 <label key={value} className={batch === value ? "apply-choice is-on" : "apply-choice"}>
-                  <input type="radio" name="batch" value={value} required checked={batch === value} onChange={() => setBatch(value)} />
+                  <input type="radio" name="batch" value={value} required checked={batch === value} onChange={() => pickBatch(value)} />
                   {batchLabel(value)}
                 </label>
               ))}
@@ -356,15 +384,30 @@ export default function ApplyForm({ initialCourse }) {
                   value={applyDayBatch}
                   checked={batch === applyDayBatch}
                   onChange={() => {
-                    setBatch(applyDayBatch);
+                    pickBatch(applyDayBatch);
                     // 일일수강에는 8주짜리 쁘락띠까 패키지를 함께 고를 수 없다.
                     setWithPackage(false);
                   }}
                 />
                 <span className="apply-day-text">
                   {t("batchDay")}
-                  <em className="apply-day-hint">{t("batchDayHint")}</em>
                 </span>
+              </label>
+            ) : null}
+            {batch === applyDayBatch ? (
+              // 일일수강은 들을 주차를 달력에 남은 회차에서 고른다. 지난 주차는 목록에 없다.
+              <label className="apply-field apply-week">
+                <span>
+                  {t("applyWeekPick")} <em className="apply-req">*</em>
+                </span>
+                <select name="week" required value={week} onChange={(event) => setWeek(event.target.value)}>
+                  <option value="">{t("applyWeekPlaceholder")}</option>
+                  {weekRows.map((row) => (
+                    <option key={`${row.weekNo}|${row.date}`} value={`${row.weekNo}|${row.date}`}>
+                      {weekLabel(row)}
+                    </option>
+                  ))}
+                </select>
               </label>
             ) : null}
             {hasPackage(course) && batch !== applyDayBatch ? (

@@ -1,4 +1,4 @@
-import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasPackage, practicaPackagePrice, addWon, coupleTotal, applyRoles, applySources, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName } from "@/lib/apply";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -47,6 +47,13 @@ export async function POST(request) {
   if (body.source === "기타" && !sourceOther) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
+
+  // 일일수강 신청은 신청 주차를 함께 받는다. 시트 '수업료' 칸은 그대로 두고 하고싶은말 앞에 주차를 적는다.
+  const week = batch === applyDayBatch && hasDayOption(course.id) ? readWeek(body.week) : null;
+  if (week && !week.ok) {
+    return Response.json({ ok: false, error: "invalid" }, { status: 400 });
+  }
+  const weekLine = week && week.ok ? `[신청 주차: ${week.label}]` : "";
   // 중상급에서 쁘락띠까 패키지를 함께 신청하면 수업료에 더해 합계를 서버에서 다시 계산한다.
   const withPackage = hasPackage(course.id) && body.package === true;
   const basePrice = withPackage ? applyBatchPrice(course.id, batch) : "";
@@ -64,7 +71,11 @@ export async function POST(request) {
     phone,
     source: body.source === "기타" ? `기타: ${sourceOther}` : body.source,
     // 시트는 정해진 9칸으로만 적는다. 패키지 선택은 놓치지 않도록 합계와 함께 이 줄로 남긴다.
-    note: withPackage ? `[쁘락띠까 패키지 함께 신청 · 합계 ${total}]${note ? `\n${note}` : ""}` : note,
+    note: withPackage
+      ? `[쁘락띠까 패키지 함께 신청 · 합계 ${total}]${weekLine ? `\n${weekLine}` : ""}${note ? `\n${note}` : ""}`
+      : weekLine
+        ? `${weekLine}${note ? `\n${note}` : ""}`
+        : note,
   };
 
   try {
@@ -91,4 +102,15 @@ export async function POST(request) {
 
 function clip(value, max) {
   return String(value || "").trim().slice(0, max);
+}
+
+/** 화면이 보낸 신청 주차({ weekNo, date })를 검사해 시트에 적을 글자로 바꾼다. */
+function readWeek(value) {
+  if (!value || typeof value !== "object") return { ok: false };
+  const weekNo = Number(value.weekNo);
+  const date = String(value.date || "");
+  if (!Number.isInteger(weekNo) || weekNo < 1 || weekNo > 30) return { ok: false };
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false };
+  const md = monthDay(date);
+  return { ok: true, label: `${weekNo}주차${md ? ` (${md})` : ""}` };
 }

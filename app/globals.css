@@ -2152,8 +2152,7 @@ fieldset.apply-field { display: block; }
   border-radius: 50%;
   background: #fff;
 }
-.apply-day.is-on { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
-.apply-day.is-on::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px #fff; }
+.apply-day.is-on { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }.apply-day.is-on::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px #fff; }
 .apply-day input {
   position: absolute;
   width: 1px;
@@ -2173,6 +2172,9 @@ fieldset.apply-field { display: block; }
 html:not([lang="ko"]) .apply-day { white-space: normal; }
 html:not([lang="ko"]) .apply-field .apply-day .apply-day-text,
 html:not([lang="ko"]) .apply-field .apply-day .apply-day-hint { white-space: normal; word-break: keep-all; }
+/* 일일수강 신청을 고르면 그 아래에 붙는 '신청 주차' 선택칸. */
+.apply-week { margin-top: 6px; }
+.apply-week select { background-color: #fff; }
 .apply-price-op { font-size: calc(18px * var(--ts, 1)); font-weight: 600; }
 .apply-price-total { margin: 10px 0 0; text-align: center; font-size: calc(20px * var(--ts, 1)); font-weight: 800; }
 .apply-hint { margin-left: 8px; color: var(--muted); font-style: normal; font-weight: 400; }
