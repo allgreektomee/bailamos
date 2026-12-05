@@ -252,3 +252,23 @@
 - `npm run build` 통과. 커밋 `b79de0b`(본체)·`165abb4`(신청 카드 시간), main push → Vercel 배포 완료. 라이브 btstango.com에서 상세·신청·2027년 1월 달력·5개 언어 확인.
 - 스크린샷: `/workspace/downloads/competition-detail.png`, `competition-apply.png`, `competition-apply-mobile.png`, `competition-calendar-2027-01.png`, `competition-specials-desktop.png`, `competition-specials-mobile.png`.
 - 남은 것(지운 님 확인): 단계 표시는 임의로 장미 4송이로 두었다. 1주차 1/7이 설날 연휴(2027-02-06~08)와 겹치지 않아 휴강 없이 8회를 그대로 넣었다. 실제 신청은 시트에 넣지 않았다(화면 확인까지만).
+
+### 2026-12-05 16:06 · SISI (대회 준비반 단계 '올레벨'·특강 맨 마지막, 수업 박스 위쪽 클릭 복구)
+
+- 지운 님 지시 3건: ① 대회 준비반 단계를 장미 4송이에서 `올레벨`로. ② 특강 박스 위치를 가장 마지막(발스 다음)으로. ③ "아까 작업했던 박스 누르면 상세보기 되었던거 복구 해줘 불편하네 ㅎㅎ" — 12:00 커밋 `800af11`에서 없앤 카드 위쪽 클릭·사진 확대를 되살리고, 안내문도 실제 동작에 맞게.
+- `lib/curriculum.js`: `competition`의 `level: 4` → `level: "all"`(인텐시브·밀롱가와 같은 표시)로 바꾸고, 그 과정 객체를 `classes` 배열 맨 끝(`vals` 다음)으로 옮겼다. 이 배열 순서가 홈 특강 카드·모바일 특강 계단·신청서 과정 카드 번호(`01 · 특강`…)를 모두 정한다.
+  - 데스크톱 특강 카드 8장 순서: 초급 트레이닝 01 → 초중급 트레이닝 02 → 중급 03 → 중상급(히로) 04 → 상급 05 → 밀롱가 06 → 발스 07 → **대회 준비반 08**.
+  - 모바일 특강 계단에서 대회 준비반이 `올레벨` 알약(밀롱가와 같은 `.stair-lv-all`)으로 맨 마지막 칸에 온다. 5개 언어 모두 같은 자리·같은 표기(`All levels`·`全部级别`·`全レベル`·`Todos los niveles`).
+  - **부작용 하나**: 대문 위 `개강 수업 신청 바로가기` 목록도 `classes` 순서를 따라가서, 모집중 두 개가 `중상급 특강 → 대회 준비반` 순이 됐다(전에는 대회 준비반이 먼저). 목록 자체 순서를 손대려면 `HomePage.js` `OpenNotice`에서 따로 정렬해야 한다 — 지운 님 확인 필요.
+- `components/HomePage.js`: `Stairs`(정규수업 계단)·인텐시브 넓은 칸·`SpecialBoxes`(특강 계단)의 `.stair-main`을 다시 `<Link href=... className="stair-main">`로, 데스크톱 `CourseList`의 `.course-card-main`도 `<Link href={detailHref}>`로 되돌렸다. 아래 `내용보기`·`바로신청` 두 칸은 예전처럼 카드 밖 형제라 `<a>` 안에 `<a>`가 생기지 않는다(라이브에서 카드마다 `a a` 0개 확인).
+- `app/globals.css`: `.course-card-main`에 `text-decoration: none` 복구, `.course-card:hover img { transform: scale(1.03) }` 복구(개인레슨 전용이던 규칙을 전체 카드로), 모바일 `.stair:active { border-color: var(--lv) }` 복구, `.stair-main`에 `text-decoration: none` 복구.
+- 안내문 5개 언어(`lib/i18n.js` ko·zh·ja·es, `lib/en.js` en): 실제 동작에 맞춰 "박스를 누르거나 아래 버튼으로 …"로 다듬었다.
+  - ko `stairHint` `한 계단씩 올라가요\n박스를 누르거나 아래 버튼으로\n자세히 보고 신청할 수 있어요`, `specialsHint` `원하는 주제를 골라 보세요\n박스를 누르거나 아래 버튼으로\n자세히 보고 신청할 수 있어요`
+  - en `Tap the box or use the buttons below to view details or apply` / ja `ボックスをタップするか、下のボタンから詳細の確認や申し込みができます` / zh `点击方框或下方按钮可查看详情或报名` / es `Toca la caja o usa los botones de abajo para ver los detalles o inscribirte`
+  - 한국어는 390px에서 둘째 줄이 `…신청할 수 / 있어요`로 끊겨 `html[lang="ko"] .stairs-hint { word-break: keep-all }`을 넣고, 그래도 `있어요`만 떨어져서 문구를 세 줄로 직접 나눴다(65px·3줄, 넘침 없음).
+- `npm run build` 통과(47페이지). 커밋 `63dfe87`(본체)·`98d098b`(줄바꿈)·`52440ee`(세 줄), main push → Vercel 배포 후 라이브 확인.
+- 라이브 `https://btstango.com` 실측(Playwright):
+  - 데스크톱 1440: 특강 카드 8장 순서 위와 같음, 대회 준비반 카드 위쪽이 `A.course-card-main[href="/classes/competition"]`(`text-decoration: none`)이고 그 안에 `img` 1장, 카드를 hover하면 `img` `transform: matrix(1.03, 0, 0, 1.03, 0, 0)`. 카드 위쪽 클릭 → `/classes/competition`. 정규수업 6장도 전부 `a.course-card-main` 복구.
+  - 모바일 390(5개 언어): 특강 계단 마지막 칸이 대회 준비반·`올레벨` 알약, `a.stair-main` href `/classes/competition`. 박스 위쪽 클릭 → `/classes/competition`, `내용보기` → `/classes/competition`, `바로신청` → `/apply?course=competition`. 정규수업 계단 위쪽 클릭도 `/classes/intermediate`로 이동. 가로 넘침 없음(`scrollWidth` 390 = `clientWidth` 390).
+  - 신청서(`/apply`) 과정 드롭다운은 `lib/apply.js` `applyCourses`의 자체 순서라 이번 변경에 영향 없음 — 대회 준비반은 여전히 `중급 특강` 다음, `중상급 특강` 앞이다. 카드 번호만 `08 · 특강`으로 바뀐다. 홈과 순서를 맞추려면 별도로 옮겨야 한다.
+- 스크린샷: `/workspace/downloads/final-desktop-specials.png`, `final2-mobile-specials-ko.png`, `verify-mobile-competition-box-ko.png`, `verify-desktop-competition-card.png`.
