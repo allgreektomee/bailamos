@@ -223,3 +223,18 @@
 - `npm run build` 통과(46페이지). 코드 커밋 `bcdae9b`, push 후 Vercel 상태 `success`.
 - 라이브 `https://btstango.com` 390px 실측(Playwright): 5개 언어 모두 `.stairs-hint`가 2개(정규수업·특강)이고 계산 스타일이 완전히 같다 — 14px · `rgb(123,114,108)` · 가운데 정렬 · line-height 21.7px · `white-space: pre-line` · margin `22px 0 20px` · 폭 350px(`scrollWidth` 350, 넘침 없음). 특강 안내문은 `section#specials` 안에서 사진 바로 아래·`UL.stairs-steps` 바로 앞에 온다. 데스크톱 1440px는 `.stairs` `display:none`으로 안내문이 보이지 않는다(특강 카드 7장 그대로).
 - 스크린샷: `/workspace/downloads/specials-hint-ko-390.png`(특강), `specials-hint-ko-390-regular-compare.png`(정규수업 같은 위치), `specials-hint-ja-390.png`, `specials-section-mobile390.png`, `specials-section-desktop1440.png`.
+
+### 2026-12-05 12:53 · SISI (초급·중급 상세에도 '다음 수업 미리보기')
+
+- 지운 님 요청: 초중급 샘플을 확인한 뒤 "초급과 중급도 수업에 맞게 변경해줘".
+- `lib/curriculum.js`의 `id: "beginner"`·`id: "intermediate"`에 `nextPreview`를 더했다(초중급과 같은 모양). `CourseDetail.js`·`calendar.js`·CSS는 손대지 않았다 — 박스는 `course.nextPreview`가 있는 과정에만 그려진다.
+  - `beginner`: `{ key: "beginner", curriculumChanged: false, changes: [] }` → `nextOpening("beginner", 오늘)`이 `beginner-4` 기수의 개강(2027-01-30, `18:10–19:10`)을 잡는다. `beginner-3`(4주차 시작 기수)는 `opening`이 아니라 걸러진다.
+  - `intermediate`: `{ key: "intermediate", curriculumChanged: false, changes: [] }` → 지금 기수 개강(2026-11-02)은 지나가고 두 번째 묶음 개강 **2027-02-22(월) 20:00–21:10**이 잡힌다.
+  - 두 과정 모두 현재 기수와 같은 커리큘럼으로 진행하므로 '변경' 안내는 넣지 않았다. 실제로 바뀌는 기수에서는 `curriculumChanged: true`와 주차별 `changes`(+다른 언어는 `lib/i18n.js` `courses[id].nextPreview.changes`)를 넣으면 된다.
+- `npm run build` 통과(46페이지, `/workspace/tools/node`의 Node 22). 코드 커밋 `cf2f191`, push 후 Vercel 배포 success. 이 기록 커밋으로 게시판만 한 번 더 올린다.
+- 라이브 `https://btstango.com` 실측(Playwright):
+  - `/classes/beginner` 데스크톱 1440·모바일 390: 버튼 `다음 수업 미리보기` → `📅 개강 예정일 2027년 1월 30일 (토) 18:10–19:10` / `📋 커리큘럼 현재 기수와 동일한 커리큘럼으로 진행됩니다.` 접힌 높이 0 → 펼친 높이 80.9px(390은 131.9px), 가로 넘침 없음(1440/1440, 390/390).
+  - `/classes/intermediate` 데스크톱 1440·모바일 390: 같은 모양으로 `2027년 2월 22일 (월) 20:00–21:10`. 두 페이지 모두 버튼과 `수업 신청`/`문의하기` 사이 간격이 초중급과 같다.
+  - 5개 언어 라이브 확인 — ko `다음 수업 미리보기` / en `Next class preview` / ja `次回クラスのプレビュー` / zh `下期课程预览` / es `Vista previa de la próxima clase`, 날짜 형식도 각 언어(`Sat, January 30, 2027`, `2027年1月30日（土）`, `2027年1月30日（周六）`, `sábado, 30 de enero de 2027`).
+  - 다른 과정(advanced·upper-intermediate·ocho·walk·intensive·practica·private)에는 `.next-preview-toggle`가 0개 — 미리보기는 초급·초중급·중급 세 곳에만 붙어 있다.
+- 스크린샷: `/workspace/downloads/next-preview-beginner.png`, `next-preview-beginner-mobile.png`, `next-preview-intermediate.png`, `next-preview-intermediate-mobile.png`.
