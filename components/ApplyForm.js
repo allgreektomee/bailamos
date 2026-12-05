@@ -43,13 +43,13 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   // 일일수강 전용 모드: 진행 중인 수업 전용 페이지에서 /apply?course=[id]&mode=oneday 로 들어온다.
   // 일일수강이 있는 과정일 때만 위 3개 신청구분을 잠그고 일일수강 주차만 고르게 한다.
   const oneDayMode = initialMode === "oneday";
-  const oneDay = oneDayMode && hasDayOption(course);
+  const oneDay = oneDayMode && Boolean(course) && hasDayOption(course);
   // 일일수강 신청에서만 쓰는 '신청 주차'. 값은 '6|2026-12-07' 처럼 주차와 날짜를 한 문자열로 담는다.
   const [week, setWeek] = useState("");
   // 커스텀 드롭다운 두 개(신청과정·일일수강 주차) 가운데 지금 펼쳐진 것. 값은 "" | "course" | "week".
   // 하나로 상태를 같이 쓰므로 하나를 열면 다른 하나는 저절로 닫힌다.
   // 일일수강 전용 모드로 들어오면 주차 목록을 처음부터 펀쳐 둔다(일일수강만 고를 수 있는 상태라서).
-  const [openMenu, setOpenMenu] = useState(oneDayMode && hasDayOption(preset) ? "week" : "");
+  const [openMenu, setOpenMenu] = useState(oneDayMode && Boolean(preset) && hasDayOption(preset) ? "week" : "");
   // 바깥 클릭을 가려내고 Escape 뒤에 박스로 초점을 돌려주기 위한 참조.
   const courseWrapRef = useRef(null);
   const courseBtnRef = useRef(null);
