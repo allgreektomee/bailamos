@@ -11,6 +11,25 @@ import { classes } from "@/lib/curriculum";
 import { dayName, localizeCourse } from "@/lib/i18n";
 import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
 
+/** 수업 박스 아래 두 칸: 왼쪽 '내용보기'는 상세 페이지, 오른쪽 '바로신청'은 신청서로 간다.
+ *  신청서가 없는 과정(개인레슨)은 '바로신청'을 그리지 않는다. 모바일에서도 이 버튼으로 상세·신청을 누른다. */
+function CourseActions({ detailHref, courseId }) {
+  const { t } = useI18n();
+  const apply = applyHref(courseId);
+  return (
+    <div className="course-actions">
+      <Link href={detailHref} className="course-btn course-btn-detail">
+        {t("courseDetails")}
+      </Link>
+      {apply ? (
+        <Link href={apply} className="course-btn course-btn-apply">
+          {t("courseApply")}
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
 /** 모바일 전용 계단 (테크트리): 초급 → 상급을 한 칸씩 오른쪽 아래로 올라가고, 인텐시브는 전 단계를 아우르는 긴 막대. */
 /** 단계 표시: 탱고의 장미 🌹 5송이 중 몇 송이가 피었는지(색은 CSS 에서 보라색으로). `allLevel`(인텐시브 · 밀롱가 특강)은 장미 대신 '올레벨' 글자. */
 /** 인무땅 12월 DJ 라인업 날짜. 이름은 언어별 `inmuDjNames` 에서 같은 순서로 읽는다. */
@@ -90,31 +109,37 @@ function Stairs({ items, dateQuery, lang }) {
           const sub = [when(course), weeks(course)].filter(Boolean).join(" · ");
           return (
             <li key={id} style={{ "--step": index }}>
-              <Link href={href(course)} className={`stair stair-${index + 1}`}>
-                <span className="stair-head">
-                  <StepMark id={id} />
-                  <StatusTag status={course.status} />
-                </span>
-                <span className="stair-name">{course.name}</span>
-                {sub ? <span className="stair-sub">{sub}</span> : null}
-                <span className="stair-lead">{t("stairLeads")[id]}</span>
-              </Link>
+              <div className={`stair stair-${index + 1}`}>
+                <Link href={href(course)} className="stair-main">
+                  <span className="stair-head">
+                    <StepMark id={id} />
+                    <StatusTag status={course.status} />
+                  </span>
+                  <span className="stair-name">{course.name}</span>
+                  {sub ? <span className="stair-sub">{sub}</span> : null}
+                  <span className="stair-lead">{t("stairLeads")[id]}</span>
+                </Link>
+                <CourseActions detailHref={href(course)} courseId={course.id} />
+              </div>
             </li>
           );
         })}
         {intensive ? (
           <li>
-            <Link href={href(intensive)} className="stair stair-wide">
-              <span className="stair-head">
-                <StepMark level="all" />
-                <StatusTag status={intensive.status} />
-              </span>
-              <span className="stair-name">{intensive.name}</span>
-              <span className="stair-sub">
-                {when(intensive)} · {t("weeksOf")(24)}
-              </span>
-              <span className="stair-lead">{t("stairIntensiveNote")}</span>
-            </Link>
+            <div className="stair stair-wide">
+              <Link href={href(intensive)} className="stair-main">
+                <span className="stair-head">
+                  <StepMark level="all" />
+                  <StatusTag status={intensive.status} />
+                </span>
+                <span className="stair-name">{intensive.name}</span>
+                <span className="stair-sub">
+                  {when(intensive)} · {t("weeksOf")(24)}
+                </span>
+                <span className="stair-lead">{t("stairIntensiveNote")}</span>
+              </Link>
+              <CourseActions detailHref={href(intensive)} courseId={intensive.id} />
+            </div>
           </li>
         ) : null}
       </ol>
@@ -146,19 +171,22 @@ function SpecialBoxes({ items, dateQuery, lang }) {
           const course = localizeCourse(item, lang);
           return (
             <li key={course.id}>
-              <Link href={`/classes/${course.id}${dateQuery}`} className="stair">
-                <span className="stair-head">
-                  <span className="stair-marks">
-                    <StepMark level={course.level} />
+              <div className="stair">
+                <Link href={`/classes/${course.id}${dateQuery}`} className="stair-main">
+                  <span className="stair-head">
+                    <span className="stair-marks">
+                      <StepMark level={course.level} />
+                    </span>
+                    <StatusTag status={course.status} />
                   </span>
-                  <StatusTag status={course.status} />
-                </span>
-                <span className="stair-name">
-                  <CourseName name={course.name} />
-                </span>
-                <span className="stair-sub">{t("specialSubs")[course.id]}</span>
-                <span className="stair-lead">{t("specialLeads")[course.id]}</span>
-              </Link>
+                  <span className="stair-name">
+                    <CourseName name={course.name} />
+                  </span>
+                  <span className="stair-sub">{t("specialSubs")[course.id]}</span>
+                  <span className="stair-lead">{t("specialLeads")[course.id]}</span>
+                </Link>
+                <CourseActions detailHref={`/classes/${course.id}${dateQuery}`} courseId={course.id} />
+              </div>
             </li>
           );
         })}
@@ -182,38 +210,53 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes }) {
     <ul className={columns === 3 ? "course-grid course-grid-3" : boxes ? "course-grid course-grid-boxes" : "course-grid"}>
       {items.map((item, index) => {
         const course = localizeCourse(item, lang);
+        const detailHref = `/classes/${course.id}${dateQuery}`;
+        const body = (
+          <>
+            <div className="course-visual">
+              {course.private ? (
+                <span className="private-badge" aria-hidden="true">
+                  1:1
+                </span>
+              ) : null}
+              {course.image ? (
+                <img src={course.image} alt="" style={{ objectPosition: course.imagePosition || "center" }} />
+              ) : (
+                <span className="course-mark">{course.name}</span>
+              )}
+            </div>
+            <div className="course-text">
+              <p className="course-kicker">
+                <span className="course-no">{String(index + 1).padStart(2, "0")}</span>
+                <span className="course-kind"> · {kicker}</span>
+              </p>
+              <p className="course-name">
+                <CourseName name={course.name} />
+              </p>
+              {course.track === "special" || !course.day ? null : (
+                <p className="course-when">
+                  {dayName(lang, course.day)} {course.time}
+                </p>
+              )}
+              <p className="course-lead">{course.lead}</p>
+            </div>
+          </>
+        );
         return (
           <li key={course.id} className={course.private ? "course-private-item" : undefined}>
-            <Link href={`/classes/${course.id}${dateQuery}`} className={`course-card${course.private ? " course-card-private" : ""}`}>
-              <div className="course-visual">
-                {course.private ? (
-                  <span className="private-badge" aria-hidden="true">
-                    1:1
-                  </span>
-                ) : null}
-                {course.image ? (
-                  <img src={course.image} alt="" style={{ objectPosition: course.imagePosition || "center" }} />
-                ) : (
-                  <span className="course-mark">{course.name}</span>
-                )}
-              </div>
-              <div className="course-text">
-                <p className="course-kicker">
-                  <span className="course-no">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="course-kind"> · {kicker}</span>
-                </p>
-                <p className="course-name">
-                  <CourseName name={course.name} />
-                </p>
-                {course.track === "special" || !course.day ? null : (
-                  <p className="course-when">
-                    {dayName(lang, course.day)} {course.time}
-                  </p>
-                )}
-                <p className="course-lead">{course.lead}</p>
-              </div>
-              {course.private ? <span className="private-ask">{t("stairAskName")} ›</span> : null}
-            </Link>
+            {course.private ? (
+              <Link href={detailHref} className="course-card course-card-private">
+                {body}
+                <span className="private-ask">{t("stairAskName")} ›</span>
+              </Link>
+            ) : (
+              <article className="course-card">
+                <Link href={detailHref} className="course-card-main">
+                  {body}
+                </Link>
+                <CourseActions detailHref={detailHref} courseId={course.id} />
+              </article>
+            )}
           </li>
         );
       })}
