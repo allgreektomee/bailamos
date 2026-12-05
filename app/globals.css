@@ -2169,6 +2169,7 @@ fieldset.apply-field { display: block; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.3;
   font-size: calc(13px * var(--ts, 1));
   font-weight: 400;
   color: var(--ink);
@@ -2177,7 +2178,7 @@ fieldset.apply-field { display: block; }
 /* 강조: 주차와 날짜('N주차 (M/D)')만 보라색·굵게. */
 .apply-day-box .apply-day-week { font-size: calc(13px * var(--ts, 1)); font-weight: 700; color: var(--accent); }
 /* 수업 내용은 한 단계 작고 연하게. */
-.apply-field .apply-day-box .apply-day-topic { font-size: calc(11px * var(--ts, 1)); font-weight: 400; color: #9a918a; }
+.apply-field .apply-day-box .apply-day-topic { display: inline; margin: 0; font-size: calc(11px * var(--ts, 1)); font-weight: 400; color: #9a918a; }
 .apply-day-box .apply-day-arrow {
   position: absolute;
   top: 50%;
