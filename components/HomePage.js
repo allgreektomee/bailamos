@@ -7,6 +7,7 @@ import EventPopup from "@/components/EventPopup";
 import CourseName from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import ScheduleCalendar from "@/components/ScheduleCalendar";
+import TechTreeMap from "@/components/TechTreeMap";
 import { classes } from "@/lib/curriculum";
 import { isApplyClosed } from "@/lib/apply";
 import { dayName, localizeCourse } from "@/lib/i18n";
@@ -404,6 +405,17 @@ export default function HomePage({ dateQuery, latestPost, today }) {
           {t("monthLead")}
         </p>
         <ScheduleCalendar dateQuery={dateQuery} />
+      </section>
+
+      {/* 수업 테크트리: 달력과 정규 수업 사이. 그림 속 수업을 누르면 그 수업 상세로 간다. */}
+      <section className="section section-techtree" id="techtree">
+        <div className="section-head">
+          <p>Curriculum map</p>
+          <h2>{t("techtreeTitle")}</h2>
+          <i />
+        </div>
+        <p className="section-lead">{t("techtreeLead")}</p>
+        <TechTreeMap dateQuery={dateQuery} />
       </section>
 
       <section className="section" id="courses">
