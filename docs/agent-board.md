@@ -588,3 +588,15 @@
 - 인무땅 상세 일본어가 390px 에서 43px 넘치던 것: `word-break: keep-all` 이 공백 없는 일본어 문장의 줄바꿈을 막아서였다. `.inmu-steps p`·`.inmu-guide-lead`·`.inmu-guide-note`·`.inmu-cta-body p` 에 `overflow-wrap: anywhere` 를 더해 ko·en·zh·ja·es 모두 가로 넘침 0(390·1440 실측).
 - 검증: `npm run build` 통과 → 커밋 `312f237` push → Vercel 배포 success. 라이브 `btstango.com` 1440/768/390 에서 콜라주가 대문 첫 사진으로 뜨고(`currentSrc` = `hero-v9-1000.webp`, 1440 은 720px 칸), 헤더 67px 아래에서 시작하는 것 확인.
 - 스크린샷: `downloads/hero-v9-1440.png` · `hero-v9-390.png` · `hero-v9-768.png`.
+
+### 2026-12-08 01:3x · SISI (초급 표기 '초급(4기)' 통일 · 상단 바 '✨ 초급(4기) 모집중' + 개강일 강조 · 인무땅 상세 '오나다' 표기와 DJ 라인업 이동)
+
+- 지운 님 지시: "초급 수업들은 전부 (4기) 붙여줘 상단 신청 바에는 초급(4기) 모집중 으로 해주고" → 이어서 "1/30 도 강조해줘". 같은 배포에서 인무땅 상세 ① `O nada 1` → `오나다` ② 정보표 DJ 행의 긴 안내 글 삭제 + 12월 DJ 라인업을 `다음 인무땅` 날짜 박스로 이동.
+- **초급 이름**: `lib/curriculum.js` beginner `name` = `초급(4기)`. `lib/i18n.js` `courses.beginner.name` 을 `L()` 5개 언어로 — ko `초급(4기)` · en `Beginner (4th)` · zh `初级（4期）` · ja `初級（4期）` · es `Principiante (4.ª)`. `ttNames.beginner`(i18n 4개 언어 + `lib/en.js`)도 같은 값.
+- **괄호 기수는 알약으로 쪼개지 않는다**: `components/CourseName.js` `splitCourseName` 에 기수 판별(`4기`·`4期`·`4th`·`4.ª`·`no. 4`)을 넣어 `(4기)`를 주제 알약이 아니라 이름과 함께 굵게 쓴다(신청서 드롭다운도 `BAILAMOS TANGO 초급(4기)` 한 덩어리). 초중급·초급 트레이닝 특강 등 다른 과정은 그대로.
+- **달력**: `calNames`·`weekTitles` 의 `beginner-4` 를 `초급(4기)`(5개 언어)로. `calMains` 는 `초급` 그대로라 칩은 `초급(4기) 6주차`처럼 기수만 얇게 찍힌다. 지난 3기(`beginner-3`) 행은 사실대로 `초급 3기` 유지.
+- **상단 신청 바**: `components/HomePage.js` `OpenNotice` 초급 줄 이름 뒤에 `모집중`(`statusLabels.open`, 5개 언어)을 붙여 `✨ 초급(4기) 모집중`. `noticeLine` 이 문자열 대신 `{ text, opening }` 조각 배열을 돌려주고, 개강일 조각만 `span.open-notice-date` 로 감싼다. `app/globals.css` — `.open-notice-state`(이름 뒤 상태), `.open-notice-row-featured .open-notice-date` = 800 굵기 · `#4b2a7a`. 다른 줄의 개강일은 지금처럼 옅은 회색.
+- **인무땅 상세**: `components/InmuDetail.js` — `ONADA_LABEL("O nada 1")` 를 없애고 사전의 `inmuPlace`(ko 오나다 · en·zh·es Onada · ja オナダ)를 배너·정보표·오시는 길에 쓴다. DJ 행은 `inmuDjText` 를 빼고 페이스북 버튼만(`.inmu-facts dd > .inmu-fb-inline:only-child` 로 위 여백 제거). `다음 인무땅` 날짜 박스에 `INMU_DJ`(12/9·12/16·12/23·12/30) → `DJ 베카`·`DJ 아녜스`·`DJ Nathalie Cheng`·`DJ 반아`(`inmuDjNames`, 5개 언어). `app/classes/inmudang/page.js` 메타 설명에서도 `(O nada 1)` 삭제. 사진 안의 영문 `O NADA 1` 은 그림이라 그대로.
+- 검증: `npm run build` 통과(63페이지) → 로컬 1440·390px, 5개 언어. 상단 바 `✨ 초급(4기) 모집중 · 토 18:10–19:10 · 8주 수업 · 1/30 개강`(en `Beginner (4th) Open … Opens 1/30` · zh `初级（4期） 招生中` · ja `初級（4期） 募集中` · es `Principiante (4.ª) Abierto`), 개강일 실측 `font-weight 800`·`rgb(75,42,122)`. 홈 카드·모바일 계단·수업 상세 h1(`초급(4기)`)·탭 제목(`초급(4기) · BAILAMOS TANGO`)·신청서 드롭다운·1월 달력 칩(`초급(4기) 6주차`) 확인. 가로 넘침 0, 콘솔 에러 0.
+- 스크린샷: `downloads/beginner-4th-notice-1440.png` · `-390.png`, `downloads/inmudang-detail-updated-1440.png`.
+- 남은 것: ① 수업 상세 정보표 위 라벨 `정규 수업(초급)` 은 급수 표기라 그대로 두었다(원하면 `정규 수업(초급 4기)`) ② 인무땅 CTA 문구 `DJ 라인업과 테이블 예약은 페이스북 그룹에서…` 는 그대로 ③ 테크트리는 그림(`techtree-v2.webp`)이라 그림 속 `초급` 글자는 바꾸지 않았다.

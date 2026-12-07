@@ -792,6 +792,10 @@ a.open-notice-go:hover { background: var(--accent-hover); }
   50% { text-shadow: 0 0 2px rgba(255, 255, 255, .95), 0 0 9px rgba(196, 92, 226, .6), 0 0 15px rgba(255, 140, 200, .45); }
 }
 .open-notice-row-featured .open-notice-text em { color: #6d5f80; }
+/* 초급 줄의 상태 '모집중' — 이름 '초급(4기)' 뒤에 붙어 한마디로 읽힌다. */
+.open-notice-state { margin-left: 6px; font-size: .92em; letter-spacing: .02em; }
+/* 개강일(1/30 개강)은 초급 줄에서 다른 글자보다 굵고 진한 보라로 또렷하게 (2026-12-08 지운 님 지시 "1/30 도 강조해줘"). */
+.open-notice-row-featured .open-notice-text em .open-notice-date { font-weight: 800; color: #4b2a7a; letter-spacing: .01em; }
 /* ✨ 는 살짝 돌아가며 반짝인다. */
 .open-notice-spark { display: inline-block; margin-right: 5px; vertical-align: baseline; font-size: 1.08em; animation: noticeSpark 1.8s ease-in-out infinite; }
 @keyframes noticeSpark {
@@ -2247,7 +2251,6 @@ a.inquire-btn { text-decoration: none; }
 .inmu-facts dd { margin: 0; color: var(--ink); font-size: calc(15px * var(--ts, 1)); line-height: 1.6; }
 .inmu-facts dd b { display: block; font-weight: 600; }
 .inmu-note { display: block; margin-top: 5px; color: var(--muted); font-size: calc(13px * var(--ts, 1)); }
-.inmu-dj-text { display: block; }
 .inmu-map-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .inmu-map-links a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid rgba(126, 17, 25, 0.22); background: #fff; color: #7e1119; font-size: calc(12.5px * var(--ts, 1)); text-decoration: none; }
 .inmu-map-links a:hover { border-color: #7e1119; }
@@ -2259,6 +2262,8 @@ a.inquire-btn { text-decoration: none; }
 .inmu-dates li { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; border: 1px solid rgba(126, 17, 25, 0.16); background: #fff; font-size: calc(14px * var(--ts, 1)); }
 .inmu-dates b { color: #7e1119; font-weight: 600; }
 .inmu-date-time { color: var(--muted); font-size: calc(12.5px * var(--ts, 1)); }
+/* 날짜 박스 안 12월 DJ 라인업 — 홈 소셜 섹션 라인업을 그 날짜로 옮겨 적는다(2026-12-08 지운 님 지시). */
+.inmu-date-dj { padding-left: 10px; border-left: 1px solid rgba(126, 17, 25, 0.16); color: #a3762a; font-size: calc(12.5px * var(--ts, 1)); letter-spacing: 0.02em; }
 .inmu-party { padding: 2px 7px; border: 1px solid rgba(200, 160, 82, 0.6); color: #a3762a; font-size: calc(11px * var(--ts, 1)); letter-spacing: 0.04em; }
 .inmu-cal-link { margin: 12px 0 0; }
 .inmu-cal-link a { color: #7e1119; font-size: calc(13px * var(--ts, 1)); text-decoration: none; }
@@ -2296,6 +2301,8 @@ a.inquire-btn { text-decoration: none; }
 .inmu-fb:hover { background: rgba(217, 180, 108, 0.16); text-decoration: none; }
 .inmu-fb-inline { margin-top: 10px; border-color: rgba(126, 17, 25, 0.3); color: #7e1119; }
 .inmu-fb-inline:hover { background: rgba(126, 17, 25, 0.06); }
+/* DJ·테이블 예약 줄에는 이 버튼만 남아 위 여백을 없앤다(2026-12-08). */
+.inmu-facts dd > .inmu-fb-inline:only-child { margin-top: 0; }
 @media (max-width: 640px) {
   .inmu-detail { padding: 20px 16px 56px; }
   .inmu-hero { grid-template-columns: 1fr; }
@@ -2307,6 +2314,7 @@ a.inquire-btn { text-decoration: none; }
   .inmu-hero-quote { font-size: calc(13.5px * var(--ts, 1)); }
   .inmu-hero-meta { font-size: calc(11px * var(--ts, 1)); }
   .inmu-facts .inmu-row { grid-template-columns: 1fr; gap: 6px; padding: 14px 16px; }
+  .inmu-dates li { flex-wrap: wrap; row-gap: 4px; }
   .inmu-guide-body { grid-template-columns: 1fr; gap: 18px; }
   .inmu-figure { order: -1; }
   .inmu-figure img { aspect-ratio: 16 / 10; }

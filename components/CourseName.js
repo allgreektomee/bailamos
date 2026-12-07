@@ -10,14 +10,20 @@ const BRACKETS = [
   ["［", "］"],
 ];
 
+/** 괄호 안이 기수 표시('4기', '4期', '4th', '4.ª')면 주제 알약이 아니라
+ *  과정 이름의 일부로 본다 — '초급(4기)'를 '초급' + 알약 '4기'로 쪼개지 않는다(2026-12-08 지운 님 지시). */
+const GENERATION = /^(?:제\s*)?\d+\s*(?:기|期|回|회|st|nd|rd|th)$|^\d+\.\s*ª$|^(?:n\.?\s*º\.?|no\.?)\s*\d+$/i;
+
 export function splitCourseName(name = "") {
   for (const [open, close] of BRACKETS) {
     const start = name.indexOf(open);
     const end = name.lastIndexOf(close);
     if (start > -1 && end > start) {
+      const topic = name.slice(start + 1, end).trim();
+      if (GENERATION.test(topic)) return { base: name, topic: "" };
       return {
         base: name.slice(0, start).trim(),
-        topic: name.slice(start + 1, end).trim(),
+        topic,
       };
     }
   }

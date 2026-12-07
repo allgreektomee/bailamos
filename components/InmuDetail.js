@@ -6,12 +6,16 @@ import { useI18n } from "@/components/Language";
 import { longDate } from "@/lib/i18n";
 import { inmuFacebook, inmuFacebookPhone } from "@/lib/links";
 
-/** 인무땅이 열리는 오나다(O nada 1). 달력 아래 박스·카드와 같은 주소를 쓴다. */
-const ONADA_LABEL = "O nada 1";
+/** 인무땅이 열리는 오나다(O nada 1). 달력 아래 박스·카드와 같은 주소를 쓴다.
+ *  이름은 5개 언어 사전의 `inmuPlace`(ko 오나다 · en·zh·es Onada · ja オナダ)를 그대로 쓴다 —
+ *  2026-12-08 지운 님 지시로 화면의 영문 `O nada 1` 표기를 없앴다. */
 const ONADA_ADDRESS = "서울 마포구 동교로 193";
 const ONADA_LAT = 37.55768;
 const ONADA_LNG = 126.92255;
 const ONADA_QUERY = encodeURIComponent(`${ONADA_ADDRESS} 오나다`);
+/** 12월 인무땅 DJ 라인업 — 날짜별 이름은 언어별 `inmuDjNames` 에서 같은 순서로 읽는다.
+ *  홈 소셜 섹션의 라인업(12/9 베카 · 12/16 아녜스 · 12/23 Nathalie Cheng · 12/30 반아)과 같은 값이다. */
+const INMU_DJ = { "2026-12-09": 0, "2026-12-16": 1, "2026-12-23": 2, "2026-12-30": 3 };
 
 /** 지도 링크는 사이트의 다른 지도 버튼과 같은 모양(구글맵 · 네이버맵)으로 둔다. */
 const ONADA_MAPS = [
@@ -27,6 +31,8 @@ const MAP_LANG = { ko: "ko", en: "en", zh: "zh-CN", ja: "ja", es: "es" };
 export default function InmuDetail({ dates = [] }) {
   const { lang, t } = useI18n();
   const guide = t("inmuGuide") || [];
+  const djNames = t("inmuDjNames") || [];
+  const placeName = t("inmuPlace");
   const fbLink = (className) => (
     <a
       className={className}
@@ -59,7 +65,7 @@ export default function InmuDetail({ dates = [] }) {
           <p className="inmu-hero-meta">
             {t("inmuSchedule")}
             <br />
-            {ONADA_LABEL} · {t("inmuAddress")}
+            {placeName} · {t("inmuAddress")}
           </p>
         </div>
       </header>
@@ -78,7 +84,7 @@ export default function InmuDetail({ dates = [] }) {
             <dt>{t("place")}</dt>
             <dd>
               <b>
-                {ONADA_LABEL} · {t("inmuAddress")}
+                {placeName} · {t("inmuAddress")}
               </b>
               <span className="inmu-map-links">
                 {ONADA_MAPS.map((item) => (
@@ -94,12 +100,11 @@ export default function InmuDetail({ dates = [] }) {
             <dt>{t("inmuHostLabel")}</dt>
             <dd>{t("inmuHost")}</dd>
           </div>
+          {/* 2026-12-08 지운 님 지시 — 긴 안내 글을 빼고, DJ 라인업은 아래 '다음 인무땅' 날짜 박스로 옮겼다.
+              이 줄에는 테이블 예약이 되는 페이스북 그룹 버튼만 남긴다. */}
           <div className="inmu-row">
             <dt>{t("inmuDjTitle")}</dt>
-            <dd>
-              <span className="inmu-dj-text">{t("inmuDjText")}</span>
-              {fbLink("inmu-fb inmu-fb-inline")}
-            </dd>
+            <dd>{fbLink("inmu-fb inmu-fb-inline")}</dd>
           </div>
         </dl>
       </section>
@@ -112,13 +117,17 @@ export default function InmuDetail({ dates = [] }) {
             <h2>{t("inmuNextTitle")}</h2>
           </div>
           <ul className="inmu-dates">
-            {dates.map((item) => (
-              <li key={item.date}>
-                <b>{longDate(lang, item.date)}</b>
-                <span className="inmu-date-time">20:00–00:00</span>
-                {item.party ? <span className="inmu-party">{t("inmuPartyTag")}</span> : null}
-              </li>
-            ))}
+            {dates.map((item) => {
+              const dj = INMU_DJ[item.date] != null ? djNames[INMU_DJ[item.date]] : "";
+              return (
+                <li key={item.date}>
+                  <b>{longDate(lang, item.date)}</b>
+                  <span className="inmu-date-time">20:00–00:00</span>
+                  {dj ? <span className="inmu-date-dj">DJ {dj}</span> : null}
+                  {item.party ? <span className="inmu-party">{t("inmuPartyTag")}</span> : null}
+                </li>
+              );
+            })}
           </ul>
           <p className="inmu-cal-link">
             <Link href="/#week">{t("inmuCalLink")} ›</Link>
@@ -156,7 +165,7 @@ export default function InmuDetail({ dates = [] }) {
           <h2>{t("directions")}</h2>
         </div>
         <p className="inmu-place-name">
-          <b>{ONADA_LABEL}</b> · {t("inmuAddress")}
+          <b>{placeName}</b> · {t("inmuAddress")}
         </p>
         <span className="inmu-map-links">
           {ONADA_MAPS.map((item) => (

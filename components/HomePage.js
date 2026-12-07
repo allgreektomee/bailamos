@@ -281,25 +281,27 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes, tod
 }
 
 /** 공지 한 줄의 둘째 줄 — 요일·시간(특강은 부제) · 기간 · 개강일.
- *  인텐시브는 개강일 대신 '진행중 N주차 · 8주차까지 신청'을 보여 준다(8주차가 지나면 목록에서 빠진다). */
+ *  인텐시브는 개강일 대신 '진행중 N주차 · 8주차까지 신청'을 보여 준다(8주차가 지나면 목록에서 빠진다).
+ *  조각마다 { text, opening } 으로 돌려준다 — 개강일(1/30 개강)은 초급 줄에서 굵게 강조한다
+ *  (2026-12-08 지운 님 지시 "1/30 도 강조해줘"). */
 function noticeLine(item, course, lang, t) {
   const parts = [];
   if (course.track === "special") {
     const special = t("specialSubs")[course.id];
-    if (special) parts.push(special);
+    if (special) parts.push({ text: special });
   } else if (course.day && course.time) {
-    parts.push(`${dayName(lang, course.day)} ${course.time}`);
+    parts.push({ text: `${dayName(lang, course.day)} ${course.time}` });
   }
   if (course.id === "intensive") {
-    parts.push(item.week > 0 ? t("noticeIntensive")(item.week) : t("stairIntensive"));
+    parts.push({ text: item.week > 0 ? t("noticeIntensive")(item.week) : t("stairIntensive") });
   } else {
     if (!course.track || course.track !== "special") {
-      if (course.weeks?.length === 8) parts.push(t("weeksOf")(8));
+      if (course.weeks?.length === 8) parts.push({ text: t("weeksOf")(8) });
     }
     const md = item.opening ? monthDay(item.opening) : "";
-    if (md) parts.push(t("noticeOpening")(md));
+    if (md) parts.push({ text: t("noticeOpening")(md), opening: true });
   }
-  return parts.filter(Boolean).join(" · ");
+  return parts.filter((part) => part.text);
 }
 
 /** 홈 상단 공지: 지금 신청이 열린 과정을 개강일 순으로 보여 주고, 누르면 그 과정의 신청 폼으로 바로 간다.
@@ -332,7 +334,7 @@ function OpenNotice({ lang, today, dateQuery }) {
       <ul>
         {open.map((item) => {
           const course = localizeCourse(item.course, lang);
-          const sub = noticeLine(item, course, lang, t);
+          const parts = noticeLine(item, course, lang, t);
           // 2026-12-08 지운 님 지시 — 초급은 맨 위에서 ✨와 네온 깜빡임으로 강조한다.
           const featured = course.id === "beginner";
           return (
@@ -343,8 +345,21 @@ function OpenNotice({ lang, today, dateQuery }) {
                     {/* ✨ 뒤에 U+FE0F(이모지 표현 선택자)를 붙여야 색이 있는 반짝이로 찍힌다 — 없으면 흑백용 ✦ 모양으로 나온다. */}
                     {featured ? <span className="open-notice-spark" aria-hidden="true">{"\u2728\uFE0F"}</span> : null}
                     <CourseName name={course.name} />
+                    {/* 초급 줄은 '초급(4기) 모집중'으로 읽히게 상태를 이름 뒤에 붙인다(5개 언어). */}
+                    {featured ? (
+                      <span className="open-notice-state"> {t("statusLabels").open}</span>
+                    ) : null}
                   </b>
-                  {sub ? <em>{sub}</em> : null}
+                  {parts.length ? (
+                    <em>
+                      {parts.map((part, index) => (
+                        <span key={index}>
+                          {index ? " · " : null}
+                          {part.opening ? <span className="open-notice-date">{part.text}</span> : part.text}
+                        </span>
+                      ))}
+                    </em>
+                  ) : null}
                 </Link>
                 <Link
                   href={applyHref(course.id)}
