@@ -147,14 +147,35 @@ export default function InmuDetail({ dates = [] }) {
             <dt>{t("inmuBoardTitle")}</dt>
             <dd>
               <Link className="inmu-fb inmu-fb-inline inmu-board-link" href="/classes/inmudang/gallery">
-                <svg className="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+                {/* 2026-12-08 지운 님 선택 — 카메라 아이콘이 어색하다고 하셔서 오나다 밤 분위기의
+                    붉은 홍등으로 바꿨다(딥 레드 몸통 · 금빛 갓 · 살대). 18px 에서도 등불로 읽히도록
+                    몸통을 크게, 매다는 줄·술은 짧게 두었다. */}
+                <svg className="brand-icon inmu-lantern" viewBox="0 0 24 24" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="inmuLanternBody" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#d4402f" />
+                      <stop offset=".45" stopColor="#b4231f" />
+                      <stop offset="1" stopColor="#8a0f15" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M12 2.3v1.3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                  <rect x="7.4" y="3.5" width="9.2" height="1.7" rx=".7" fill="#d9b46c" />
                   <path
-                    d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2L9 4h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-8Z"
-                    fill="none"
+                    d="M12 5.5c4.8 0 8.6 2.9 8.6 6.7s-3.8 6.7-8.6 6.7-8.6-2.9-8.6-6.7S7.2 5.5 12 5.5Z"
+                    fill="url(#inmuLanternBody)"
                     stroke="currentColor"
-                    strokeWidth="1.4"
+                    strokeWidth=".75"
                   />
-                  <circle cx="12" cy="12.5" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                  <path
+                    d="M9 7.2c-1 1.4-1.6 3.1-1.6 5s.6 3.6 1.6 5M15 7.2c1 1.4 1.6 3.1 1.6 5s-.6 3.6-1.6 5"
+                    fill="none"
+                    stroke="#f0c98d"
+                    strokeWidth=".7"
+                    opacity=".62"
+                  />
+                  <path d="M12 5.5v13.4" fill="none" stroke="#f0c98d" strokeWidth=".65" opacity=".45" />
+                  <rect x="7.4" y="18.7" width="9.2" height="1.7" rx=".7" fill="#d9b46c" />
+                  <path d="M12 20.4v1.4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
                 </svg>
                 <span>{t("inmuBoardCta")}</span>
               </Link>
