@@ -430,7 +430,16 @@ function MonthView({ lang, t, today }) {
           ))}
         </ul>
         <div className="cal-places">
-          <p className="cal-studio">{t("calStudio")}</p>
+          <p className="cal-studio">
+            {/* 수업은 네 가지 색으로 열린다 — 범례의 수업 색(정규·인텐시브·특강·쁘락띠까)을 작은 2×2 도형으로 모아 앞에 둔다. */}
+            <span className="cal-studio-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>{t("calStudio")}</span>
+          </p>
           {/* 인무땅은 오나다에서 연다 — 수업 장소와 헷갈리지 않게 범례와 같은 빨간 점으로 갈라 둔다. */}
           <p className="cal-milonga">
             <span className="cal-milonga-dot" aria-hidden="true" />

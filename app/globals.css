@@ -3125,7 +3125,20 @@ fieldset.apply-field { display: block; }
 .cal-legend i.practica { background: #2563eb; }
 .cal-legend i.milonga { background: #dc2127; }
 .cal-legend i.event { background: #ea7a1e; }
-.cal-studio { margin: 0; color: #8b819c; font-size: calc(11.5px * var(--ts, 1)); letter-spacing: 0.01em; }
+.cal-studio { display: flex; align-items: center; gap: 7px; margin: 0; color: #8b819c; font-size: calc(11.5px * var(--ts, 1)); letter-spacing: 0.01em; }
+/* 범례의 수업 네 색(정규·인텐시브·특강·쁘락띠까)을 2×2 로 모은 작은 도형 — 스튜디오 주소 앞에 둔다. */
+.cal-studio-dots {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, 5px);
+  grid-template-rows: repeat(2, 5px);
+  gap: 1px;
+}
+.cal-studio-dots i { border-radius: 1px; }
+.cal-studio-dots i:nth-child(1) { background: #7c3aed; }
+.cal-studio-dots i:nth-child(2) { background: #5b21b6; }
+.cal-studio-dots i:nth-child(3) { background: #c026d3; }
+.cal-studio-dots i:nth-child(4) { background: #2563eb; }
 /* 달력 아래 주소 두 곳 — 수업 장소(스튜디오 엘리)와 인무땅 장소(오나다)를 한 줄에 두되,
    인무땅은 범례의 밀롱가 색과 같은 빨간 점을 글자 앞에 두어 한눈에 다른 곳임을 알게 한다. */
 .cal-places { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 22px; }
@@ -3184,7 +3197,8 @@ fieldset.apply-field { display: block; }
   .cal-foot { margin-top: 9px; padding: 9px 11px; gap: 6px 10px; }
   .cal-legend { gap: 5px 12px; }
   .cal-legend li { font-size: calc(10.5px * var(--ts, 1)); }
-  .cal-studio { font-size: calc(10.5px * var(--ts, 1)); }
+  .cal-studio { font-size: calc(10.5px * var(--ts, 1)); gap: 6px; }
+  .cal-studio-dots { grid-template-columns: repeat(2, 4.5px); grid-template-rows: repeat(2, 4.5px); }
   /* 좁은 화면: 두 주소가 나란히 붙어 깨지지 않게 위아래로 나눠 놓는다. */
   .cal-places { display: grid; gap: 6px; width: 100%; }
   .cal-milonga-place { font-size: calc(10.5px * var(--ts, 1)); }
