@@ -63,7 +63,7 @@ export default function InmuDetail({ dates = [] }) {
       {/* 상단 무드 배너: 영화 스틸과 화양연화 타이포를 나란히 둔다. */}
       <header className="inmu-hero">
         <div className="inmu-hero-shot">
-          <img className="inmu-hero-img" src="/images/inmudang/noodle.webp" alt={t("inmuPosterAlt")} />
+          <img className="inmu-hero-img" src="/images/inmudang/hero-poster.webp" alt={t("inmuPosterAlt")} />
         </div>
         <div className="inmu-hero-body">
           <p className="inmu-hero-kicker">{t("inmuHeroKicker")}</p>
@@ -165,7 +165,7 @@ export default function InmuDetail({ dates = [] }) {
             ))}
           </ol>
           <figure className="inmu-figure">
-            <img src="/images/inmudang/newspaper.webp" alt="" loading="lazy" />
+            <img src="/images/inmudang/noodle-portrait.webp" alt="" loading="lazy" />
           </figure>
         </div>
         <p className="inmu-guide-note">{t("inmuGuideNote")}</p>
