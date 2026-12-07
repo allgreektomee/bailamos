@@ -1457,6 +1457,31 @@ a.inquire-btn { text-decoration: none; }
 .detail-curriculum h3 { margin: 0; font-size: calc(21px * var(--ts, 1)); letter-spacing: -0.02em; }
 .detail-curriculum .weeks { margin-top: 12px; }
 
+/* 수업 오실 때 준비사항 — 소개 박스(연한 배경) 아래, 커리큘럼 위의 안내 카드.
+   항목마다 라벨(보라 굵게)과 설명을 위아래로 놓고 얇은 구분선으로 나눈다. */
+.detail .detail-prep {
+  margin-top: 14px;
+  border-color: var(--line);
+  background: var(--card);
+}
+.detail-prep h3 { margin: 0; font-size: calc(21px * var(--ts, 1)); letter-spacing: -0.02em; }
+.detail-prep .prep-list { margin-top: 14px; }
+.detail-prep .prep-item { padding-top: 13px; border-top: 1px solid var(--line); }
+.detail-prep .prep-item:first-child { padding-top: 0; border-top: 0; }
+.detail-prep .prep-label {
+  margin: 0;
+  color: var(--accent);
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.detail-prep .prep-body {
+  margin: 6px 0 0;
+  font-size: calc(15.5px * var(--ts, 1));
+  line-height: 1.8;
+  color: #332d29;
+}
+
 /* 수업 신청 페이지 맨 아래 오시는 길: 주소 + 지도 + 바로가기 */
 .detail-location { margin-top: 14px; }
 .detail-location h3 { margin: 0; font-size: calc(18px * var(--ts, 1)); letter-spacing: -0.02em; }

@@ -384,6 +384,21 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           ) : null}
         </section>
       ) : null}
+      {/* 수업 오실 때 준비사항 — 소개 박스와 커리큘럼 사이(2026-12-07 지운 님 지시).
+          초급만 데이터(lib/curriculum.js prep)를 가지고 있어 다른 과정에는 나오지 않는다. */}
+      {course.prep ? (
+        <section className="card detail-prep">
+          <h3>{course.prep.title}</h3>
+          <div className="prep-list">
+            {course.prep.items.map((item) => (
+              <div key={item.label} className="prep-item">
+                <p className="prep-label">{item.label}</p>
+                <p className="prep-body">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
       <section className="card detail-curriculum">
         {course.private ? null : <h3>{t("curriculum")}</h3>}
         {curriculum}
