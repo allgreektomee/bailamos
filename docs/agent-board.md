@@ -578,3 +578,13 @@
 - 검증: `npm run build` 통과(63페이지) → 커밋 `d612f7a` push → Vercel 배포. 로컬 1440·390px 에서 인무땅 카드·상세·대회 준비반 화면, 달력 12/9 상세(`20:00–24:00 · In the mood for tango · 오나다 · 인무땅 안내`), 5개 언어 문구 확인. 가로 넘침 0, 콘솔 에러 0.
 - 스크린샷: `downloads/inmudang-card-1440.png` · `-390.png` · `-1440-en.png`, `downloads/inmudang-detail-1440.png` · `-390.png` · `-1440-en.png` · `-1440-es.png`, `downloads/competition-updated-1440.png` · `-390.png`, `downloads/calendar-inmudang-detail-link.png`, `downloads/home-blog-latest-1440.png`, `downloads/blog-list-1440.png`.
 - 남은 것: ① 인무땅 카드의 `inmuWhen`(12월 휴무·연말파티)과 `12월 DJ 라인업` 은 12월 한정 문구라 1월에 손봐야 한다. ② 입장료·테이블 예약 규칙은 지운 님 확인이 없어 넣지 않았다.
+
+### 2026-12-08 01:0x · SISI (대문 첫 사진 v9 콜라주 교체 · 인무땅 일본어 넘침)
+
+- 지운 님 지시: "이 사진 홈피 첫 사진이랑 교체해줘" — `downloads/bailamos-mosaic-collage-v9-2026-12-07.jpg`(2880×1620)를 대문 히어로 사진으로.
+- `public/hero-v9.webp`(2400×1350, 505KB)·`hero-v9-1600.webp`(292KB)·`hero-v9-1000.webp`(143KB) 세 폭을 만들고 `components/HomePage.js` 에서 `srcSet`·`sizes`(데스크톱 50vw, 그 외 100vw)로 받는다. 주소에 `?v=1` 을 붙여 캐시를 비웠다. alt 는 새 키 `heroCollageAlt`(5개 언어) — 기존 `heroAlt`("지운과 엘리")는 대표강사 카드 사진에도 쓰여 그대로 두었다.
+- 사진 칸: 세로 화보용 `1463 / 2048` 프레임을 가로 콜라주에 맞게 바꿨다. 1024px 미만은 `aspect-ratio: 3 / 2` 밴드(390px 에서 390×260), 1024px 이상은 오른쪽 칸 `height: 100%`(88vh)로 가득 채운다. 좌우 페이드 마스크는 없앴다.
+- `old public/hero-banner.jpg` 는 지우지 않고 그대로 두었다(지금 참조하는 곳은 없다).
+- 인무땅 상세 일본어가 390px 에서 43px 넘치던 것: `word-break: keep-all` 이 공백 없는 일본어 문장의 줄바꿈을 막아서였다. `.inmu-steps p`·`.inmu-guide-lead`·`.inmu-guide-note`·`.inmu-cta-body p` 에 `overflow-wrap: anywhere` 를 더해 ko·en·zh·ja·es 모두 가로 넘침 0(390·1440 실측).
+- 검증: `npm run build` 통과 → 커밋 `312f237` push → Vercel 배포 success. 라이브 `btstango.com` 1440/768/390 에서 콜라주가 대문 첫 사진으로 뜨고(`currentSrc` = `hero-v9-1000.webp`, 1440 은 720px 칸), 헤더 67px 아래에서 시작하는 것 확인.
+- 스크린샷: `downloads/hero-v9-1440.png` · `hero-v9-390.png` · `hero-v9-768.png`.
