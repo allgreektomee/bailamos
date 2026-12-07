@@ -7,7 +7,7 @@ import { useContactDialog } from "@/components/ContactDialog";
 import PrivateLessons from "@/components/PrivateLessons";
 import { useI18n } from "@/components/Language";
 import { hasClassFrame, openingFor, resolveCourse } from "@/lib/curriculum";
-import { applyHref } from "@/lib/apply";
+import { applyHref, applyWindow } from "@/lib/apply";
 import { dayName, localizeCourse, longDate } from "@/lib/i18n";
 import { nextOpening, openingAfter } from "@/lib/calendar";
 import { privateLessons } from "@/lib/teachers";
@@ -19,10 +19,13 @@ function periodText(course, t) {
   return t("openBatch");
 }
 
-function Inquire({ courseId, boxed, mode }) {
+function Inquire({ courseId, boxed, mode, today }) {
   const { t } = useI18n();
   const { openContact } = useContactDialog();
   const baseHref = applyHref(courseId);
+  // 준비중 과정이나 신청 기간이 지난 과정(인텐시브 9주차부터 · 쁘락띠까 4주차부터)은
+  // 신청 버튼을 잠그고 문의만 받는다(2026-12-07 지운 님 지시).
+  const closed = !applyWindow(courseId, today).open;
   // 진행 중인 수업 전용 페이지에서는 일일수강만 받는다(/apply?course=[id]&mode=oneday).
   const href = baseHref && mode === "oneday" ? `${baseHref}&mode=oneday` : baseHref;
   // 쁘락띠까는 한 번 오는 수업이 아니라 패키지를 받으므로 버튼도 '패키지 신청'이다.
@@ -40,7 +43,11 @@ function Inquire({ courseId, boxed, mode }) {
       </div>
     );
   }
-  const apply = href ? (
+  const apply = closed ? (
+    <span className="inquire-btn inquire-line is-off" aria-disabled="true">
+      {applyLabel}
+    </span>
+  ) : href ? (
     <a className="inquire-btn inquire-line" href={href}>
       {applyLabel}
     </a>
@@ -55,6 +62,7 @@ function Inquire({ courseId, boxed, mode }) {
       <button type="button" className="inquire-btn" onClick={openContact}>
         {t("inquire")}
       </button>
+      {closed ? <p className="inquire-note">{t("applyClosed")}</p> : null}
     </div>
   );
 }
@@ -349,7 +357,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           />
         ) : null}
         {course.warn ? <div className="warn">{course.warn}</div> : null}
-        <Inquire courseId={course.id} boxed mode={ongoing ? "oneday" : undefined} />
+        <Inquire courseId={course.id} boxed mode={ongoing ? "oneday" : undefined} today={today} />
       </div>
       {course.story?.length ? (
         <section className="card detail-story">

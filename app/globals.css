@@ -3219,3 +3219,200 @@ fieldset.apply-field { display: block; }
 .home-blog-more { margin: 18px 0 0; text-align: center; font-size: calc(13px * var(--ts, 1)); }
 .home-blog-more a { color: var(--muted); text-decoration: none; }
 .home-blog-more a:hover { text-decoration: underline; }
+
+/* ── 수업 테크트리 (components/TechTree.js) ────────────────────────────────
+   홈 정규수업 섹션 맨 위와 수강 신청(/apply)의 접는 상자에 들어간다.
+   PC: 정규 수업 다섯 단계가 가로로 이어지고 그 아래에 가지·패스트트랙·실전 연습이 붙는다.
+   모바일: 세로 계단 흐름도로 바뀐다. 흰 바탕 + Bailamos 보라(--accent · #7c3aed)만 쓴다. */
+.tt { margin: 30px auto 4px; max-width: 1000px; }
+.tt-head { margin: 0 0 22px; text-align: center; }
+.tt-title { margin: 0; font-family: var(--display); font-size: calc(21px * var(--ts, 1)); font-weight: 400; letter-spacing: -0.01em; color: var(--ink); }
+.tt-sub { margin: 7px 0 0; font-size: calc(13.5px * var(--ts, 1)); color: var(--muted); line-height: 1.5; word-break: keep-all; }
+/* 줄기 이름표: 왼쪽 글자 + 오른쪽 가는 선 */
+.tt-kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: calc(11px * var(--ts, 1)); font-weight: 700; letter-spacing: 0.16em; color: #8f86b3; }
+.tt-kicker::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* 정규 수업 다섯 단계 */
+.tt-trunk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px 26px; margin: 0; padding: 0; list-style: none; }
+.tt-step { position: relative; min-width: 0; }
+.tt-step + .tt-step::before {
+  content: "→";
+  position: absolute;
+  left: -21px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: calc(14px * var(--ts, 1));
+  line-height: 1;
+  color: #c2b2ea;
+}
+.tt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 14px 11px 13px;
+  border: 1px solid var(--line);
+  border-top: 3px solid #b9a3ec;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.tt-card:hover { border-color: #c9bcec; border-top-color: #7c3aed; box-shadow: 0 8px 20px rgba(75, 52, 163, 0.09); transform: translateY(-2px); }
+/* 단계가 올라갈수록 카드 위 띠를 조금씩 진하게 — 다섯 칸이 이어지는 흐름이 눈에 남도록 */
+.tt-step:nth-child(1) .tt-card { border-top-color: #ddd0f5; }
+.tt-step:nth-child(2) .tt-card { border-top-color: #cdb8ef; }
+.tt-step:nth-child(3) .tt-card { border-top-color: #b9a3ec; }
+.tt-step:nth-child(4) .tt-card { border-top-color: #a184e4; }
+.tt-step:nth-child(5) .tt-card { border-top-color: #8a63dd; }
+.tt-roses { display: inline-flex; gap: 1px; font-size: calc(11.5px * var(--ts, 1)); line-height: 1; }
+.tt-roses i { font-style: normal; filter: saturate(0.8) brightness(1.04); }
+.tt-roses i:not(.on) { filter: grayscale(1); opacity: 0.16; }
+.tt-name { font-size: calc(16px * var(--ts, 1)); font-weight: 700; letter-spacing: 0.01em; color: var(--accent); }
+.tt-lead { font-size: calc(12.5px * var(--ts, 1)); line-height: 1.4; color: var(--muted); word-break: keep-all; }
+.tt-status { margin-top: auto; padding: 1px 8px; border-radius: 999px; border: 1px solid #e6e0f3; background: #f7f4fc; font-size: calc(10.5px * var(--ts, 1)); font-weight: 600; line-height: 1.5; white-space: nowrap; color: #8f86b3; }
+.tt-status-ongoing { background: #efe9fa; border-color: #e0d7f3; color: #7a68b8; }
+.tt-status-open { color: #9a8cc6; }
+.tt-status-soon { background: #f6f4f2; border-color: #e9e5e1; color: #a39e99; }
+
+/* 가지: 초급·초중급 트레이닝(2칸) / 중급 이후 확장(3칸) */
+.tt-zones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 34px; }
+.tt-zone { position: relative; padding: 13px 14px 14px; border: 1px solid #ece6f8; border-radius: 10px; background: #faf8ff; }
+.tt-zone::before {
+  content: "";
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  width: 1px;
+  height: 34px;
+  background: repeating-linear-gradient(#d5c8f0 0 4px, transparent 4px 8px);
+}
+.tt-zone-train { grid-column: 1 / span 2; }
+.tt-zone-expand { grid-column: 3 / span 3; }
+.tt-zone-title { margin: 0; font-size: calc(13px * var(--ts, 1)); font-weight: 700; color: #6d5bb0; }
+.tt-zone-note { margin: 2px 0 9px; font-size: calc(11.5px * var(--ts, 1)); line-height: 1.45; color: var(--muted); word-break: keep-all; }
+.tt-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid #ddd2f2;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--accent);
+  font-size: calc(12.5px * var(--ts, 1));
+  line-height: 1.3;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tt-pill:hover { border-color: #b9a3ec; box-shadow: 0 4px 12px rgba(75, 52, 163, 0.08); }
+.tt-pill-name { font-weight: 600; }
+.tt-pill .tt-status { font-size: calc(9.5px * var(--ts, 1)); padding: 0 6px; }
+
+/* 아래 두 띠: 패스트트랙(인텐시브) · 실전 연습(쁘락띠까) */
+.tt-bands { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.tt-band { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 10px; text-decoration: none; }
+.tt-band-fast { background: linear-gradient(160deg, #7c3aed 0%, #5b21b6 100%); color: #fff; }
+.tt-band-fast:hover { box-shadow: 0 8px 20px rgba(91, 33, 182, 0.22); }
+.tt-band-practice { background: var(--accent-soft); color: var(--accent); border: 1px solid #ded4f4; }
+.tt-band-practice:hover { border-color: #c4b4ea; }
+.tt-band-tag { flex: none; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); font-size: calc(10.5px * var(--ts, 1)); font-weight: 700; letter-spacing: 0.06em; }
+.tt-band-practice .tt-band-tag { background: #fff; color: #7a68b8; }
+.tt-band-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tt-band-body b { font-size: calc(15px * var(--ts, 1)); font-weight: 700; }
+.tt-band-body em { font-style: normal; font-size: calc(12.5px * var(--ts, 1)); line-height: 1.4; opacity: 0.86; word-break: keep-all; }
+.tt-hint { margin: 18px 0 0; text-align: center; font-size: calc(12.5px * var(--ts, 1)); color: var(--muted); }
+html[lang="ko"] .tt-hint, html[lang="ko"] .tt-sub { word-break: keep-all; }
+
+/* 수강 신청(/apply) 안: 760px 폭이라 줄기 카드에서 소개글을 빼고 조금 좁게 그린다 */
+.tt-apply { margin: 0; max-width: none; }
+.tt-apply .tt-kicker { margin-bottom: 12px; }
+.tt-apply .tt-trunk { gap: 26px 20px; }
+.tt-apply .tt-card { padding: 12px 8px 11px; }
+.tt-apply .tt-name { font-size: calc(14.5px * var(--ts, 1)); }
+.tt-apply .tt-lead { display: none; }
+.tt-apply .tt-roses { font-size: calc(10.5px * var(--ts, 1)); }
+.tt-apply .tt-zone { padding: 11px 12px 12px; }
+.tt-apply .tt-zone-note { font-size: calc(11px * var(--ts, 1)); }
+.tt-apply .tt-pills { gap: 5px; }
+.tt-apply .tt-pill { padding: 5px 9px; font-size: calc(12px * var(--ts, 1)); }
+.tt-apply .tt-band { padding: 11px 13px; }
+.tt-apply .tt-band-body b { font-size: calc(14px * var(--ts, 1)); }
+.tt-apply .tt-band-body em { font-size: calc(12px * var(--ts, 1)); }
+
+@media (max-width: 799px) {
+  .tt { margin-top: 22px; }
+  .tt-head { margin-bottom: 18px; }
+  .tt-title { font-size: calc(19px * var(--ts, 1)); }
+  /* 세로 계단: 단계마다 한 칸씩 내려가고 그 사이에 아래 화살표 */
+  .tt-trunk { grid-template-columns: 1fr; gap: 26px; }
+  .tt-step + .tt-step::before { content: "↓"; left: 50%; top: -25px; transform: translateX(-50%); font-size: calc(13px * var(--ts, 1)); }
+  .tt-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 3px;
+    padding: 13px 14px 14px;
+    text-align: left;
+  }
+  .tt-roses { grid-column: 1; grid-row: 1; }
+  .tt-name { grid-column: 2; grid-row: 1; font-size: calc(16px * var(--ts, 1)); }
+  .tt-status { grid-column: 3; grid-row: 1; margin-top: 0; }
+  .tt-lead { grid-column: 1 / -1; grid-row: 2; font-size: calc(13px * var(--ts, 1)); }
+  /* 홈은 바로 아래 계단 카드가 같은 과정을 소개와 버튼까지 보여 주므로,
+     로드맵에서는 한 줄씩 얇게(장미·이름·상태)만 이어 붙인다. */
+  .tt-home .tt-card { padding: 12px 14px 13px; }
+  .tt-home .tt-lead { display: none; }
+  .tt-home .tt-trunk { gap: 22px; }
+  /* 가지·띠는 한 칸씩 쌓는다 */
+  .tt-zones { grid-template-columns: 1fr; gap: 12px; margin-top: 30px; }
+  .tt-zone-train, .tt-zone-expand { grid-column: auto; }
+  .tt-zone::before { top: -16px; height: 16px; }
+  .tt-zone-title { font-size: calc(14px * var(--ts, 1)); }
+  .tt-zone-note { font-size: calc(12.5px * var(--ts, 1)); }
+  .tt-pill { padding: 7px 12px; font-size: calc(13px * var(--ts, 1)); }
+  .tt-bands { grid-template-columns: 1fr; gap: 10px; }
+  .tt-band { padding: 12px 14px; }
+  .tt-band-body b { font-size: calc(15px * var(--ts, 1)); }
+  .tt-band-body em { font-size: calc(13px * var(--ts, 1)); }
+  .tt-apply .tt-card { padding: 12px 13px 13px; }
+  .tt-apply .tt-name { font-size: calc(15px * var(--ts, 1)); }
+  .tt-apply .tt-lead { display: block; }
+}
+
+/* 수강 신청(/apply): 과정을 고르기 전에 펼쳐 보는 수업 로드맵 접는 상자 */
+.apply-map { margin: 0 0 22px; border: 1px solid var(--line); border-radius: 10px; background: #fdfcff; }
+.apply-map summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; cursor: pointer; list-style: none; font-size: calc(14px * var(--ts, 1)); font-weight: 600; color: var(--accent); }
+.apply-map summary::-webkit-details-marker { display: none; }
+.apply-map summary i { flex: none; width: 9px; height: 9px; margin-right: 3px; border-right: 1.6px solid #8f86b3; border-bottom: 1.6px solid #8f86b3; transform: rotate(45deg); transition: transform 0.2s ease; }
+.apply-map[open] summary { border-bottom: 1px solid var(--line); }
+.apply-map[open] summary i { transform: rotate(-135deg); }
+.apply-map .tt { margin: 0; padding: 18px 16px 20px; }
+
+/* ── 신청 버튼 잠금 (2026-12-07 지운 님 지시) ─────────────────────────────
+   준비중 과정 · 인텐시브 9주차부터 · 쁘락띠까 4주차부터는 신청 버튼을 누를 수 없게 흐리게 둔다.
+   판단은 lib/apply.js 의 applyWindow() 하나가 하고, 화면은 is-off 클래스만 붙인다. */
+.course-btn.is-off,
+.inquire-btn.is-off {
+  border-color: var(--line);
+  background: #f7f5f3;
+  color: #b4ada7;
+  font-weight: 500;
+  cursor: default;
+  pointer-events: none;
+}
+.course-btn.is-off:hover,
+.inquire-btn.is-off:hover { border-color: var(--line); background: #f7f5f3; color: #b4ada7; }
+.apply-closed-note {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: calc(13.5px * var(--ts, 1));
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+}

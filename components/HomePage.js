@@ -7,7 +7,9 @@ import EventPopup from "@/components/EventPopup";
 import CourseName from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import ScheduleCalendar from "@/components/ScheduleCalendar";
+import TechTree from "@/components/TechTree";
 import { classes } from "@/lib/curriculum";
+import { isApplyClosed } from "@/lib/apply";
 import { dayName, localizeCourse } from "@/lib/i18n";
 import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
 
@@ -16,15 +18,23 @@ import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
 function CourseActions({ detailHref, courseId }) {
   const { t } = useI18n();
   const apply = applyHref(courseId);
+  // 준비중 과정이나 신청 기간이 지난 과정은 '바로신청'을 잠근다(2026-12-07 지운 님 지시).
+  const closed = isApplyClosed(courseId);
   return (
     <div className="course-actions">
       <Link href={detailHref} className="course-btn course-btn-detail">
         {t("courseDetails")}
       </Link>
       {apply ? (
-        <Link href={apply} className="course-btn course-btn-apply">
-          {t("courseApply")}
-        </Link>
+        closed ? (
+          <span className="course-btn course-btn-apply is-off" aria-disabled="true">
+            {t("courseApply")}
+          </span>
+        ) : (
+          <Link href={apply} className="course-btn course-btn-apply">
+            {t("courseApply")}
+          </Link>
+        )
       ) : null}
     </div>
   );
@@ -402,6 +412,8 @@ export default function HomePage({ dateQuery, latestPost }) {
           <i />
         </div>
         <p className="section-lead">{t("coursesLead")}</p>
+        {/* 정규수업 섹션 맨 위: 초급→상급 다섯 단계와 가지·패스트트랙을 한 눈에 보는 로드맵 */}
+        <TechTree variant="home" dateQuery={dateQuery} />
         <CourseList items={regular} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} />
       </section>
 

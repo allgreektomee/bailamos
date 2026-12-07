@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import CourseName, { splitCourseName } from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
+import TechTree from "@/components/TechTree";
 import { classes, getCourse, openingFor, resolveCourse, seoulToday } from "@/lib/curriculum";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
-import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
@@ -287,6 +288,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       setError(t("applyRequired"));
       return;
     }
+    // 준비중 과정이나 신청 기간이 지난 과정은 서버로 보내지 않는다(2026-12-07 지운 님 지시).
+    if (!applyWindow(course, today).open) {
+      setError(t("applyClosed"));
+      return;
+    }
     // 신청구분은 3개 상자나 일일수강 신청(주차) 중 하나를 고르면 된다.
     // 일일수강 칸은 라디오가 아니라 별도 박스라 라디오의 필수 검증에 걸리지 않아 여기서 함께 확인한다.
     if (hasBatch(course) && !batch) {
@@ -357,6 +363,10 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   // 커플 전용 과정: 포지션 대신 리더·팔로워 닉네임을 둘 다 받는다.
   const couple = isCoupleOnly(course);
   // 신청구분이 있는 과정은 고른 구분의 금액 하나만 보여 준다.
+  // 지금 고른 과정의 신청 버튼을 눌러도 되는지(준비중 · 인텐시브 9주차 · 쁘락띠까 4주차).
+  const applyState = course ? applyWindow(course, today) : null;
+  const applyClosed = Boolean(applyState) && !applyState.open;
+
   // 재수강 금액이 따로 있는 과정(초중급·중급·인텐시브)은 그 금액을, 없는 과정은 기수 금액을 재수강에 쓴다.
   // 인텐시브는 일반 재수강 금액(openRetake)까지 따로 있다.
   const batchPrice = applyBatchPrice(course, batch);
@@ -378,6 +388,14 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       <p className="apply-lead">{t("applyLead")}</p>
       {/* 일일수강 신청은 성비를 맞추기 위해 거절될 수 있다는 점을 첫 소개글 바로 아래에 강조한다. */}
       <p className="apply-warn">{t("applyDayWarn")}</p>
+      {/* 과정을 고르기 전에 본인 레벨이 어디인지 볼 수 있게, 수업 로드맵을 접는 상자로 둔다. */}
+      <details className="apply-map">
+        <summary>
+          <span>{t("ttOpen")}</span>
+          <i aria-hidden="true" />
+        </summary>
+        <TechTree variant="apply" />
+      </details>
       <form className="apply-form" onSubmit={onSubmit}>
         <div className="apply-field">
           <span>
@@ -758,7 +776,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         </label>
 
         {error ? <p className="apply-error">{error}</p> : null}
-        <button type="submit" className="inquire-btn" disabled={status === "sending"}>
+        {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
+        <button type="submit" className={applyClosed ? "inquire-btn is-off" : "inquire-btn"} disabled={status === "sending" || applyClosed}>
           {status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}
         </button>
       </form>
