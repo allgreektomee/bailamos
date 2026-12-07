@@ -313,32 +313,37 @@ function noticeLine(item, course, lang, t) {
  *  줄마다 오른쪽 박스는 PC·모바일 모두 늘 보인다(좁은 화면에서 글자를 숨기지 않는다).
  *  줄을 세우는 일은 lib/apply.js 의 noticeCourses · noticeSoonCourses 가 맡으므로
  *  상태·개강일·주차가 바뀌면 저절로 따라간다. */
-function OpenNotice({ lang, today }) {
+function OpenNotice({ lang, today, dateQuery }) {
   const { t } = useI18n();
   const { openContact } = useContactDialog();
   const open = noticeCourses(today);
   const soon = noticeSoonCourses(today);
+  // 줄의 왼쪽(수업명·일정)은 수업 상세로, 오른쪽 알약은 신청서로 간다(2026-12-07 지운 님 지시).
+  const detailHref = (id) => `/classes/${id}${dateQuery || ""}`;
   return (
     <section className="open-notice" aria-label={t("noticeTitle")}>
       <p className="open-notice-title">
         <span className="open-notice-emoji" aria-hidden="true">💜</span> {t("noticeTitle")}
         {open.length ? <span className="open-notice-kicker"> - {t("noticeKicker")}</span> : null}
       </p>
+      <p className="open-notice-hint">{t("noticeHint")}</p>
       <ul>
         {open.map((item) => {
           const course = localizeCourse(item.course, lang);
           const sub = noticeLine(item, course, lang, t);
           return (
             <li key={course.id}>
-              <Link href={applyHref(course.id)} className="open-notice-row">
-                <span className="open-notice-text">
+              <div className="open-notice-row">
+                <Link href={detailHref(course.id)} className="open-notice-text">
                   <b>
                     <CourseName name={course.name} />
                   </b>
                   {sub ? <em>{sub}</em> : null}
-                </span>
-                <span className="open-notice-go">{t("noticeApply")}</span>
-              </Link>
+                </Link>
+                <Link href={applyHref(course.id)} className="open-notice-go">
+                  {t("noticeApply")}
+                </Link>
+              </div>
             </li>
           );
         })}
@@ -347,15 +352,17 @@ function OpenNotice({ lang, today }) {
           const md = monthDay(item.opening);
           return (
             <li key={course.id}>
-              {/* 준비중: 누를 수 없는 줄. 오른쪽 끝 회색 '준비중' 박스. */}
-              <div className="open-notice-row open-notice-row-soon" aria-disabled="true">
-                <span className="open-notice-text">
+              {/* 준비중: 오른쪽 '준비중' 박스는 누를 수 없고, 왼쪽 수업 바만 상세로 간다. */}
+              <div className="open-notice-row open-notice-row-soon">
+                <Link href={detailHref(course.id)} className="open-notice-text">
                   <b>
                     <CourseName name={course.name} />
                   </b>
                   {md ? <em>{t("noticeOpening")(md)}</em> : null}
+                </Link>
+                <span className="open-notice-go open-notice-go-soon" aria-disabled="true">
+                  {t("applySoonTag")}
                 </span>
-                <span className="open-notice-go open-notice-go-soon">{t("applySoonTag")}</span>
               </div>
             </li>
           );
@@ -431,7 +438,7 @@ export default function HomePage({ dateQuery, latestPost, today }) {
         </div>
       </section>
 
-      <OpenNotice lang={lang} today={today} />
+      <OpenNotice lang={lang} today={today} dateQuery={dateQuery} />
 
       <section className="section" id="week">
         <div className="section-head">
