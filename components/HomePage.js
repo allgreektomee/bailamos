@@ -9,7 +9,7 @@ import { useI18n } from "@/components/Language";
 import ScheduleCalendar from "@/components/ScheduleCalendar";
 import TechTreeMap from "@/components/TechTreeMap";
 import { classes } from "@/lib/curriculum";
-import { isApplyClosed, monthDay, noticeCourses } from "@/lib/apply";
+import { isApplyClosed, monthDay, noticeCourses, noticeSoonCourses } from "@/lib/apply";
 import { dayName, localizeCourse } from "@/lib/i18n";
 import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
 
@@ -303,13 +303,19 @@ function noticeLine(item, course, lang, t) {
 }
 
 /** 홈 상단 공지: 지금 신청이 열린 과정을 개강일 순으로 보여 주고, 누르면 그 과정의 신청 폼으로 바로 간다.
- *  2026-12-07 지운 님 지시 — 신청 받는 수업만 올리고(모집중), 준비중인 수업은 빠진다.
- *  먼저 개강하는 수업이 위로 오고, 인텐시브는 그 뒤에 8주차까지 신청이 열려 있는 동안만 오른다.
- *  줄을 세우는 일은 lib/apply.js 의 noticeCourses 가 맡으므로 상태·개강일·주차가 바뀌면 저절로 따라간다. */
+ *  2026-12-07 지운 님 지시 — 두 단으로 나눈다.
+ *   · 위(모집중): 신청이 열린 과정만 개강일 순으로. 인텐시브는 맨 뒤(8주차까지 신청 열림).
+ *     오른쪽 끝에 보라색 '수업 신청' 박스가 붙은 링크.
+ *   · 아래(준비중): 달력에 다음 개강일이 잡힌 준비중(soon) 과정을 개강일 순으로.
+ *     누를 수 없는 회색 줄, 오른쪽 끝에 회색 '준비중' 박스.
+ *  줄마다 오른쪽 박스는 PC·모바일 모두 늘 보인다(좁은 화면에서 글자를 숨기지 않는다).
+ *  줄을 세우는 일은 lib/apply.js 의 noticeCourses · noticeSoonCourses 가 맡으므로
+ *  상태·개강일·주차가 바뀌면 저절로 따라간다. */
 function OpenNotice({ lang, today }) {
   const { t } = useI18n();
   const { openContact } = useContactDialog();
   const open = noticeCourses(today);
+  const soon = noticeSoonCourses(today);
   return (
     <section className="open-notice" aria-label={t("noticeTitle")}>
       <p className="open-notice-title">
@@ -317,32 +323,47 @@ function OpenNotice({ lang, today }) {
         {open.length ? <span className="open-notice-kicker"> - {t("noticeKicker")}</span> : null}
       </p>
       <ul>
-        {open.length ? (
-          open.map((item) => {
-            const course = localizeCourse(item.course, lang);
-            const sub = noticeLine(item, course, lang, t);
-            return (
-              <li key={course.id}>
-                <Link href={applyHref(course.id)} className="open-notice-row">
-                  <span className="open-notice-text">
-                    <b>
-                      <CourseName name={course.name} />
-                    </b>
-                    {sub ? <em>{sub}</em> : null}
-                  </span>
-                  <span className="open-notice-go">
-                    <span className="open-notice-go-label">{t("noticeApply")}&nbsp;</span>›
-                  </span>
-                </Link>
-              </li>
-            );
-          })
-        ) : (
+        {open.map((item) => {
+          const course = localizeCourse(item.course, lang);
+          const sub = noticeLine(item, course, lang, t);
+          return (
+            <li key={course.id}>
+              <Link href={applyHref(course.id)} className="open-notice-row">
+                <span className="open-notice-text">
+                  <b>
+                    <CourseName name={course.name} />
+                  </b>
+                  {sub ? <em>{sub}</em> : null}
+                </span>
+                <span className="open-notice-go">{t("noticeApply")}</span>
+              </Link>
+            </li>
+          );
+        })}
+        {soon.map((item) => {
+          const course = localizeCourse(item.course, lang);
+          const md = monthDay(item.opening);
+          return (
+            <li key={course.id}>
+              {/* 준비중: 누를 수 없는 줄. 오른쪽 끝 회색 '준비중' 박스. */}
+              <div className="open-notice-row open-notice-row-soon" aria-disabled="true">
+                <span className="open-notice-text">
+                  <b>
+                    <CourseName name={course.name} />
+                  </b>
+                  {md ? <em>{t("noticeOpening")(md)}</em> : null}
+                </span>
+                <span className="open-notice-go open-notice-go-soon">{t("applySoonTag")}</span>
+              </div>
+            </li>
+          );
+        })}
+        {open.length ? null : (
           // 모집중인 과정이 없을 때: 진행중 과정은 문의로 참여할 수 있다고 안내
           <li>
             <button type="button" className="open-notice-row open-notice-none" onClick={openContact}>
               <span className="open-notice-text">{t("noticeNone")}</span>
-              <span className="open-notice-go">{t("inquire")} ›</span>
+              <span className="open-notice-go">{t("inquire")}</span>
             </button>
           </li>
         )}
