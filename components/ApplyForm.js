@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import CourseName, { splitCourseName } from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse, openingFor, resolveCourse, seoulToday } from "@/lib/curriculum";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
-import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
@@ -365,6 +365,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   // 지금 고른 과정의 신청 버튼을 눌러도 되는지(준비중 · 인텐시브 9주차 · 쁘락띠까 4주차).
   const applyState = course ? applyWindow(course, today) : null;
   const applyClosed = Boolean(applyState) && !applyState.open;
+  // 과정 선택 목록은 오늘(한국 시각) 기준으로 다시 정렬한다 — 신청이 열린 과정이 위,
+  // 준비중·신청 마감 과정이 아래. 열린 과정은 개강일이 이른 순서다(2026-12-07 지운 님 지시).
+  const courseRows = applyCourseRows(today);
+  const firstClosed = courseRows.findIndex((row) => !row.open);
+  const closedTag = (reason) => t(reason === "soon" ? "applySoonTag" : "applyClosedTag");
 
   // 재수강 금액이 따로 있는 과정(초중급·중급·인텐시브)은 그 금액을, 없는 과정은 기수 금액을 재수강에 쓴다.
   // 인텐시브는 일반 재수강 금액(openRetake)까지 따로 있다.
@@ -486,6 +491,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             >
               <span className={course ? "apply-course-view" : "apply-course-view is-empty"}>
                 {course ? courseTextView(courseParts(course)) : t("applyPick")}
+                {applyClosed ? <span className="apply-course-tag"> ({closedTag(applyState.reason)})</span> : null}
               </span>
               <span className="apply-course-arrow" aria-hidden="true" />
             </button>
@@ -497,27 +503,40 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                 aria-label={t("applyCourse")}
                 onKeyDown={(event) => moveOptionFocus(courseWrapRef, event)}
               >
-                {applyCourses.map((item) => {
+                {courseRows.map((item, index) => {
                   const picked = item.id === course;
+                  const closed = !item.open;
                   return (
-                    <li
-                      key={item.id}
-                      role="option"
-                      tabIndex={-1}
-                      aria-selected={picked}
-                      className={picked ? "apply-course-option is-on" : "apply-course-option"}
-                      onClick={() => pickCourse(item.id)}
-                      onKeyDown={(event) => {
-                        if (event.key !== "Enter" && event.key !== " ") return;
-                        event.preventDefault();
-                        pickCourse(item.id);
-                      }}
-                    >
-                      <span className="apply-course-option-text">{courseTextView(courseParts(item.id))}</span>
-                      <span className="apply-course-check" aria-hidden="true">
-                        {picked ? "✓" : ""}
-                      </span>
-                    </li>
+                    <Fragment key={item.id}>
+                      {/* 열린 과정과 닫힌 과정 사이에 옅은 구분선 하나(2026-12-07 지운 님 지시). */}
+                      {index === firstClosed && firstClosed > 0 ? (
+                        <li className="apply-course-sep" role="presentation" aria-hidden="true" />
+                      ) : null}
+                      <li
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={picked}
+                        aria-disabled={closed ? "true" : undefined}
+                        className={`apply-course-option${picked ? " is-on" : ""}${closed ? " is-off" : ""}`}
+                        onClick={() => {
+                          // 준비중·신청 마감 과정은 목록에만 보이고 골라지지 않는다.
+                          if (!closed) pickCourse(item.id);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key !== "Enter" && event.key !== " ") return;
+                          event.preventDefault();
+                          if (!closed) pickCourse(item.id);
+                        }}
+                      >
+                        <span className="apply-course-option-text">
+                          {courseTextView(courseParts(item.id))}
+                          {closed ? <span className="apply-course-tag"> ({closedTag(item.reason)})</span> : null}
+                        </span>
+                        <span className="apply-course-check" aria-hidden="true">
+                          {picked ? "✓" : ""}
+                        </span>
+                      </li>
+                    </Fragment>
                   );
                 })}
               </ul>

@@ -1,0 +1,378 @@
+/** 홈 주간·월간 일정의 달력 데이터.
+ *
+ *  지운 님이 구글 캘린더에 넣어 두는 일정(보라색 그룹 수업, 가이드 쁘락띠까, 해외·행사)을
+ *  매달 만드는 달력 이미지와 같은 모양으로 옮겨 적었다. 원본 추출본(144건)은 저장소에 두지 않고,
+ *  달력이 쓰는 값만 여기에 정리한다 — 달을 옮길 때는 해당 프로그램의 dates 만 고치면 된다.
+ *
+ *  cycles[].no  는 그 묶음 첫 날의 주차다. 8주 과정이 두 달에 걸쳐 이어지거나 쉬는 주가 있어도
+ *  dates 순서대로 no, no+1 … 이 붙는다(예: 11/1 6주차 → 11/15 7주차).
+ */
+
+const DOW = ["일", "월", "화", "수", "목", "금", "토"];
+
+/** kind: class 연보라(정규 수업) · intensive 진보라(인텐시브) · special 마젠타 보라(특강)
+ *        · practica 파랑(쁘락띠까) · event 주황(공연·대회·행사·해외) · milonga 빨강(수요일 인무땅) */
+const programs = [
+  // ── 그룹 수업 ──────────────────────────────────────────────
+  {
+    key: "intermediate",
+    kind: "class",
+    time: "20:00–21:10",
+    note: "practica2130",
+    href: "/classes/intermediate",
+    apply: "intermediate",
+    cycles: [
+      { no: 1, dates: ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07", "2026-12-21", "2026-12-28"] },
+      { no: 1, dates: ["2027-02-22", "2027-03-08", "2027-03-15", "2027-03-22", "2027-03-29", "2027-04-05", "2027-04-12", "2027-04-19"] },
+    ],
+  },
+  {
+    key: "beginner-3",
+    kind: "class",
+    time: "18:10–19:10",
+    href: "/classes/beginner",
+    apply: "beginner",
+    cycles: [{ no: 4, dates: ["2026-11-07", "2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"] }],
+  },
+  {
+    key: "beginner-4",
+    kind: "class",
+    time: "18:10–19:10",
+    href: "/classes/beginner",
+    apply: "beginner",
+    cycles: [
+      { no: 1, dates: ["2027-01-30", "2027-02-06", "2027-02-13", "2027-02-20", "2027-02-27", "2027-03-06", "2027-03-13", "2027-03-20"] },
+    ],
+  },
+  {
+    key: "beginner-intermediate",
+    kind: "class",
+    href: "/classes/beginner-intermediate",
+    apply: "beginner-intermediate",
+    cycles: [
+      { no: 1, time: "17:00–18:00", dates: ["2027-01-02", "2027-01-09", "2027-01-16", "2027-01-23", "2027-01-30", "2027-02-06", "2027-02-13", "2027-02-20"] },
+      { no: 1, time: "16:00–17:00", dates: ["2027-03-27", "2027-04-03", "2027-04-10", "2027-04-17", "2027-04-24", "2027-05-08", "2027-05-15", "2027-05-22"] },
+    ],
+  },
+  {
+    key: "advanced",
+    kind: "class",
+    time: "20:00–21:20",
+    href: "/classes/advanced",
+    apply: "advanced",
+    cycles: [
+      { no: 1, dates: ["2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28", "2027-02-04", "2027-02-11", "2027-02-18", "2027-02-25"] },
+      { no: 1, dates: ["2027-03-04", "2027-03-11", "2027-03-18", "2027-03-25", "2027-04-01", "2027-04-08", "2027-04-15", "2027-04-22"] },
+    ],
+  },
+  {
+    key: "upper-intermediate",
+    kind: "class",
+    time: "14:30–15:50",
+    href: "/classes/upper-intermediate",
+    apply: "upper-intermediate",
+    cycles: [
+      { no: 6, dates: ["2026-11-01", "2026-11-15", "2026-11-22"] },
+      { no: 1, dates: ["2027-01-03", "2027-01-10", "2027-01-17", "2027-01-24", "2027-01-31", "2027-02-14", "2027-02-21", "2027-02-28"] },
+      { no: 1, dates: ["2027-04-25", "2027-05-09", "2027-05-16", "2027-05-23", "2027-05-30", "2027-06-13", "2027-06-20", "2027-06-27"] },
+    ],
+  },
+  {
+    key: "intensive",
+    kind: "intensive",
+    time: "20:00–22:00",
+    season: 10,
+    href: "/classes/intensive",
+    apply: "intensive",
+    cycles: [
+      {
+        no: 1,
+        dates: [
+          "2026-11-03", "2026-11-10", "2026-11-17", "2026-11-24", "2026-12-01", "2026-12-08",
+          "2026-12-15", "2026-12-22", "2026-12-29", "2027-01-05", "2027-01-12", "2027-01-19",
+          "2027-01-26", "2027-02-02", "2027-02-16", "2027-02-23", "2027-03-02", "2027-03-09",
+          "2027-03-16", "2027-03-23", "2027-03-30", "2027-04-06", "2027-04-13", "2027-04-20",
+        ],
+      },
+    ],
+  },
+
+  // ── 수요일 인무땅 ──────────────────────────────────────────
+  // 해마다 매달 첫째 주 수요일만 빼고 연다(2·3·4·5번째 수요일).
+  {
+    key: "inmu",
+    kind: "milonga",
+    time: "20:00–24:00",
+    cycles: [
+      {
+        no: null,
+        dates: [
+          "2026-12-09", "2026-12-16", "2026-12-23",
+          "2027-01-13", "2027-01-20", "2027-01-27",
+          "2027-02-10", "2027-02-17", "2027-02-24",
+          "2027-03-10", "2027-03-17", "2027-03-24", "2027-03-31",
+          "2027-04-14", "2027-04-21", "2027-04-28",
+          "2027-05-12", "2027-05-19", "2027-05-26",
+          "2027-06-09", "2027-06-16", "2027-06-23", "2027-06-30",
+        ],
+      },
+    ],
+  },
+  // 12/30 수요일은 같은 인무땅을 연말파티로 연다 — 달력에서 금색으로 따로 보이게 party 를 단다.
+  {
+    key: "inmu-year-end",
+    kind: "milonga",
+    party: true,
+    time: "20:00–24:00",
+    cycles: [{ no: null, dates: ["2026-12-30"] }],
+  },
+
+  // ── 특강 · 트레이닝 ────────────────────────────────────────
+  {
+    key: "ocho",
+    kind: "special",
+    time: "17:00–18:00",
+    href: "/classes/ocho",
+    apply: "ocho",
+    cycles: [{ no: 1, dates: ["2026-11-07", "2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"] }],
+  },
+  {
+    key: "solo",
+    kind: "special",
+    time: "17:00–18:00",
+    href: "/classes/ocho",
+    apply: "ocho",
+    cycles: [{ no: 1, dates: ["2027-02-27", "2027-03-06", "2027-03-13", "2027-03-20"] }],
+  },
+  {
+    key: "walk",
+    kind: "special",
+    time: "18:10–19:10",
+    href: "/classes/walk",
+    apply: "walk",
+    cycles: [{ no: 1, dates: ["2027-01-02", "2027-01-09", "2027-01-16", "2027-01-23"] }],
+  },
+  {
+    key: "special-intermediate",
+    kind: "special",
+    time: "20:00–22:00",
+    href: "/classes/special-intermediate",
+    apply: "special-intermediate",
+    cycles: [{ no: 1, dates: ["2027-01-04"] }],
+  },
+  // 대회 준비반(커플 전용 8주). 목요일 상급(20:00–21:20)이 끝난 뒤 21:30 에 시작한다.
+  {
+    key: "competition",
+    kind: "special",
+    time: "21:30–23:00",
+    href: "/classes/competition",
+    apply: "competition",
+    cycles: [
+      { no: 1, dates: ["2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28", "2027-02-04", "2027-02-11", "2027-02-18", "2027-02-25"] },
+    ],
+  },
+  {
+    key: "giro",
+    kind: "special",
+    time: "14:30–15:50",
+    href: "/classes/giro",
+    apply: "giro",
+    cycles: [
+      { no: 1, dates: ["2026-11-29", "2026-12-06"] },
+      { no: 1, dates: ["2027-03-07"] },
+    ],
+  },
+
+  // ── 쁘락띠까 ──────────────────────────────────────────────
+  {
+    key: "practica",
+    kind: "practica",
+    time: "16:00–19:00",
+    href: "/classes/practica",
+    apply: "practica",
+    cycles: [
+      {
+        no: 7,
+        season: 19,
+        dates: ["2026-11-01", "2026-11-15", "2026-11-22", "2026-11-29", "2026-12-06", "2026-12-20"],
+      },
+      {
+        no: 1,
+        season: 20,
+        dates: [
+          "2026-12-27", "2027-01-10", "2027-01-17", "2027-01-24", "2027-01-31", "2027-02-14",
+          "2027-02-21", "2027-03-07", "2027-03-14", "2027-03-21", "2027-03-28", "2027-04-04",
+        ],
+      },
+    ],
+  },
+  {
+    // 초급 정규수업(18:10–19:10) 뒤에 이어지는 50분 쁘락띠까. 초급 수업이 있는 토요일마다 함께 넣는다.
+    key: "beginner-practica",
+    kind: "practica",
+    time: "19:10–20:00",
+    href: "/classes/practica",
+    cycles: [
+      {
+        no: null,
+        dates: [
+          "2026-11-07", "2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05",
+          "2027-01-30", "2027-02-06", "2027-02-13", "2027-02-20", "2027-02-27",
+          "2027-03-06", "2027-03-13", "2027-03-20",
+        ],
+      },
+    ],
+  },
+];
+
+/** 하루 또는 여러 날짜에 걸친 행사·해외 일정. end 는 마지막 날(포함). */
+const events = [
+  { key: "tanggueros", kind: "event", date: "2026-11-08", end: "2026-11-08", place: "안단테" },
+  { key: "luminoso", kind: "event", time: "20:00–01:00", date: "2026-12-04", end: "2026-12-04", place: "Andante" },
+  { key: "singapore", kind: "event", date: "2026-12-10", end: "2026-12-14" },
+  // 12/26 (공연)밀롱가 로까 — 20시부터 새벽 2시까지. 끝이 다음 날로 넘어가지만 26일 칸 하나에만 표시한다.
+  { key: "roka", kind: "event", time: "20:00–02:00", date: "2026-12-26", end: "2026-12-26" },
+  { key: "anniversary", kind: "event", date: "2027-03-07", end: "2027-03-07" },
+  { key: "beijing", kind: "event", date: "2027-04-02", end: "2027-04-04" },
+  { key: "pancho", kind: "event", date: "2027-04-06", end: "2027-04-12" },
+];
+
+export const STUDIO = "스튜디오 엘리";
+
+/** 달력에 뿌릴 낱개 일정. 수업은 여기서 dates 를 펴고, 행사는 start~end 로 남긴다. */
+export const calendarEvents = [
+  ...programs.flatMap((program) =>
+    (program.cycles || []).flatMap((cycle) =>
+      cycle.dates.map((date, index) => ({
+        date,
+        end: date,
+        key: program.key,
+        kind: program.kind,
+        time: cycle.time || program.time || null,
+        note: program.note || null,
+        weekNo: cycle.no ? cycle.no + index : null,
+        season: cycle.season ?? program.season ?? null,
+        href: cycle.href || program.href || null,
+        apply: program.apply || null,
+        party: program.party || false,
+        place: program.place || STUDIO,
+        // 새 과정·새 시즌이 처음 열리는 날에만 '개강' 표시를 붙인다.
+        // 가이드 쁘락띠까는 개강 대신 패키지 신청 기간(1~3주차)을 '패키지ON' 으로 보여 준다.
+        opening: program.key !== "practica" && cycle.no === 1 && index === 0,
+        packageOn: program.key === "practica" && cycle.no != null && cycle.no + index <= 3,
+      })),
+    ),
+  ),
+  ...events.map((item) => ({
+    ...item,
+    weekNo: null,
+    season: null,
+    opening: false,
+    packageOn: false,
+  })),
+].sort((a, b) => a.date.localeCompare(b.date) || String(a.time || "").localeCompare(String(b.time || "")));
+
+export function dayOfWeek(iso) {
+  return DOW[new Date(`${iso}T00:00:00`).getDay()];
+}
+
+function shift(iso, days) {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export function monthIndex(year, month) {
+  return year * 12 + (month - 1);
+}
+
+const FIRST = calendarEvents[0].date;
+const LAST = calendarEvents.reduce((latest, event) => (event.end > latest ? event.end : latest), FIRST);
+
+/** 달력이 넘길 수 있는 첫 달·마지막 달 (monthIndex 값). */
+export const firstCalendarMonth = monthIndex(Number(FIRST.slice(0, 4)), Number(FIRST.slice(5, 7)));
+export const lastCalendarMonth = monthIndex(Number(LAST.slice(0, 4)), Number(LAST.slice(5, 7)));
+
+/** 그 과정의 다음 개강 일정. 달력에서 '개강' 표시가 붙은(=한 기수의 첫 회차) 일정 중
+ *  오늘 이후 가장 가까운 것을 돌려주고, 없으면 null 이다.
+ *  수업 상세 페이지의 '다음 수업 미리보기'가 개강 예정일을 여기서 가져간다. */
+export function nextOpening(applyKey, today) {
+  if (!applyKey || !today) return null;
+  return (
+    calendarEvents.find(
+      (event) => event.apply === applyKey && event.opening && event.date >= today,
+    ) || null
+  );
+}
+
+/** 그 과정의 기수(cycle)를 달력 데이터에서 그대로 편다 — 기수마다 첫 회차(개강일)와 회차 날짜들.
+ *  개강 표시(opening)가 붙지 않는 쁘락띠까 시즌도 '시즌 시작일'로 잡히도록
+ *  여기서는 opening 플래그를 보지 않고 cycle 의 첫 날짜를 쓴다.
+ *  apply 키가 같은 프로그램이 여럿일 수 있어(예: 초급 정규반 beginner-3·beginner-4) 날짜순으로 합친다. */
+function programCycles(applyKey) {
+  return programs
+    .filter((program) => (program.apply || program.key) === applyKey)
+    .flatMap((program) =>
+      (program.cycles || []).map((cycle) => ({
+        start: cycle.dates[0],
+        end: cycle.dates[cycle.dates.length - 1],
+        dates: cycle.dates,
+        time: cycle.time || program.time || null,
+        no: cycle.no,
+        season: cycle.season ?? program.season ?? null,
+      })),
+    )
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+/** 그 과정의 다음 기수 — 오늘(당일 포함) 이후에 시작하는 첫 기수.
+ *  after 를 주면 그 날(지금 기수의 마지막 수업)보다 뒤에 시작하는 기수만 고른다 —
+ *  달력에 지금 기수의 이어지는 회차(예: 6주차)가 따로 적혀 있어도 다음 기수로 잘못 잡지 않게.
+ *  수업 상세의 '개강일'이 3주차 뒤에 자동으로 넘어갈 때, 그리고 아직 기수가 없는 과정이
+ *  다음 개강일을 보여 줄 때 쓴다. 달력에 다음 기수가 없으면 null 이다(화면은 '추후 공지 · 준비중'). */
+export function nextCohortFromCalendar(applyKey, today, after = null) {
+  if (!applyKey || !today) return null;
+  return (
+    programCycles(applyKey).find(
+      (cycle) => cycle.start >= today && (!after || cycle.start > after),
+    ) || null
+  );
+}
+
+/** 그 과정의 개강 일정 가운데 기준일 '뒤'의 첫 개강(기준일 당일은 뺀다).
+ *  다음 기수를 이미 공지해 메인 상세가 그 기수로 바뀐 과정에서, '다음 수업 미리보기'가
+ *  그다음(다다음) 기수의 개강 예정일을 잡을 때 쓴다 — lib/curriculum.js 의 resolveCourse. */
+export function openingAfter(applyKey, iso) {
+  if (!applyKey || !iso) return null;
+  return (
+    calendarEvents.find(
+      (event) => event.apply === applyKey && event.opening && event.date > iso,
+    ) || null
+  );
+}
+
+/** 그 달에 걸린 일정. 여러 날 행사는 걸친 날마다 한 줄씩 나오고, 첫날에만 이름을 단다. */
+export function monthEvents(year, month) {
+  const head = `${year}-${String(month).padStart(2, "0")}-01`;
+  const tail = `${year}-${String(month).padStart(2, "0")}-${String(new Date(year, month, 0).getDate()).padStart(2, "0")}`;
+  const out = [];
+  calendarEvents.forEach((event) => {
+    if (event.end < head || event.date > tail) return;
+    let date = event.date < head ? head : event.date;
+    const end = event.end > tail ? tail : event.end;
+    for (let guard = 0; guard < 62; guard += 1) {
+      out.push({
+        ...event,
+        date,
+        dow: dayOfWeek(date),
+        from: event.date,
+        to: event.end,
+        spanStart: date === event.date,
+        spanEnd: date === event.end,
+      });
+      if (date >= end) break;
+      date = shift(date, 1);
+    }
+  });
+  return out.sort((a, b) => a.date.localeCompare(b.date) || String(a.time || "").localeCompare(String(b.time || "")));
+}

@@ -1,0 +1,342 @@
+{
+  "pc": {
+    "errors": [],
+    "m": {
+      "src": "/techtree-v2.webp",
+      "natural": [
+        2400,
+        1275
+      ],
+      "h2": "Bailamos Tango 수업 과정 한눈에 보기",
+      "lead": "초급부터 상급까지, 단계마다 무엇을 배우고 어디로 이어지는지 한눈에 보세요.",
+      "spots": [
+        {
+          "href": "/classes/intensive",
+          "left": 19.12,
+          "top": 17.18,
+          "width": 37.5,
+          "label": "인텐시브 · 내용보기"
+        },
+        {
+          "href": "/classes/beginner",
+          "left": 3.29,
+          "top": 36.94,
+          "width": 12.92,
+          "label": "초급 · 내용보기"
+        },
+        {
+          "href": "/classes/beginner-intermediate",
+          "left": 18.87,
+          "top": 36.94,
+          "width": 12.92,
+          "label": "초중급 · 내용보기"
+        },
+        {
+          "href": "/classes/intermediate",
+          "left": 34.46,
+          "top": 36.94,
+          "width": 12.92,
+          "label": "중급 · 내용보기"
+        },
+        {
+          "href": "/classes/upper-intermediate",
+          "left": 59.54,
+          "top": 36.94,
+          "width": 12.92,
+          "label": "중상급 · 내용보기"
+        },
+        {
+          "href": "/classes/advanced",
+          "left": 83.79,
+          "top": 36.94,
+          "width": 12.92,
+          "label": "상급 · 내용보기"
+        },
+        {
+          "href": "/classes/walk",
+          "left": 4.54,
+          "top": 56.39,
+          "width": 10.42,
+          "label": "초급 트레이닝 특강(Caminata, Abrazo) · 내용보기"
+        },
+        {
+          "href": "/classes/ocho",
+          "left": 20.12,
+          "top": 56.39,
+          "width": 10.42,
+          "label": "초중급 트레이닝 특강(Eje, Pivot, Ocho) · 내용보기"
+        },
+        {
+          "href": "/classes/special-intermediate",
+          "left": 35.71,
+          "top": 56.39,
+          "width": 10.42,
+          "label": "중급 특강 · 내용보기"
+        },
+        {
+          "href": "/classes/giro",
+          "left": 59.96,
+          "top": 56.39,
+          "width": 12.08,
+          "label": "중상급 특강 · 내용보기"
+        },
+        {
+          "href": "/classes/special-advanced",
+          "left": 84.21,
+          "top": 56.39,
+          "width": 12.08,
+          "label": "상급 특강 · 내용보기"
+        },
+        {
+          "href": "/classes/milonga",
+          "left": 7.5,
+          "top": 77.25,
+          "width": 20,
+          "label": "밀롱가 특강 · 내용보기"
+        },
+        {
+          "href": "/classes/vals",
+          "left": 38.75,
+          "top": 77.25,
+          "width": 19.17,
+          "label": "발스 특강 · 내용보기"
+        },
+        {
+          "href": "/classes/competition",
+          "left": 73.33,
+          "top": 77.25,
+          "width": 23.75,
+          "label": "대회 준비반 · 내용보기"
+        }
+      ]
+    },
+    "clicks": {
+      "/classes/intensive": {
+        "url": "/classes/intensive",
+        "heading": "인텐시브"
+      },
+      "/classes/beginner": {
+        "url": "/classes/beginner",
+        "heading": "초급"
+      },
+      "/classes/beginner-intermediate": {
+        "url": "/classes/beginner-intermediate",
+        "heading": "초중급"
+      },
+      "/classes/intermediate": {
+        "url": "/classes/intermediate",
+        "heading": "중급"
+      },
+      "/classes/upper-intermediate": {
+        "url": "/classes/upper-intermediate",
+        "heading": "중상급"
+      },
+      "/classes/advanced": {
+        "url": "/classes/advanced",
+        "heading": "상급"
+      },
+      "/classes/walk": {
+        "url": "/classes/walk",
+        "heading": "초급 트레이닝 특강 Caminata, Abrazo"
+      },
+      "/classes/ocho": {
+        "url": "/classes/ocho",
+        "heading": "초중급 트레이닝 특강 Eje, Pivot, Ocho"
+      },
+      "/classes/special-intermediate": {
+        "url": "/classes/special-intermediate",
+        "heading": "중급 특강"
+      },
+      "/classes/giro": {
+        "url": "/classes/giro",
+        "heading": "중상급 특강"
+      },
+      "/classes/special-advanced": {
+        "url": "/classes/special-advanced",
+        "heading": "상급 특강"
+      },
+      "/classes/milonga": {
+        "url": "/classes/milonga",
+        "heading": "밀롱가 특강"
+      },
+      "/classes/vals": {
+        "url": "/classes/vals",
+        "heading": "발스 특강"
+      },
+      "/classes/competition": {
+        "url": "/classes/competition",
+        "heading": "대회 준비반"
+      }
+    }
+  },
+  "mobile": {
+    "errors": [],
+    "m": {
+      "src": "/techtree-v2-mobile.webp",
+      "natural": [
+        1080,
+        1920
+      ],
+      "h2": "Bailamos Tango 수업 과정 한눈에 보기",
+      "lead": "초급부터 상급까지, 단계마다 무엇을 배우고 어디로 이어지는지 한눈에 보세요.",
+      "spots": [
+        {
+          "href": "/classes/intensive",
+          "left": 4.44,
+          "top": 10.21,
+          "width": 91.11,
+          "label": "인텐시브 · 내용보기"
+        },
+        {
+          "href": "/classes/beginner",
+          "left": 17.59,
+          "top": 19.06,
+          "width": 39.07,
+          "label": "초급 · 내용보기"
+        },
+        {
+          "href": "/classes/beginner-intermediate",
+          "left": 17.59,
+          "top": 28.23,
+          "width": 39.07,
+          "label": "초중급 · 내용보기"
+        },
+        {
+          "href": "/classes/intermediate",
+          "left": 17.59,
+          "top": 37.39,
+          "width": 39.07,
+          "label": "중급 · 내용보기"
+        },
+        {
+          "href": "/classes/upper-intermediate",
+          "left": 17.59,
+          "top": 49.79,
+          "width": 39.07,
+          "label": "중상급 · 내용보기"
+        },
+        {
+          "href": "/classes/advanced",
+          "left": 17.59,
+          "top": 64.17,
+          "width": 39.07,
+          "label": "상급 · 내용보기"
+        },
+        {
+          "href": "/classes/walk",
+          "left": 62.22,
+          "top": 19.06,
+          "width": 31.48,
+          "label": "초급 트레이닝 특강(Caminata, Abrazo) · 내용보기"
+        },
+        {
+          "href": "/classes/ocho",
+          "left": 62.22,
+          "top": 28.23,
+          "width": 31.48,
+          "label": "초중급 트레이닝 특강(Eje, Pivot, Ocho) · 내용보기"
+        },
+        {
+          "href": "/classes/special-intermediate",
+          "left": 62.22,
+          "top": 37.39,
+          "width": 31.48,
+          "label": "중급 특강 · 내용보기"
+        },
+        {
+          "href": "/classes/giro",
+          "left": 62.22,
+          "top": 49.79,
+          "width": 31.48,
+          "label": "중상급 특강 · 내용보기"
+        },
+        {
+          "href": "/classes/special-advanced",
+          "left": 62.22,
+          "top": 64.17,
+          "width": 31.48,
+          "label": "상급 특강 · 내용보기"
+        },
+        {
+          "href": "/classes/milonga",
+          "left": 4.44,
+          "top": 75.62,
+          "width": 43.7,
+          "label": "밀롱가 특강 · 내용보기"
+        },
+        {
+          "href": "/classes/vals",
+          "left": 51.11,
+          "top": 75.62,
+          "width": 44.44,
+          "label": "발스 특강 · 내용보기"
+        },
+        {
+          "href": "/classes/competition",
+          "left": 4.44,
+          "top": 84.37,
+          "width": 91.11,
+          "label": "대회 준비반 · 내용보기"
+        }
+      ]
+    },
+    "clicks": {
+      "/classes/intensive": {
+        "url": "/classes/intensive",
+        "heading": "인텐시브"
+      },
+      "/classes/beginner": {
+        "url": "/classes/beginner",
+        "heading": "초급"
+      },
+      "/classes/beginner-intermediate": {
+        "url": "/classes/beginner-intermediate",
+        "heading": "초중급"
+      },
+      "/classes/intermediate": {
+        "url": "/classes/intermediate",
+        "heading": "중급"
+      },
+      "/classes/upper-intermediate": {
+        "url": "/classes/upper-intermediate",
+        "heading": "중상급"
+      },
+      "/classes/advanced": {
+        "url": "/classes/advanced",
+        "heading": "상급"
+      },
+      "/classes/walk": {
+        "url": "/classes/walk",
+        "heading": "초급 트레이닝 특강 Caminata, Abrazo"
+      },
+      "/classes/ocho": {
+        "url": "/classes/ocho",
+        "heading": "초중급 트레이닝 특강 Eje, Pivot, Ocho"
+      },
+      "/classes/special-intermediate": {
+        "url": "/classes/special-intermediate",
+        "heading": "중급 특강"
+      },
+      "/classes/giro": {
+        "url": "/classes/giro",
+        "heading": "중상급 특강"
+      },
+      "/classes/special-advanced": {
+        "url": "/classes/special-advanced",
+        "heading": "상급 특강"
+      },
+      "/classes/milonga": {
+        "url": "/classes/milonga",
+        "heading": "밀롱가 특강"
+      },
+      "/classes/vals": {
+        "url": "/classes/vals",
+        "heading": "발스 특강"
+      },
+      "/classes/competition": {
+        "url": "/classes/competition",
+        "heading": "대회 준비반"
+      }
+    }
+  }
+}

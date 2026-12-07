@@ -1,0 +1,56 @@
+
+> elly-curriculum@0.1.0 build
+> next build
+
+▲ Next.js 16.2.6 (Turbopack)
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 12.4s
+  Running TypeScript ...
+  Finished TypeScript in 239ms ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/59) ...
+  Generating static pages using 1 worker (14/59) 
+  Generating static pages using 1 worker (29/59) 
+  Generating static pages using 1 worker (44/59) 
+✓ Generating static pages using 1 worker (59/59) in 2.5s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ○ /admin
+├ ƒ /api/admin/login
+├ ƒ /api/admin/logout
+├ ƒ /api/admin/rows
+├ ƒ /api/apply
+├ ƒ /api/blog
+├ ƒ /apply
+├ ○ /argentine-tango
+├ ○ /blog
+├ ● /blog/[slug]
+│ ├ /blog/2026-12-02-intensive-season10-week5
+│ ├ /blog/2026-11-30-guide-practica-volcada
+│ ├ /blog/2026-11-30-upper-intermediate-giro-w1
+│ └ [+10 more paths]
+├ ƒ /classes/[id]
+├ ƒ /classes/[id]/ongoing
+├ ƒ /classes/practica
+├ ○ /icon.png
+├ ○ /robots.txt
+├ ○ /sitemap.xml
+├ ○ /teachers
+└ ● /teachers/[id]
+  ├ /teachers/jiwoon
+  └ /teachers/elly
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+npm notice
+npm notice New major version of npm available! 10.9.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
