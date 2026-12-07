@@ -2326,18 +2326,15 @@ a.inquire-btn { text-decoration: none; }
 .inmu-steps p { margin: 5px 0 0; color: #4a423d; font-size: calc(14px * var(--ts, 1)); line-height: 1.72; word-break: keep-all; overflow-wrap: anywhere; }
 /* 01 '자리 잡기' 글줄 안의 [예약] — 문장 흐름을 깨지 않는 작은 딥 레드 칩, 누르면 샤인 님 메신저로(2026-12-08). */
 .inmu-guide-chip {
-  display: inline-block;
-  margin: 0 2px;
-  padding: 0 6px;
+  display: inline;
+  padding: 1.5px 5px;
   border: 1px solid #7e1119;
   background: #7e1119;
   color: #fff8ee;
   font-size: 0.95em;
-  line-height: 1.5;
   letter-spacing: 0.02em;
   text-decoration: none;
   white-space: nowrap;
-  vertical-align: baseline;
 }
 .inmu-guide-chip:hover { background: #94202a; border-color: #94202a; text-decoration: none; color: #fff8ee; }
 .inmu-figure { margin: 0; }
