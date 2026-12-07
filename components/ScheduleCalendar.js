@@ -11,7 +11,7 @@ import {
   monthIndex,
 } from "@/lib/calendar";
 import { applyHref } from "@/lib/apply";
-import { calMain, calName, practicaName, weekNote } from "@/lib/i18n";
+import { calMain, calName, calPlace, practicaName, weekNote } from "@/lib/i18n";
 
 const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES" };
 
@@ -82,7 +82,7 @@ function DayDetail({ lang, t, date, items, onClose }) {
                     ? t("calPeriod")(shortDate(item.from), shortDate(item.to))
                     : null}
                   {item.from !== item.to && item.place ? " · " : null}
-                  {item.place}
+                  {calPlace(item.place, lang)}
                 </p>
                 {item.key !== "beginner-practica" && (item.href || item.apply) ? (
                   <div className="cal-item-links">
