@@ -9,7 +9,7 @@ import { useI18n } from "@/components/Language";
 import ScheduleCalendar from "@/components/ScheduleCalendar";
 import TechTreeMap from "@/components/TechTreeMap";
 import { classes } from "@/lib/curriculum";
-import { isApplyClosed } from "@/lib/apply";
+import { isApplyClosed, monthDay, noticeCourses } from "@/lib/apply";
 import { dayName, localizeCourse } from "@/lib/i18n";
 import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
 
@@ -280,11 +280,36 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes, tod
   );
 }
 
-/** 홈 상단 공지: 지금 모집중인 과정을 글로 보여주고, 누르면 그 과정의 신청 폼으로 바로 간다. */
-function OpenNotice({ lang }) {
+/** 공지 한 줄의 둘째 줄 — 요일·시간(특강은 부제) · 기간 · 개강일.
+ *  인텐시브는 개강일 대신 '진행중 N주차 · 8주차까지 신청'을 보여 준다(8주차가 지나면 목록에서 빠진다). */
+function noticeLine(item, course, lang, t) {
+  const parts = [];
+  if (course.track === "special") {
+    const special = t("specialSubs")[course.id];
+    if (special) parts.push(special);
+  } else if (course.day && course.time) {
+    parts.push(`${dayName(lang, course.day)} ${course.time}`);
+  }
+  if (course.id === "intensive") {
+    parts.push(item.week > 0 ? t("noticeIntensive")(item.week) : t("stairIntensive"));
+  } else {
+    if (!course.track || course.track !== "special") {
+      if (course.weeks?.length === 8) parts.push(t("weeksOf")(8));
+    }
+    const md = item.opening ? monthDay(item.opening) : "";
+    if (md) parts.push(t("noticeOpening")(md));
+  }
+  return parts.filter(Boolean).join(" · ");
+}
+
+/** 홈 상단 공지: 지금 신청이 열린 과정을 개강일 순으로 보여 주고, 누르면 그 과정의 신청 폼으로 바로 간다.
+ *  2026-12-07 지운 님 지시 — 신청 받는 수업만 올리고(모집중), 준비중인 수업은 빠진다.
+ *  먼저 개강하는 수업이 위로 오고, 인텐시브는 그 뒤에 8주차까지 신청이 열려 있는 동안만 오른다.
+ *  줄을 세우는 일은 lib/apply.js 의 noticeCourses 가 맡으므로 상태·개강일·주차가 바뀌면 저절로 따라간다. */
+function OpenNotice({ lang, today }) {
   const { t } = useI18n();
   const { openContact } = useContactDialog();
-  const open = classes.filter((course) => course.status === "open" && applyHref(course.id));
+  const open = noticeCourses(today);
   return (
     <section className="open-notice" aria-label={t("noticeTitle")}>
       <p className="open-notice-title">
@@ -294,16 +319,8 @@ function OpenNotice({ lang }) {
       <ul>
         {open.length ? (
           open.map((item) => {
-            const course = localizeCourse(item, lang);
-            const sub =
-              course.track === "special"
-                ? t("specialSubs")[course.id]
-                : [
-                    course.day ? `${dayName(lang, course.day)} ${course.time}` : "",
-                    course.weeks?.length === 8 ? t("weeksOf")(8) : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ");
+            const course = localizeCourse(item.course, lang);
+            const sub = noticeLine(item, course, lang, t);
             return (
               <li key={course.id}>
                 <Link href={applyHref(course.id)} className="open-notice-row">
@@ -313,7 +330,9 @@ function OpenNotice({ lang }) {
                     </b>
                     {sub ? <em>{sub}</em> : null}
                   </span>
-                  <span className="open-notice-go">{t("noticeApply")} ›</span>
+                  <span className="open-notice-go">
+                    <span className="open-notice-go-label">{t("noticeApply")}&nbsp;</span>›
+                  </span>
                 </Link>
               </li>
             );
@@ -389,7 +408,7 @@ export default function HomePage({ dateQuery, latestPost, today }) {
         </div>
       </section>
 
-      <OpenNotice lang={lang} />
+      <OpenNotice lang={lang} today={today} />
 
       <section className="section" id="week">
         <div className="section-head">

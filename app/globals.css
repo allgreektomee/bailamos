@@ -742,6 +742,16 @@ html[lang="ko"] .hero-invite { word-break: keep-all; }
 .open-notice-none { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; text-align: left; cursor: pointer; }
 .open-notice-none .open-notice-text { display: block; white-space: pre-line; line-height: 1.55; color: var(--muted); }
 .open-notice-go { flex: none; font-size: calc(12.5px * var(--ts, 1)); font-weight: 500; color: var(--muted); white-space: nowrap; }
+/* 좁은 화면: 과정 이름과 요일·개강일을 한 줄에 욱여넣지 않고 위아래로 나란히 둔다(줄마다 모양이 달라지지 않게). */
+@media (max-width: 640px) {
+  .open-notice-row { align-items: flex-start; }
+  .open-notice-text { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .open-notice-go { padding-top: 1px; }
+}
+/* 아주 좁은 화면: 줄마다 되풀이되는 '수업 신청' 글자는 감추고 화살표만 남겨 요일·개강일이 한 줄에 들어가게 한다. */
+@media (max-width: 420px) {
+  .open-notice-go-label { display: none; }
+}
 
 .section { max-width: 1080px; margin: 0 auto; padding: 40px 20px 4px; }
 .section-head { text-align: center; }
