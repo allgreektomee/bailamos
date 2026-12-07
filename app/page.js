@@ -1,5 +1,6 @@
 import HomePage from "@/components/HomePage";
 import { getLatestPost } from "@/lib/blog";
+import { resolveToday } from "@/lib/curriculum";
 
 export default async function Page({ searchParams }) {
   const { date } = await searchParams;
@@ -9,5 +10,5 @@ export default async function Page({ searchParams }) {
   // 가장 최근 블로그 글 하나 (주간일정과 문의 사이에 보여 준다)
   const latest = await getLatestPost();
 
-  return <HomePage dateQuery={dateQuery} latestPost={latest} />;
+  return <HomePage dateQuery={dateQuery} latestPost={latest} today={resolveToday(raw)} />;
 }

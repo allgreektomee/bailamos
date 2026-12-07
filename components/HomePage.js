@@ -15,11 +15,11 @@ import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
 
 /** 수업 박스 아래 두 칸: 왼쪽 '내용보기'는 상세 페이지, 오른쪽 '바로신청'은 신청서로 간다.
  *  신청서가 없는 과정(개인레슨)은 '바로신청'을 그리지 않는다. 모바일에서도 이 버튼으로 상세·신청을 누른다. */
-function CourseActions({ detailHref, courseId }) {
+function CourseActions({ detailHref, courseId, today }) {
   const { t } = useI18n();
   const apply = applyHref(courseId);
   // 준비중 과정이나 신청 기간이 지난 과정은 '바로신청'을 잠근다(2026-12-07 지운 님 지시).
-  const closed = isApplyClosed(courseId);
+  const closed = isApplyClosed(courseId, today);
   return (
     <div className="course-actions">
       <Link href={detailHref} className="course-btn course-btn-detail">
@@ -91,7 +91,7 @@ function StepMark({ id, level }) {
 }
 const STAIRS = ["beginner", "beginner-intermediate", "intermediate", "upper-intermediate", "advanced"];
 
-function Stairs({ items, dateQuery, lang }) {
+function Stairs({ items, dateQuery, lang, today }) {
   const { t } = useI18n();
   const byId = (id) => {
     const found = items.find((item) => item.id === id);
@@ -130,7 +130,7 @@ function Stairs({ items, dateQuery, lang }) {
                   {sub ? <span className="stair-sub">{sub}</span> : null}
                   <span className="stair-lead">{t("stairLeads")[id]}</span>
                 </Link>
-                <CourseActions detailHref={href(course)} courseId={course.id} />
+                <CourseActions detailHref={href(course)} courseId={course.id} today={today} />
               </div>
             </li>
           );
@@ -173,7 +173,7 @@ function Stairs({ items, dateQuery, lang }) {
 }
 
 /** 모바일 특강: 정규 수업처럼 2칸 박스. 맨 위 줄: 단계(장미 · 올레벨, 왼쪽) + 상태(진행중·모집중·준비중, 오른쪽). */
-function SpecialBoxes({ items, dateQuery, lang }) {
+function SpecialBoxes({ items, dateQuery, lang, today }) {
   const { t } = useI18n();
   return (
     <div className="stairs stairs-specials">
@@ -197,7 +197,7 @@ function SpecialBoxes({ items, dateQuery, lang }) {
                   <span className="stair-sub">{t("specialSubs")[course.id]}</span>
                   <span className="stair-lead">{t("specialLeads")[course.id]}</span>
                 </Link>
-                <CourseActions detailHref={`/classes/${course.id}${dateQuery}`} courseId={course.id} />
+                <CourseActions detailHref={`/classes/${course.id}${dateQuery}`} courseId={course.id} today={today} />
               </div>
             </li>
           );
@@ -208,7 +208,7 @@ function SpecialBoxes({ items, dateQuery, lang }) {
 }
 
 /** 모바일에서는 cover 한 장을 깔고, 아래에 강좌를 한 줄씩 모아서 한눈에 보여 준다. (PC 는 기존 카드) */
-function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes }) {
+function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes, today }) {
   const { t } = useI18n();
   return (
     <>
@@ -217,8 +217,8 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes }) {
         <img src={cover.src} alt="" style={{ objectPosition: cover.position || "center" }} />
       </div>
     ) : null}
-    {columns === 3 ? <Stairs items={items} dateQuery={dateQuery} lang={lang} /> : null}
-    {boxes ? <SpecialBoxes items={items} dateQuery={dateQuery} lang={lang} /> : null}
+    {columns === 3 ? <Stairs items={items} dateQuery={dateQuery} lang={lang} today={today} /> : null}
+    {boxes ? <SpecialBoxes items={items} dateQuery={dateQuery} lang={lang} today={today} /> : null}
     <ul className={columns === 3 ? "course-grid course-grid-3" : boxes ? "course-grid course-grid-boxes" : "course-grid"}>
       {items.map((item, index) => {
         const course = localizeCourse(item, lang);
@@ -267,7 +267,7 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes }) {
                 <Link href={detailHref} className="course-card-main">
                   {body}
                 </Link>
-                <CourseActions detailHref={detailHref} courseId={course.id} />
+                <CourseActions detailHref={detailHref} courseId={course.id} today={today} />
               </article>
             )}
           </li>
@@ -351,7 +351,7 @@ function PostCard({ post }) {
   );
 }
 
-export default function HomePage({ dateQuery, latestPost }) {
+export default function HomePage({ dateQuery, latestPost, today }) {
   const { lang, t } = useI18n();
   const regular = classes.filter((course) => course.track !== "special");
   const specials = classes.filter((course) => course.track === "special");
@@ -414,7 +414,7 @@ export default function HomePage({ dateQuery, latestPost }) {
         <p className="section-lead">{t("coursesLead")}</p>
         {/* 정규수업 섹션 맨 위: 초급→상급 다섯 단계와 가지·패스트트랙을 한 눈에 보는 로드맵 */}
         <TechTree variant="home" dateQuery={dateQuery} />
-        <CourseList items={regular} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} />
+        <CourseList items={regular} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} today={today} />
       </section>
 
       <section className="section" id="specials">
@@ -424,7 +424,7 @@ export default function HomePage({ dateQuery, latestPost }) {
           <i />
         </div>
         <p className="section-lead">{t("specialsLead")}</p>
-        <CourseList items={specials} kicker={t("specials")} dateQuery={dateQuery} lang={lang} boxes cover={{ src: "/photos/elly-floral.jpg", position: "center 30%" }} />
+        <CourseList items={specials} kicker={t("specials")} dateQuery={dateQuery} lang={lang} boxes cover={{ src: "/photos/elly-floral.jpg", position: "center 30%" }} today={today} />
       </section>
 
       <section className="section" id="teachers">
