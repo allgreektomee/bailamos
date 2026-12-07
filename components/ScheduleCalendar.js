@@ -431,9 +431,10 @@ function MonthView({ lang, t, today }) {
         </ul>
         <div className="cal-places">
           <p className="cal-studio">{t("calStudio")}</p>
-          {/* 인무땅은 오나다에서 연다 — 수업 장소와 헷갈리지 않게 빨간 배지로 갈라 둔다. */}
+          {/* 인무땅은 오나다에서 연다 — 수업 장소와 헷갈리지 않게 범례와 같은 빨간 점으로 갈라 둔다. */}
           <p className="cal-milonga">
-            <span className="cal-milonga-tag">{t("calMilongaPlaceLabel")}</span>
+            <span className="cal-milonga-dot" aria-hidden="true" />
+            <span className="cal-milonga-name">{t("calMilongaPlaceLabel")}</span>
             <span className="cal-milonga-place">{t("calMilongaPlace")}</span>
           </p>
         </div>

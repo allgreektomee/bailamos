@@ -3127,20 +3127,11 @@ fieldset.apply-field { display: block; }
 .cal-legend i.event { background: #ea7a1e; }
 .cal-studio { margin: 0; color: #8b819c; font-size: calc(11.5px * var(--ts, 1)); letter-spacing: 0.01em; }
 /* 달력 아래 주소 두 곳 — 수업 장소(스튜디오 엘리)와 인무땅 장소(오나다)를 한 줄에 두되,
-   오나다는 빨간 배지로 갈라 한눈에 다른 곳임을 알게 한다. */
+   인무땅은 범례의 밀롱가 색과 같은 빨간 점을 글자 앞에 두어 한눈에 다른 곳임을 알게 한다. */
 .cal-places { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 22px; }
-.cal-milonga { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; margin: 0; }
-.cal-milonga-tag {
-  flex: none;
-  padding: 2px 7px 3px;
-  border-radius: 6px;
-  background: #dc2127;
-  color: #fff;
-  font-size: calc(10px * var(--ts, 1));
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
+.cal-milonga { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
+.cal-milonga-dot { flex: none; width: 10px; height: 10px; border-radius: 4px; background: #dc2127; }
+.cal-milonga-name { color: #5f5674; font-size: calc(11.5px * var(--ts, 1)); font-weight: 600; letter-spacing: 0.01em; }
 .cal-milonga-place { color: #8b819c; font-size: calc(11.5px * var(--ts, 1)); letter-spacing: 0.01em; }
 
 /* 좁은 화면: 칸에도 일정 이름을 글자로 보여 주고, 날짜를 눌러 아래 패널에서 전체 내용을 본다. */
@@ -3197,7 +3188,8 @@ fieldset.apply-field { display: block; }
   /* 좁은 화면: 두 주소가 나란히 붙어 깨지지 않게 위아래로 나눠 놓는다. */
   .cal-places { display: grid; gap: 6px; width: 100%; }
   .cal-milonga-place { font-size: calc(10.5px * var(--ts, 1)); }
-  .cal-milonga-tag { font-size: calc(9.5px * var(--ts, 1)); }
+  .cal-milonga-name { font-size: calc(10.5px * var(--ts, 1)); }
+  .cal-milonga-dot { width: 9px; height: 9px; border-radius: 3px; }
 }
 
 /* 블로그 (content/blog/*.md) */
