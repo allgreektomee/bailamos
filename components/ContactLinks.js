@@ -76,6 +76,25 @@ function BrandIcon({ name }) {
       </svg>
     );
   }
+  if (name === "x") {
+    return (
+      <svg {...common}>
+        <path
+          fill="#000"
+          d="M17.53 3h3.1l-6.77 7.74L21.9 21h-6.23l-4.88-6.38L5.2 21H2.1l7.24-8.28L2.1 3h6.39l4.41 5.83L17.53 3zm-1.09 16.13h1.72L7.63 4.78H5.79l10.65 14.35z"
+        />
+      </svg>
+    );
+  }
+  if (name === "tistory") {
+    return (
+      <svg {...common}>
+        <rect x="3" y="3" width="18" height="18" rx="4" fill="#FF5A4A" />
+        <path fill="#fff" d="M6.8 7.6h8.2v2.2h-3v6.6H9.8V9.8H6.8z" />
+        <circle cx="17.1" cy="8.7" r="1.4" fill="#fff" />
+      </svg>
+    );
+  }
   if (name === "google") {
     return (
       <svg {...common}>

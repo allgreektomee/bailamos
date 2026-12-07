@@ -385,11 +385,14 @@ function PostCard({ post }) {
   return (
     <>
       {post.cover ? (
+        // 네이버 RSS 썸네일(blogthumb.pstatic.net)은 다른 사이트 주소를 referer 로 보내면 403 으로 막는다.
+        // 홈 카드에서도 사진이 뜨도록 referrer 를 보내지 않는다.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={post.cover}
           alt=""
           loading="lazy"
+          referrerPolicy="no-referrer"
           style={post.coverPos ? { objectPosition: post.coverPos } : undefined}
         />
       ) : null}
