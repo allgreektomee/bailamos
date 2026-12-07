@@ -1732,6 +1732,26 @@ a.inquire-btn { text-decoration: none; }
   text-decoration: none;
 }
 .gather-card .gather-apply:hover { border-color: var(--accent); text-decoration: none; }
+/* 쁘락띠까 카드: 어디를 눌러도 상세 페이지로 간다(stretched link).
+   카드 전체를 덮는 빈 링크를 깔고 비디오·'패키지 안내'는 그 위에 올려 원래 기능을 살린다. */
+.gather-card.is-linked {
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.gather-card.is-linked:hover { border-color: var(--accent); box-shadow: 0 8px 22px rgba(74, 67, 62, 0.07); }
+.gather-card .gather-card-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  margin: 0;
+  padding: 0;
+  text-decoration: none;
+}
+.gather-card .gather-card-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.gather-card.is-linked .gather-apply,
+.gather-card.is-linked .gather-video { position: relative; z-index: 2; }
 .contact-pop {
   position: fixed;
   inset: 0;
@@ -2062,7 +2082,7 @@ a.inquire-btn { text-decoration: none; }
 }
 .gather-card .gather-hours { color: var(--ink); }
 .gather-copy { white-space: pre-line; }
-.gather-pass { text-align: right; }
+.gather-pass { white-space: pre-line; text-align: right; }
 .gather-video {
   display: block;
   width: 100%;

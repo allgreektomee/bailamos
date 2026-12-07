@@ -518,7 +518,14 @@ export default function HomePage({ dateQuery, latestPost, today }) {
         </div>
         <p className="section-lead">{t("gatherLead")}</p>
         <ul className="gather-grid">
-          <li className="gather-card" id="practica">
+          <li className="gather-card is-linked" id="practica">
+            {/* 쁘락띠까 카드는 어디를 눌러도 상세로 간다. 카드 전체를 덮는 링크를 깔고,
+                비디오와 '패키지 안내'는 그 위로 올려 제 기능을 그대로 쓰게 한다. */}
+            <Link
+              href={`/classes/practica${dateQuery}`}
+              className="gather-card-link"
+              aria-label={t("practicaName")}
+            />
             <div className="gather-title">
               <h3>{t("practicaName")}</h3>
               <a className="gather-apply" href={`/classes/practica${dateQuery}`}>
