@@ -249,7 +249,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       position: item.imagePosition || "center",
       kicker: `${String(index + 1).padStart(2, "0")} · ${raw.track === "special" ? t("specials") : t("regular")}`,
       name: item.name,
-      opening: raw.private ? "" : opening ? t("openingOn")(longDate(lang, opening)) : t("openingTbd"),
+      opening: raw.private ? "" : opening ? t("openingOn")(longDate(lang, opening)) : t(item.openingSoon ? "openingSoon" : "openingTbd"),
       // 8주 고정 일정인 특강(대회 준비반)은 요일·시간을 카드에 같이 보여 준다.
       when: item.day && (raw.track !== "special" || raw.showWhen) ? `${dayName(lang, item.day)} ${item.time}` : "",
       lead: item.lead,

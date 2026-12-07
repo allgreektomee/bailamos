@@ -150,7 +150,7 @@ function WeekList({ course, weekUnit }) {
 //   · preview.opening : 진행 중 기수 페이지에서 '공지된 다음 기수'의 개강일
 //   · preview.after   : 메인 상세가 다음 기수로 바뀐 뒤, 그 뒤 첫 개강(= 다다음 기수)
 //   · preview.pending : 다다음 기수 커리큘럼이 아직 없음 → '커리큘럼은 준비 중입니다'
-function NextPreview({ preview, today, action }) {
+function NextPreview({ preview, today, action, openingSoon }) {
   const { lang, t } = useI18n();
   const [open, setOpen] = useState(false);
   const opening = preview.opening
@@ -192,7 +192,7 @@ function NextPreview({ preview, today, action }) {
               <dd>
                 {opening
                   ? `${longDate(lang, opening.date)}${opening.time ? ` ${opening.time}` : ""}`
-                  : t("nextTbd")}
+                  : t(openingSoon ? "openingSoon" : "nextTbd")}
               </dd>
               <dt>📋 {t("curriculum")}</dt>
               <dd>{pending ? t("nextPending") : changed ? t("nextChanged") : t("nextSame")}</dd>
@@ -279,7 +279,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
         <>
           <dt className="opening-label">{t("openingDate")}</dt>
           <dd className="opening-date">
-            {opening ? t("openingOn")(longDate(lang, opening)) : t("openingTbd")}
+            {opening ? t("openingOn")(longDate(lang, opening)) : t(course.openingSoon ? "openingSoon" : "openingTbd")}
           </dd>
         </>
       ) : null}
@@ -353,6 +353,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           <NextPreview
             preview={preview}
             today={today}
+            openingSoon={Boolean(course.openingSoon)}
             action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable} /> : null}
           />
         ) : null}

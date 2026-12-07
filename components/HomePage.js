@@ -67,10 +67,12 @@ function HeroBrand({ text }) {
   );
 }
 
-function StatusTag({ status }) {
+/** 상태 배지. 개강일이 아직 없는 과정(openingSoon)은 '준비중' 대신 '개강 예정'으로 보여 준다. */
+function StatusTag({ status, openingSoon }) {
   const { t } = useI18n();
   if (!status) return null;
-  return <span className={`stair-status stair-status-${status}`}>{t("statusLabels")[status]}</span>;
+  const label = openingSoon && status === "soon" ? t("openingSoon") : t("statusLabels")[status];
+  return <span className={`stair-status stair-status-${status}`}>{label}</span>;
 }
 
 function StepMark({ id, level }) {
@@ -123,7 +125,7 @@ function Stairs({ items, dateQuery, lang, today }) {
                 <Link href={href(course)} className="stair-main">
                   <span className="stair-head">
                     <StepMark id={id} />
-                    <StatusTag status={course.status} />
+                    <StatusTag status={course.status} openingSoon={course.openingSoon} />
                   </span>
                   <span className="stair-name">{course.name}</span>
                   {sub ? <span className="stair-sub">{sub}</span> : null}
@@ -140,7 +142,7 @@ function Stairs({ items, dateQuery, lang, today }) {
               <Link href={href(intensive)} className="stair-main">
                 <span className="stair-head">
                   <StepMark level="all" />
-                  <StatusTag status={intensive.status} />
+                  <StatusTag status={intensive.status} openingSoon={intensive.openingSoon} />
                 </span>
                 <span className="stair-name">{intensive.name}</span>
                 <span className="stair-sub">
@@ -188,7 +190,7 @@ function SpecialBoxes({ items, dateQuery, lang, today }) {
                     <span className="stair-marks">
                       <StepMark level={course.level} />
                     </span>
-                    <StatusTag status={course.status} />
+                    <StatusTag status={course.status} openingSoon={course.openingSoon} />
                   </span>
                   <span className="stair-name">
                     <CourseName name={course.name} />
