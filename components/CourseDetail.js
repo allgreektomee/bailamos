@@ -278,7 +278,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
   );
 
   const meta = (
-    <dl className="meta">
+    <dl className={`meta${course.id === "practica" ? " is-practica" : ""}`}>
       {openingShown ? (
         <>
           <dt className="opening-label">{t(course.id === "practica" ? "practicaOpenLabel" : "openingDate")}</dt>
