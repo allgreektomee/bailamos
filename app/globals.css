@@ -535,8 +535,8 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  height: 45vh;
-  max-height: 640px;
+  height: auto;
+  max-height: none;
   background-color: #6f6f72;
   background-image:
     linear-gradient(
@@ -573,9 +573,9 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
 }
 .hero-photo-frame {
   position: relative;
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 1463 / 2048;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
 }
 .hero-photo img {
   display: block;
@@ -583,8 +583,6 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
   height: 100%;
   object-fit: cover;
   object-position: center center;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 3.5%, #000 96.5%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 3.5%, #000 96.5%, transparent 100%);
 }
 .hero-copy { min-width: 0; padding: 34px 22px 32px; text-align: center; }
 .hero-copy h1 {
@@ -2217,7 +2215,7 @@ a.inquire-btn { text-decoration: none; }
 .inmu-cal-link { margin: 12px 0 0; }
 .inmu-cal-link a { color: #7e1119; font-size: calc(13px * var(--ts, 1)); text-decoration: none; }
 .inmu-cal-link a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.inmu-guide-lead { margin: 14px 0 0; color: var(--muted); font-size: calc(14.5px * var(--ts, 1)); line-height: 1.75; }
+.inmu-guide-lead { margin: 14px 0 0; color: var(--muted); font-size: calc(14.5px * var(--ts, 1)); line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
 .inmu-guide-body { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 28px; margin-top: 18px; align-items: start; }
 .inmu-steps { margin: 0; padding: 0; list-style: none; counter-reset: inmu-step; }
 .inmu-steps li { position: relative; padding: 0 0 18px 40px; }
@@ -2233,10 +2231,10 @@ a.inquire-btn { text-decoration: none; }
   letter-spacing: 0.06em;
 }
 .inmu-steps b { display: block; color: #7e1119; font-family: var(--display); font-size: calc(16.5px * var(--ts, 1)); font-weight: 400; }
-.inmu-steps p { margin: 5px 0 0; color: #4a423d; font-size: calc(14px * var(--ts, 1)); line-height: 1.72; word-break: keep-all; }
+.inmu-steps p { margin: 5px 0 0; color: #4a423d; font-size: calc(14px * var(--ts, 1)); line-height: 1.72; word-break: keep-all; overflow-wrap: anywhere; }
 .inmu-figure { margin: 0; }
 .inmu-figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 28%; border: 1px solid rgba(126, 17, 25, 0.18); }
-.inmu-guide-note { margin: 18px 0 0; padding: 14px 16px; border-left: 2px solid #c8a052; background: #fbf6ee; color: #5a504a; font-size: calc(13.5px * var(--ts, 1)); line-height: 1.7; word-break: keep-all; }
+.inmu-guide-note { margin: 18px 0 0; padding: 14px 16px; border-left: 2px solid #c8a052; background: #fbf6ee; color: #5a504a; font-size: calc(13.5px * var(--ts, 1)); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
 .inmu-place-name { margin: 14px 0 0; color: var(--ink); font-size: calc(15px * var(--ts, 1)); }
 .inmu-place-name b { font-weight: 600; }
 .inmu-map { margin-top: 14px; aspect-ratio: 16 / 9; border: 1px solid var(--line); background: var(--soft); }
@@ -2245,7 +2243,7 @@ a.inquire-btn { text-decoration: none; }
 .inmu-cta img { display: block; width: 104px; height: auto; border: 1px solid rgba(217, 180, 108, 0.45); }
 .inmu-cta-body { flex: 1 1 auto; min-width: 0; }
 .inmu-cta-body b { display: block; color: #fdf3e3; font-family: var(--display); font-size: calc(19px * var(--ts, 1)); font-weight: 400; }
-.inmu-cta-body p { margin: 6px 0 0; color: rgba(247, 234, 217, 0.8); font-size: calc(13px * var(--ts, 1)); line-height: 1.6; word-break: keep-all; }
+.inmu-cta-body p { margin: 6px 0 0; color: rgba(247, 234, 217, 0.8); font-size: calc(13px * var(--ts, 1)); line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
 .inmu-fb { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 16px; border: 1px solid #d9b46c; color: #fdf3e3; font-size: calc(13px * var(--ts, 1)); text-decoration: none; white-space: nowrap; }
 .inmu-fb:hover { background: rgba(217, 180, 108, 0.16); text-decoration: none; }
 .inmu-fb-inline { margin-top: 10px; border-color: rgba(126, 17, 25, 0.3); color: #7e1119; }
@@ -2350,6 +2348,8 @@ a.inquire-btn { text-decoration: none; }
 @media (min-width: 1024px) {
   .hero { display: grid; grid-template-columns: 1fr 1fr; min-height: 88vh; }
   .hero-photo { order: 2; height: 88vh; max-height: none; }
+  /* 가로 콜라주가 오른쪽 칸을 가득 채운다(가운데 지운·엘리 초상이 남게). */
+  .hero-photo-frame { height: 100%; aspect-ratio: auto; }
   .hero-overlay { display: none; }
   .hero-copy {
     order: 1;

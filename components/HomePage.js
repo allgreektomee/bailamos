@@ -416,7 +416,14 @@ export default function HomePage({ dateQuery, latestPost, today }) {
       <section className="hero">
         <div className="hero-photo">
           <div className="hero-photo-frame">
-            <img src="/hero-banner.jpg" alt={t("heroAlt")} />
+            {/* 2026-12-08 지운 님: 대문 첫 사진을 v9 콜라주(2880×1620)로 교체.
+                가로로 넓은 모자이크라 좁은 화면은 그림 비율대로, 넓은 화면은 오른쪽 칸을 가득 채운다. */}
+            <img
+              src="/hero-v9.webp?v=1"
+              srcSet="/hero-v9-1000.webp?v=1 1000w, /hero-v9-1600.webp?v=1 1600w, /hero-v9.webp?v=1 2400w"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              alt={t("heroCollageAlt")}
+            />
           </div>
         </div>
         <div className="hero-copy">
