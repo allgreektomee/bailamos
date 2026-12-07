@@ -526,3 +526,15 @@
 - 검증: 로컬 `npm run build` 통과 → `f92485d`(인무땅 장소) · `ec37f66`(주소 배지) · `7f745e8`(배지 글씨 인무땅) · `092c2d6`(배지 → 빨간 점) · `58c2db8`(스튜디오 앞 4색 도형) push, Vercel 배포 success. 라이브 `btstango.com` — 12/9·12/30·2027-01-13 인무땅 상세 `20:00–24:00 / In the mood for tango / 오나다`, 12/7 중급 상세는 `스튜디오 엘리` 그대로, 영어 화면은 `Onada`·`Inmutang`. 달력 아래 박스 1440px·390px 에서 넘침 없음(`.cal-foot` 자식 요소 박스 이탈 0), 모바일은 두 주소가 두 줄로 나뉜다.
 - 스크린샷: `downloads/calendar-inmudang-onada.png`(1440, 12/9 상세 열린 12월 달력), `downloads/calendar-inmudang-onada-mobile.png`(390).
 - 남은 것: 인무땅 상세에 주소 대신 이름만(`오나다`) 나온다 — 상세에도 주소를 넣을지는 지운 님 판단. `테크트리`는 지시대로 건드리지 않았다.
+
+### 2026-12-07 16:3x · SISI (수업 테크트리 그림 — 달력과 정규 수업 사이)
+
+- 지운 님 지시: "테크트리 사진을 달력이랑 정규 수업 사이에 넣고, 각 수업을 누르면 해당 수업 상세 페이지로 넘어가게" → 섹션 제목은 "Bailamos Tango 수업 과정 한눈에 보기"(다른 언어는 같은 뜻)로 지정.
+- `components/TechTreeMap.js`(새 파일): 확정 그림 두 장(PC 가로형 2400×1275 = `work/techtree-v2/gen.py`, 모바일 세로형 1080×1920 = `work/techtree-v2-mobile/render.py`) 위에 수업 14개의 투명 링크를 얹었다. 좌표는 원본 생성 스크립트의 design 좌표를 그대로 적고 화면에서 %로 환산하므로, 그림이 줄어도 칸이 같이 따라간다.
+  - 14개: `intensive` · `beginner` · `beginner-intermediate` · `intermediate` · `upper-intermediate` · `advanced` · `walk` · `ocho` · `special-intermediate` · `giro` · `special-advanced` · `milonga` · `vals` · `competition`. 그림 속 노드 중 상세 페이지가 없는 항목은 없다(전부 `lib/curriculum.js` 에 있음).
+- `components/HomePage.js`: `<section id="week">` 바로 아래, `<section id="courses">` 바로 위에 `<section className="section section-techtree" id="techtree">`. 기존 정규 수업 사진·다른 섹션 사진은 건드리지 않았다.
+- 문구(`lib/i18n.js`·`lib/en.js`): `techtreeTitle` ko `Bailamos Tango 수업 과정 한눈에 보기` / en `Bailamos Tango Curriculum at a Glance` / zh `Bailamos Tango 课程一览` / ja `Bailamos Tango クラス一覧` / es `El curriculum de Bailamos Tango de un vistazo`. 머리말은 기존 섹션과 같이 영문 고정 `CURRICULUM MAP`. `techtreeLead`·`techtreeAlt`·`techtreeHint` 도 5개 언어.
+- 그림 파일: `downloads/bailamos-techtree-v2(-mobile).png` 를 웹용으로 줄여 `public/techtree-v2.webp`(2400×1275, 100KB)·`public/techtree-v2-mobile.webp`(1080×1920, 118KB). WebP q90, 원본 PNG 대비 글자 번짐 없음 확인.
+- CSS(`app/globals.css`): `.section-techtree` 만 최대 1200px 로 조금 넓게(그림 글자가 작아지지 않게), 767px 이하에서 세로형으로 교체, 그림 비율은 `aspect-ratio` 로 잡아 그림이 늦게 떠도 칸이 흔들리지 않는다.
+- 검증(로컬 `next start` + Playwright): 1440px·390px 모두 링크 14개, 계산된 칸 좌표가 원본 좌표와 일치(디버그 점선 스크린샷으로 눈 확인), 14개 전부 클릭해 각 `/classes/{id}` 로 이동 확인, 콘솔·페이지 에러 0건. 5개 언어 제목·머리말 확인, 가로 스크롤 없음.
+- 커밋 `28047a2`, push 후 Vercel 배포.
