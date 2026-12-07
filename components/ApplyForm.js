@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import CourseName, { splitCourseName } from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
-import TechTree from "@/components/TechTree";
 import { classes, getCourse, openingFor, resolveCourse, seoulToday } from "@/lib/curriculum";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
 import { applyBatchesFor, applyBatchOptions, applyCourses, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
@@ -388,14 +387,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       <p className="apply-lead">{t("applyLead")}</p>
       {/* 일일수강 신청은 성비를 맞추기 위해 거절될 수 있다는 점을 첫 소개글 바로 아래에 강조한다. */}
       <p className="apply-warn">{t("applyDayWarn")}</p>
-      {/* 과정을 고르기 전에 본인 레벨이 어디인지 볼 수 있게, 수업 로드맵을 접는 상자로 둔다. */}
-      <details className="apply-map">
-        <summary>
-          <span>{t("ttOpen")}</span>
-          <i aria-hidden="true" />
-        </summary>
-        <TechTree variant="apply" />
-      </details>
       <form className="apply-form" onSubmit={onSubmit}>
         <div className="apply-field">
           <span>

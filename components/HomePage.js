@@ -7,7 +7,6 @@ import EventPopup from "@/components/EventPopup";
 import CourseName from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import ScheduleCalendar from "@/components/ScheduleCalendar";
-import TechTree from "@/components/TechTree";
 import { classes } from "@/lib/curriculum";
 import { isApplyClosed } from "@/lib/apply";
 import { dayName, localizeCourse } from "@/lib/i18n";
@@ -412,8 +411,6 @@ export default function HomePage({ dateQuery, latestPost, today }) {
           <i />
         </div>
         <p className="section-lead">{t("coursesLead")}</p>
-        {/* 정규수업 섹션 맨 위: 초급→상급 다섯 단계와 가지·패스트트랙을 한 눈에 보는 로드맵 */}
-        <TechTree variant="home" dateQuery={dateQuery} />
         <CourseList items={regular} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} today={today} />
       </section>
 
