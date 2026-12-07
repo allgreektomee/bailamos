@@ -538,3 +538,14 @@
 - CSS(`app/globals.css`): `.section-techtree` 만 최대 1200px 로 조금 넓게(그림 글자가 작아지지 않게), 767px 이하에서 세로형으로 교체, 그림 비율은 `aspect-ratio` 로 잡아 그림이 늦게 떠도 칸이 흔들리지 않는다.
 - 검증(로컬 `next start` + Playwright): 1440px·390px 모두 링크 14개, 계산된 칸 좌표가 원본 좌표와 일치(디버그 점선 스크린샷으로 눈 확인), 14개 전부 클릭해 각 `/classes/{id}` 로 이동 확인, 콘솔·페이지 에러 0건. 5개 언어 제목·머리말 확인, 가로 스크롤 없음.
 - 커밋 `28047a2`, push 후 Vercel 배포.
+
+### 2026-12-07 17:1x · SISI (초급 준비사항 카드 샤방 리디자인 + 초중급 시간 17:00–18:00 통일)
+
+- 지운 님 지시: "이거 초급 수업 준비 사항인데 에이 좀 이쁘게 해야지 초급인데 샤방하게" → 이어서 "초중급은 17시 시작(토 17:00–18:00)" 확인.
+- `components/CourseDetail.js`: `.detail-prep` 마크업에 `prep-head`(스파클 SVG 배지 + 제목 + 🩰 칩), `prep-rule`(장식 구분선), 항목별 `prep-icon` 뱃지(👠 신발 · 👗 복장 · 💧 준비물, 순서대로 `PREP_ICONS`) 추가. **문구는 손대지 않았다** — 제목·라벨·본문 모두 `lib/curriculum.js` 원문과 `lib/i18n.js` 5개 언어 번역 그대로이고, 아이콘은 항목 순서(index)로만 붙는다.
+- `app/globals.css`: `.detail-prep` 를 라벤더·로즈 파스텔 그라데이션(radial 2겹 + linear 140deg) + 20px 라운드 + 은은한 보더·그림자로 바꾸고, 항목은 반투명 화이트(`rgba(255,255,255,.74)` + `backdrop-filter: blur(6px)`) 미니 카드 3개(16px 라운드, 10px 간격). 아이콘 뱃지는 항목별 파스텔(로즈/라벤더/아쿠아). 560px 이하에서 여백·아이콘·제목 크기를 줄인다.
+- 스파클은 이모지 ✨ 대신 인라인 SVG(4각 별, `#7c3aed → #e13d7a` 그라데이션) — 헤드리스 크롬에서 ✨ 가 흐린 윤곽선으로 떠서 화면마다 다르게 보이는 문제를 피하려고 고정 그림으로 바꿨다.
+- 초중급 시간: `lib/curriculum.js` `time` `16:00–17:00` → `17:00–18:00`(문서 주석 예시 포함), `lib/calendar.js` 2027-03-27 기수 `time` 도 `17:00–18:00` 으로 통일. `lib/en.js`·`lib/i18n.js`·`lib/apply.js` 에는 초중급 16시 하드코딩이 없어(시간은 데이터에서 파생) 따로 고칠 곳이 없었다.
+- 검증: 로컬 `npm run build` 통과 → 커밋 `296142d` push → Vercel success. 라이브 `btstango.com` 1440·390 확인 — 카드 720×466 / 350×695, 넘침·가로 스크롤 0, 라벨 `신발·복장·준비물`, 5개 언어(es `Qué llevar a clase`, zh `上课前的准备`) 정상. 초중급 시간은 상세 `매주 토요일 17:00–18:00`, 신청서 프리뷰 `토 17:00–18:00`, 대문 `💜 개강 수업 신청 바로가기` 첫 줄 `초중급 · 토 17:00–18:00 · 8주 수업 · 1/2 개강`, 홈 초중급 카드 `토 17:00–18:00` 로 확인.
+- 스크린샷: `downloads/beginner-prep-v2-pc.png`, `downloads/beginner-prep-v2-mobile.png`(라이브), `downloads/beginner-prep-v2-home-notice.png`, `downloads/beginner-prep-v2-home-bi-card.png`.
+- 남은 것: 없음.
