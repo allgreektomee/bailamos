@@ -513,3 +513,15 @@
 - 스크린샷: `downloads/calendar-live-practica-20-shifted.png`(12월 라이브 달력), `downloads/calendar-live-practica-20-january.png`(1월).
 - QR 공유 달력: `../calendar-share/make_posters.py` 의 하드코딩 `DEC` 에서 12/27 항목을 빼고 `downloads/bailamos-calendar-share-qr-2026-12-06.png` 로 새로 생성. OpenCV `QRCodeDetector` 로 `https://btstango.com` 디코드 확인, 12/27 칸이 빈 것을 눈으로 확인.
 - 남은 것: 없음. 다음 시즌(20번째) 종강은 2027-04-11.
+
+### 2026-12-07 16:00 · SISI (달력 인무땅 장소 '오나다' + 달력 아래 오나다 주소 배지)
+
+- 지운 님 지시: "월간·주간 달력 및 관련 컴포넌트에서 인무땅 장소가 스튜디오엘리로 표시된 부분을 모두 오나다로 수정·배포" → 이어서 "달력 아래 박스(스튜디오 주소 영역)에서 스튜디오 주소 오른쪽으로 조금 간격을 두고 오나다 주소를 구별되게(빨간 작은 박스 [밀롱가 장소] + `오나다 · 서울 마포구 동교로 193`, 5개 언어)" → 배지 글씨는 `밀롱가 장소` 대신 `인무땅`으로 정정.
+- `lib/calendar.js`: `STUDIO`(스튜디오 엘리) 옆에 `ONADA`(오나다)를 두고, `inmu`·`inmu-year-end` 두 프로그램에 `place: ONADA`를 적었다. 달력 칸의 모든 일정은 `place: program.place || STUDIO`라 수업·특강·쁘락띠까는 그대로 `스튜디오 엘리`다(12월 24건 인무땅 전부 오나다, 수업은 스튜디오 엘리로 확인).
+- `lib/i18n.js` `calPlace(place, lang)`: 달력 상세에 붙는 장소를 그 언어로 — `오나다` → ko 오나다 / en·zh·es Onada / ja オナダ, `스튜디오 엘리` → Studio Elly. 사전에 없는 행사 장소(안단테 등)는 적힌 그대로. `components/ScheduleCalendar.js` 상세 패널이 이 함수를 거쳐 장소를 그린다.
+- 소셜 섹션 인무땅 카드(`inmuPlace`)도 같은 표기로 맞췄다(zh `Onada`, ja `オナダ`, es `Onada`; ko 한국어·en 은 그대로).
+- 달력 아래 박스(`.cal-foot`): `cal-studio`(Studio Elly 주소) 오른쪽에 `.cal-milonga` = 빨간 배지(`.cal-milonga-tag`, `#dc2127` — 인무땅 칸 색과 같게) + `.cal-milonga-place`. PC는 `gap: 6px 22px`로 주소 사이를 띄우고, 640px 이하에서는 `.cal-places`를 grid 로 바꿔 두 주소를 위아래로 나눠 겹치지 않게 했다.
+  - 문구: ko `인무땅` / `오나다 · 서울 마포구 동교로 193` · en·zh·es `Inmutang` + `Onada · 193 Donggyo-ro, Mapo-gu, Seoul`(zh 병음 표기, es `Onada · Donggyo-ro 193, Mapo-gu, Seúl`) · ja `インムタン` + `オナダ · ソウル麻浦区東橋路 193`.
+- 검증: 로컬 `npm run build` 통과 → `f92485d`(인무땅 장소) · `ec37f66`(주소 배지) · `7f745e8`(배지 글씨 인무땅) push, Vercel 배포 success. 라이브 `btstango.com` — 12/9·12/30·2027-01-13 인무땅 상세 `20:00–24:00 / In the mood for tango / 오나다`, 12/7 중급 상세는 `스튜디오 엘리` 그대로, 영어 화면은 `Onada`·`Inmutang`. 달력 아래 박스 1440px·390px 에서 넘침 없음(`.cal-foot` 자식 요소 박스 이탈 0), 모바일은 두 주소가 두 줄로 나뉜다.
+- 스크린샷: `downloads/calendar-inmudang-onada.png`(1440, 12/9 상세 열린 12월 달력), `downloads/calendar-inmudang-onada-mobile.png`(390).
+- 남은 것: 인무땅 상세에 주소 대신 이름만(`오나다`) 나온다 — 상세에도 주소를 넣을지는 지운 님 판단. `테크트리`는 지시대로 건드리지 않았다.
