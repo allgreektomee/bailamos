@@ -803,7 +803,10 @@ a.open-notice-go:hover { background: var(--accent-hover); }
   background: linear-gradient(135deg, #5a3cba 0%, #9c3fc4 100%);
   font-weight: 700;
   animation: noticeNeonGo 3s ease-in-out infinite;
+  transition: filter .15s;
 }
+/* 배경을 그라데이션으로 고정해서 기본 hover 색은 먹지 않으므로 밝기로 hover 를 알린다. */
+a.open-notice-go-featured:hover, a.open-notice-go-featured:focus-visible { filter: brightness(1.12); }
 @keyframes noticeNeonGo {
   0%, 100% { box-shadow: 0 0 0 rgba(0, 0, 0, 0), 0 0 5px rgba(140, 70, 210, .35); }
   50% { box-shadow: 0 0 11px rgba(160, 80, 220, .8), 0 0 20px rgba(255, 120, 200, .45); }
