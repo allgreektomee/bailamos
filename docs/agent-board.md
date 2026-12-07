@@ -600,3 +600,16 @@
 - 검증: `npm run build` 통과(63페이지) → 로컬 1440·390px, 5개 언어. 상단 바 `✨ 초급(4기) 모집중 · 토 18:10–19:10 · 8주 수업 · 1/30 개강`(en `Beginner (4th) Open … Opens 1/30` · zh `初级（4期） 招生中` · ja `初級（4期） 募集中` · es `Principiante (4.ª) Abierto`), 개강일 실측 `font-weight 800`·`rgb(75,42,122)`. 홈 카드·모바일 계단·수업 상세 h1(`초급(4기)`)·탭 제목(`초급(4기) · BAILAMOS TANGO`)·신청서 드롭다운·1월 달력 칩(`초급(4기) 6주차`) 확인. 가로 넘침 0, 콘솔 에러 0.
 - 스크린샷: `downloads/beginner-4th-notice-1440.png` · `-390.png`, `downloads/inmudang-detail-updated-1440.png`.
 - 남은 것: ① 수업 상세 정보표 위 라벨 `정규 수업(초급)` 은 급수 표기라 그대로 두었다(원하면 `정규 수업(초급 4기)`) ② 인무땅 CTA 문구 `DJ 라인업과 테이블 예약은 페이스북 그룹에서…` 는 그대로 ③ 테크트리는 그림(`techtree-v2.webp`)이라 그림 속 `초급` 글자는 바꾸지 않았다.
+
+### 2026-12-08 05:2x · SISI (특강 4주 개편 — 초급·초중급 트레이닝 특강 / 특강 카드 이름·보라 알약)
+
+- 지운 님 지시: ① 초중급 트레이닝 특강을 5주 → 4주로, 커리큘럼은 주차 제목만, 설명란은 새로 ② 초급 트레이닝 특강도 같은 형식(4주 확정본) ③ 특강 카드 이름·알약 — 중급 `트레이닝 특강`+`Sacada, Ocho, Pasos de Giro` · 중상급 `피구라 특강`+`Giro Combinación` · 상급 `뮤직 특강`+`Técnica de Musicalidad` · 밀롱가 `Ritmo y Juego` · 발스 `Fluyendo con el Ritmo`.
+- **이름**: `walk` `초급 트레이닝 특강` · `ocho` `초중급 트레이닝 특강`(괄호 주제 없음) · `special-intermediate` `중급 트레이닝 특강(Sacada, Ocho, Pasos de Giro)` · `giro` `중상급 피구라 특강(Giro Combinación)` · `special-advanced` `상급 뮤직 특강(Técnica de Musicalidad)` · `milonga` `밀롱가 특강(Ritmo y Juego)` · `vals` `발스 특강(Fluyendo con el Ritmo)`. 괄호 안은 `components/CourseName.js` 가 보라 알약으로 뗀다.
+- **주차**: 두 과정 모두 4주, `detail: ""`(주차 제목만). `CourseDetail.js` `WeekRows` 는 detail 이 비면 `.body` 를 그리지 않는다. 초중급은 `Axis & Balance`/`Dissociation & Pivot`/`Ocho Adelante·적극성`/`Ocho Atrás·안정성`, 초급은 `Eje y Balance`/`Caminata y Parada`/`Disociación y Caminata`/`Marco y Caminata Integrada`.
+- **초중급 일정**: 정적 데이터(start·end·sessions)를 지난 11/7~12/5 5회에서 달력의 다음 회차 `2027-02-27~03-20`(토 4회)로 맞췄다. `scheduleLabel` 도 `4회`. 상태는 그대로 `soon`.
+- **설명란**: `story`(첫 토막 큰 인용) · `flash`(머리줄·4항목·맺음줄) · `intro` 를 새로 썼다. 초급은 아브라소를 커리에서 빼고 프레임(팔과 연결된 상체)으로 걷기·힐/볼 멈춤·90도 전환·프레임이 정하는 방향을 담았다. 4주차 제목은 지운 님 확정본 `Marco y Caminata Integrada · 프레임과 통합된 걷기`.
+- **다국어**: `lib/i18n.js` `courses.walk`·`courses.ocho` 전면 교체(L() 5개 언어), 이름·`ttNames`·`weekTitles`·`specialSubs`(초중급 `4회`)·`specialLeads`(초급 `까미나따와 프레임`), `lib/en.js` UI 사전 동기화.
+- **신청서**: `applyCourses` option 문자열을 새 이름으로(`9 초급 트레이닝 특강`·`8 초중급 트레이닝 특강`·`14 중급 트레이닝 특강`·`12 중상급 피구라 특강`·`15 상급 뮤직 특강`). 옛 문자열은 `adminFilter.js` `legacyOptions` 에 매핑을 더해 지난 신청 행도 새 이름으로 보인다.
+- 검증: `npm run build` 통과 → 로컬 1440·390, 5개 언어. `/classes/ocho` 개강일 `2027년 2월 27일 (토)`·`4주 수업`·4주 커리큘럼, `/classes/walk` `2027년 1월 2일 (토)`·`4주 수업`·4주 커리큘럼. 홈 특강 카드 8개 알약 확인(중급·중상급·상급·밀롱가·발스), 가로 넘침 0·콘솔 에러 0.
+- 스크린샷: `downloads/ocho-4weeks-1440.png`·`-390.png`·`-1440-en.png`, `downloads/walk-4weeks-1440.png`·`-390.png`, `downloads/special-classes-pills.png`(+`-1440`·`-390`), `downloads/special-intermediate-pill.png`·`giro-pill.png`·`advanced-pill.png`·`milonga-pill.png`·`vals-pill.png`.
+- 남은 것: 테크트리 그림(`techtree-v2.webp`) 속 `초급 트레이닝`·`초중급 트레이닝` 글자는 그림이라 그대로. 정규수업 `상급`(`advanced`)은 이름 그대로 두었다 — 알약이 붙는 상급 카드는 특강란 `special-advanced` 쪽이라 그쪽에 적용.
