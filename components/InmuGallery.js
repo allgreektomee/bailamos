@@ -98,7 +98,21 @@ export default function InmuGallery() {
                 </figure>
               ))}
             </div>
-            <p className="inmu-gallery-desc">{t("inmuGalleryVideoDesc")}</p>
+            <div className="inmu-video-aside">
+              <p className="inmu-gallery-desc">{t("inmuGalleryVideoDesc")}</p>
+              <dl className="inmu-video-meta">
+                <div>
+                  <dt>{t("inmuHours")}</dt>
+                  <dd>{t("inmuSchedule")}</dd>
+                </div>
+                <div>
+                  <dt>{t("place")}</dt>
+                  <dd>
+                    {t("inmuPlace")} · {t("inmuAddress")}
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </div>
         </section>
       ) : null}
