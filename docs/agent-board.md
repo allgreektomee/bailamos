@@ -549,3 +549,16 @@
 - 검증: 로컬 `npm run build` 통과 → 커밋 `296142d` push → Vercel success. 라이브 `btstango.com` 1440·390 확인 — 카드 720×466 / 350×695, 넘침·가로 스크롤 0, 라벨 `신발·복장·준비물`, 5개 언어(es `Qué llevar a clase`, zh `上课前的准备`) 정상. 초중급 시간은 상세 `매주 토요일 17:00–18:00`, 신청서 프리뷰 `토 17:00–18:00`, 대문 `💜 개강 수업 신청 바로가기` 첫 줄 `초중급 · 토 17:00–18:00 · 8주 수업 · 1/2 개강`, 홈 초중급 카드 `토 17:00–18:00` 로 확인.
 - 스크린샷: `downloads/beginner-prep-v2-pc.png`, `downloads/beginner-prep-v2-mobile.png`(라이브), `downloads/beginner-prep-v2-home-notice.png`, `downloads/beginner-prep-v2-home-bi-card.png`.
 - 남은 것: 없음.
+
+### 2026-12-07 18:5x · SISI (2027년 1~4월 월요일 일정 — 중급 특강 4주 · 밀롱가 특강 4주 · 중급 1주 순연 + 개강 공지 안내문·클릭 분리)
+
+- 지운 님 지시: "1월 중급특강(1/4·1/11·1/18·1/25, 20:00–22:00) · 2월 밀롱가특강(2/1·2/8·2/15·2/22, 20:00–22:00) · 3월 중급 8주(3/8~4/26, 20:00–21:10, 3/1 삼일절 휴강 유지·1주 순연)"을 홈페이지 달력과 Google 캘린더에 반영·배포. 이어서 `💜 개강 수업 신청 바로가기`에 ①제목 아래 안내 문구(월간 일정 안내와 같은 톤) ②줄 왼쪽은 수업 상세, 오른쪽 `수업 신청` 버튼은 신청서로 가르기.
+- `lib/calendar.js`: `special-intermediate` `cycles[0].dates` = 1/4·1/11·1/18·1/25(1~4주차, 1/4 개강 표시), `milonga` 프로그램 신규(`kind: "special"`, 20:00–22:00, `/classes/milonga`, `apply: "milonga"`, 2/1~2/22 4주), `intermediate` 두 번째 기수 = 3/8~4/26 8주.
+- `lib/i18n.js`: 달력 이름 사전 `calNames`·`calMains` 에 `milonga` = 밀롱가 특강 / Milonga workshop / 米隆加专题课 / ミロンガ特講 / Taller de milonga 추가(없으면 칩에 키 이름이 그대로 나온다). `noticeHint` 5개 언어 추가(ko `각 수업 바를 누르면 상세 내용을 확인하실 수 있습니다.`), `milonga.note` 를 2월 회차 기준으로 고침.
+- `lib/curriculum.js` `milonga`: `scheduleLabel` = `2027년 2월은 월요일 20:00–22:00, 4회.`, `note` = 1~3주차는 2026년 10월 내용·2027년 2월은 4회. 기존 3주 커리큘럼 주제는 그대로 두었다(4주차 주제는 지운 님 내용 필요).
+- `components/HomePage.js` `OpenNotice`: 제목 아래 `open-notice-hint` 문단, 줄을 `div.open-notice-row` 로 두고 왼쪽 `Link.open-notice-text`(`/classes/{id}`·`dateQuery` 유지) + 오른쪽 `Link.open-notice-go`(`applyHref`) 분리, 준비중 줄은 왼쪽만 링크·오른쪽 `span.open-notice-go-soon[aria-disabled="true"]`. 중첩 `<a>` 없음.
+- `app/globals.css`: `.open-notice-hint` 는 `.section-lead.cal-lead` 와 같은 14px·`var(--muted)`·`keep-all`, `a.open-notice-text` 밑줄 없음·hover 에서 수업명만 밑줄, `.open-notice-go` hover 규칙을 `a.open-notice-go:hover` 로 교체.
+- 검증: 로컬 `npm run build` 통과 → 커밋 `878c000` push → Vercel 배포 success. 라이브 `btstango.com` 2027년 1월 `중급 특강 1~4주차`(1/4 개강 예정)·2월 `밀롱가 특강 1~4주차`(2/1 개강 예정, 2/22 중급수업 없음)·3월 `3/1 비어 있음·중급 1주차 3/8 개강 예정~4주차 3/29` 확인. DOM 확인 — 모집중 줄 `[classes/{id}, /apply?course={id}]` 2링크, 준비중 줄 1링크 + `SPAN aria-disabled="true"`. 클릭 실측: 초중급 왼쪽 → `/classes/beginner-intermediate`, 오른쪽 → `/apply?course=beginner-intermediate`, 준비중 `중급 특강` 왼쪽 → `/classes/special-intermediate`. `/classes/milonga` 개강일 `2027년 2월 1일 (월)`.
+- 스크린샷: `downloads/calendar-2027-jan-mar-updated.png`(1·2·3월 달력), `downloads/notice-open-2027-12-07-pc.png`, `downloads/notice-mobile-384-*.png`(이 브라우저는 뷰포트 1920×945 고정·기기 에뮬레이션 불가 — 500% 확대로 CSS 폭 384px 모바일 레이아웃을 확인, 가로 넘침 0).
+- Google 캘린더(`pjw810423@gmail.com`): 중급특강2~4(1/11·1/18·1/25) 신규, 밀롱가특강1~4(2/1·2/8·2/15·2/22) 신규, 중급수업1~8 을 3/8·3/15·3/22·3/29·4/5·4/12·4/19·4/26 로 이동. 1~4월 월요일 16건 중복·누락 없음.
+- 남은 것: 밀롱가 특강 4주차 커리큘럼 주제(지운 님) — 주면 상세 4주차 한 줄 추가. 그때까지 `/classes/milonga` 기간은 `3주 수업`.
