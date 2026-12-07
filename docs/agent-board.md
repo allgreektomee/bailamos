@@ -564,3 +564,17 @@
 - 참고: 모바일에서 오른쪽 알약 실제 크기 72.6×25.9px — 예전엔 줄 전체가 링크였는데 이제 알약만 신청 링크라 탭 영역이 작다. 38px 안팎으로 키울지는 지운 님 판단.
 - Google 캘린더(`pjw810423@gmail.com`): 중급특강2~4(1/11·1/18·1/25) 신규, 밀롱가특강1~4(2/1·2/8·2/15·2/22) 신규, 중급수업1~8 을 3/8·3/15·3/22·3/29·4/5·4/12·4/19·4/26 로 이동. 1~4월 월요일 16건 중복·누락 없음.
 - 남은 것: 밀롱가 특강 4주차 커리큘럼 주제(지운 님) — 주면 상세 4주차 한 줄 추가. 그때까지 `/classes/milonga` 기간은 `3주 수업`.
+
+### 2026-12-08 00:5x · SISI (인무땅 전용 상세 페이지·메인 박스 화양연화 무드 · 대회 준비반 문구 7건 · 공연 이야기 홈/블로그 제외)
+
+- 지운 님 승인: 인무땅 박스를 화양연화 오마주 이미지로 꾸미고 전용 상세 페이지를 만든다(11-08 00:02 "아이디어 좀 말해봐" → 00:11 "응").
+- **이미지**: 첨부 5장은 위아래에 폰 캡처 여백이 있어 가운데 그림만 잘라 `public/images/inmudang/` 에 WebP 로 넣었다 — `banner-wide.webp`(145179, 933×406→1400×609, 카드 포스터), `noodle.webp`(145185, 933×718→1500×1154, 상세 배너), `newspaper.webp`(145187, 상세 안내 옆 사진), `poster-square.webp`(145183, 마무리 포스터). 145181(문틈)은 이번 화면에 쓰지 않았다.
+- **상세 페이지 `/classes/inmudang`**(`app/classes/inmudang/page.js` + `components/InmuDetail.js`): 수업이 아니라 과정 목록·CourseDetail 을 쓰지 않았다. 배너(영화 스틸 + `花樣年華`·`In the mood for tango`·페북 그룹 대표 문구) → 정보표(운영시간 `매월 2·3·4·5번째 수요일 20:00–00:00` + 첫째 주는 쉽고 우노(UNO) 밀롱가 / 장소 `O nada 1 · 서울 마포구 동교로 193` + 구글·네이버 지도 / 주최 `연남동 뽀르떼뇨스` / DJ·테이블 예약 → 페이스북 그룹 버튼) → `다음 인무땅` 4개(달력 데이터) → `처음 오셨나요?`(자리 잡기·까베세오·론다·딴다 + 신발·복장 한 줄) → 오나다 지도(위도 37.55768, 경도 126.92255 = 동교로 193) → 포스터 + 페이스북 버튼. 5개 언어(ko·en·zh·ja·es).
+- **메인 인무땅 카드**(`components/HomePage.js`, `app/globals.css`): 딥 레드 × 골드 카드로 바꾸고 잘라낸 빨간 배너를 카드 안에 넣었다. `is-linked` 로 카드 어디를 눌러도 `/classes/inmudang` 로 가고 페이스북 버튼(`z-index: 2`)만 그룹으로 간다. 아래 `인무땅 안내 자세히 보기 ›` 는 장식(링크는 카드 전체).
+- **달력**: `lib/calendar.js` `inmu`·`inmu-year-end` 에 `href: "/classes/inmudang"` 를 넣고, `components/ScheduleCalendar.js` 상세 패널은 밀롱가일 때 `과정 보기` 대신 `인무땅 안내`(`calMilongaInfo`)로 보여 준다. `apply` 는 넣지 않았다(신청 버튼 없음). `다음 인무땅` 날짜는 `upcomingMilongas(today, 4)` 로 달력에서 가져온다 — 달을 옮기면 자동으로 따라간다.
+- **대회 준비반 문구 7건**(`lib/curriculum.js` + `lib/i18n.js` 5개 언어): flash 2·4번째 항목, notice `소수정예` 삭제·환불 문단 삭제(이제 2줄), `target`, intro[0]/story[1] `주어진 공간`, intro[1]/story[2] `이 8주는 춤 자체의 퀄리티를 올릴 수 있습니다.`
+- **블로그**: `content/blog/2026-12-07-performance-story-1.md`(과 `public/blog/2026-12-07-performance-story-1/`) 삭제 — 지운 님 "홈피 블로그에는 바일라모스 이야기만". 지운 파일은 커밋 `b5cd80d` 에 남아 있어 되살릴 수 있다. `lib/blog.js` 는 카테고리 `Bailamos 이야기` 만 받고 `공연 이야기`·`Tango 음악 이야기`·`밀롱가 이야기` 를 한 번 더 걸러 낸다(RSS 40건 확인 — 공연 이야기는 원래 다른 카테고리라 이미 빠지고 있었다). `/blog` 는 16편, 홈 최신글 카드는 `2026.12.06 중상급 히로 콤비네이션 특강 2주차`.
+- `/classes/practica` 의 `다음 수업 미리보기` 버튼은 손대지 않았다.
+- 검증: `npm run build` 통과(63페이지) → 커밋 `d612f7a` push → Vercel 배포. 로컬 1440·390px 에서 인무땅 카드·상세·대회 준비반 화면, 달력 12/9 상세(`20:00–24:00 · In the mood for tango · 오나다 · 인무땅 안내`), 5개 언어 문구 확인. 가로 넘침 0, 콘솔 에러 0.
+- 스크린샷: `downloads/inmudang-card-1440.png` · `-390.png` · `-1440-en.png`, `downloads/inmudang-detail-1440.png` · `-390.png` · `-1440-en.png` · `-1440-es.png`, `downloads/competition-updated-1440.png` · `-390.png`, `downloads/calendar-inmudang-detail-link.png`, `downloads/home-blog-latest-1440.png`, `downloads/blog-list-1440.png`.
+- 남은 것: ① 인무땅 카드의 `inmuWhen`(12월 휴무·연말파티)과 `12월 DJ 라인업` 은 12월 한정 문구라 1월에 손봐야 한다. ② 입장료·테이블 예약 규칙은 지운 님 확인이 없어 넣지 않았다.
