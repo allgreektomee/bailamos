@@ -281,9 +281,13 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
     <dl className="meta">
       {openingShown ? (
         <>
-          <dt className="opening-label">{t("openingDate")}</dt>
+          <dt className="opening-label">{t(course.id === "practica" ? "practicaOpenLabel" : "openingDate")}</dt>
           <dd className="opening-date">
-            {opening ? t("openingOn")(longDate(lang, opening)) : t(course.openingSoon ? "openingSoon" : "openingTbd")}
+            {opening
+              ? course.id === "practica"
+                ? `${longDate(lang, opening)} ${t("practicaOpenNote")}`
+                : t("openingOn")(longDate(lang, opening))
+              : t(course.openingSoon ? "openingSoon" : "openingTbd")}
           </dd>
         </>
       ) : null}
@@ -310,11 +314,11 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
       ) : null}
       {course.fee ? (
         <>
-          <dt>{t("tuition")}</dt>
+          <dt>{t(course.id === "practica" ? "practicaFee" : "tuition")}</dt>
           <dd>{course.fee}</dd>
         </>
       ) : null}
-      <dt>{t("who")}</dt>
+      <dt>{t(course.id === "practica" ? "practicaWho" : "who")}</dt>
       <dd>{course.target}</dd>
     </dl>
   );
