@@ -35,7 +35,7 @@ export default function InmuDetail({ dates = [] }) {
   const djNames = t("inmuDjNames") || [];
   const placeName = t("inmuPlace");
   /** 안내문 속 `{reserve}` 자리에 문장 크기에 맞춘 작은 인라인 칩을 끼워 넣는다.
-   *  01 '자리 잡기' 에서 '샤인님 [예약] 또는 그룹' 처럼 글줄 안에서 바로 눌리게 하려는 것(2026-12-08 지운 님 지시). */
+   *  01 '자리 잡기' 에서 '테이블 예약은 샤인님 또는 그룹' 처럼 '테이블 예약' 네 글자가 글줄 안에서 바로 눌리게 하려는 것(2026-12-08 지운 님 지시). */
   const withReserveChip = (text) => {
     const parts = String(text || "").split("{reserve}");
     if (parts.length === 1) return text;
