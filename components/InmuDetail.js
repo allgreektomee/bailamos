@@ -1,0 +1,190 @@
+"use client";
+
+import Link from "next/link";
+import { BrandIcon, openOnPhone } from "@/components/ContactLinks";
+import { useI18n } from "@/components/Language";
+import { longDate } from "@/lib/i18n";
+import { inmuFacebook, inmuFacebookPhone } from "@/lib/links";
+
+/** 인무땅이 열리는 오나다(O nada 1). 달력 아래 박스·카드와 같은 주소를 쓴다. */
+const ONADA_LABEL = "O nada 1";
+const ONADA_ADDRESS = "서울 마포구 동교로 193";
+const ONADA_LAT = 37.55768;
+const ONADA_LNG = 126.92255;
+const ONADA_QUERY = encodeURIComponent(`${ONADA_ADDRESS} 오나다`);
+
+/** 지도 링크는 사이트의 다른 지도 버튼과 같은 모양(구글맵 · 네이버맵)으로 둔다. */
+const ONADA_MAPS = [
+  { icon: "google", labelKey: "googleMap", href: `https://www.google.com/maps/search/?api=1&query=${ONADA_QUERY}` },
+  { icon: "naver", labelKey: "naverMap", href: `https://map.naver.com/p/search/${ONADA_QUERY}` },
+];
+
+const MAP_LANG = { ko: "ko", en: "en", zh: "zh-CN", ja: "ja", es: "es" };
+
+/** 인무땅 전용 상세 페이지. 수업이 아니라 밀롱가라서 CourseDetail 을 쓰지 않고 따로 그린다.
+ *  화양연화를 오마주한 딥 레드 × 골드 무드 — 사진·타이포 모두 그 톤 안에서만 움직인다.
+ *  dates 는 서버(app/classes/inmudang)에서 lib/calendar.js 의 upcomingMilongas 로 넘긴다. */
+export default function InmuDetail({ dates = [] }) {
+  const { lang, t } = useI18n();
+  const guide = t("inmuGuide") || [];
+  const fbLink = (className) => (
+    <a
+      className={className}
+      href={inmuFacebook}
+      data-phone-href={inmuFacebookPhone}
+      target="_blank"
+      rel="noreferrer"
+      onClick={openOnPhone}
+    >
+      <BrandIcon name="facebook" />
+      <span>{t("inmuFbCta")}</span>
+    </a>
+  );
+
+  return (
+    <article className="inmu-detail">
+      <Link href="/" className="back">
+        ← {t("backHome")}
+      </Link>
+
+      {/* 상단 무드 배너: 영화 스틸과 화양연화 타이포를 나란히 둔다. */}
+      <header className="inmu-hero">
+        <div className="inmu-hero-shot">
+          <img className="inmu-hero-img" src="/images/inmudang/noodle.webp" alt={t("inmuPosterAlt")} />
+        </div>
+        <div className="inmu-hero-body">
+          <p className="inmu-hero-kicker">{t("inmuHeroKicker")}</p>
+          <h1>{t("inmuName")}</h1>
+          <p className="inmu-hero-quote">{t("inmuHeroQuote")}</p>
+          <p className="inmu-hero-meta">
+            {t("inmuSchedule")}
+            <br />
+            {ONADA_LABEL} · {t("inmuAddress")}
+          </p>
+        </div>
+      </header>
+
+      {/* 운영 안내: 시간 · 장소 · 주최 · DJ·테이블 예약 */}
+      <section className="inmu-facts" aria-label={t("inmuName")}>
+        <dl>
+          <div className="inmu-row">
+            <dt>{t("inmuHours")}</dt>
+            <dd>
+              <b>{t("inmuSchedule")}</b>
+              <span className="inmu-note">{t("inmuScheduleNote")}</span>
+            </dd>
+          </div>
+          <div className="inmu-row">
+            <dt>{t("place")}</dt>
+            <dd>
+              <b>
+                {ONADA_LABEL} · {t("inmuAddress")}
+              </b>
+              <span className="inmu-map-links">
+                {ONADA_MAPS.map((item) => (
+                  <a key={item.labelKey} href={item.href} target="_blank" rel="noreferrer">
+                    <BrandIcon name={item.icon} />
+                    {t(item.labelKey)}
+                  </a>
+                ))}
+              </span>
+            </dd>
+          </div>
+          <div className="inmu-row">
+            <dt>{t("inmuHostLabel")}</dt>
+            <dd>{t("inmuHost")}</dd>
+          </div>
+          <div className="inmu-row">
+            <dt>{t("inmuDjTitle")}</dt>
+            <dd>
+              <span className="inmu-dj-text">{t("inmuDjText")}</span>
+              {fbLink("inmu-fb inmu-fb-inline")}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      {/* 다음 인무땅 — 달력 데이터에서 그대로 가져오므로 달을 옮겨도 따라간다. */}
+      {dates.length ? (
+        <section className="inmu-next">
+          <div className="inmu-sec-head">
+            <span>Next</span>
+            <h2>{t("inmuNextTitle")}</h2>
+          </div>
+          <ul className="inmu-dates">
+            {dates.map((item) => (
+              <li key={item.date}>
+                <b>{longDate(lang, item.date)}</b>
+                <span className="inmu-date-time">20:00–00:00</span>
+                {item.party ? <span className="inmu-party">{t("inmuPartyTag")}</span> : null}
+              </li>
+            ))}
+          </ul>
+          <p className="inmu-cal-link">
+            <Link href="/#week">{t("inmuCalLink")} ›</Link>
+          </p>
+        </section>
+      ) : null}
+
+      {/* 처음 오시는 분을 위한 안내 — 페북 그룹의 따뜻한 톤 그대로. */}
+      <section className="inmu-guide">
+        <div className="inmu-sec-head">
+          <span>Milonga guide</span>
+          <h2>{t("inmuGuideTitle")}</h2>
+        </div>
+        <p className="inmu-guide-lead">{t("inmuGuideLead")}</p>
+        <div className="inmu-guide-body">
+          <ol className="inmu-steps">
+            {guide.map((item) => (
+              <li key={item.t}>
+                <b>{item.t}</b>
+                <p>{item.d}</p>
+              </li>
+            ))}
+          </ol>
+          <figure className="inmu-figure">
+            <img src="/images/inmudang/newspaper.webp" alt="" loading="lazy" />
+          </figure>
+        </div>
+        <p className="inmu-guide-note">{t("inmuGuideNote")}</p>
+      </section>
+
+      {/* 오시는 길 */}
+      <section className="inmu-place">
+        <div className="inmu-sec-head">
+          <span>Map</span>
+          <h2>{t("directions")}</h2>
+        </div>
+        <p className="inmu-place-name">
+          <b>{ONADA_LABEL}</b> · {t("inmuAddress")}
+        </p>
+        <span className="inmu-map-links">
+          {ONADA_MAPS.map((item) => (
+            <a key={item.labelKey} href={item.href} target="_blank" rel="noreferrer">
+              <BrandIcon name={item.icon} />
+              {t(item.labelKey)}
+            </a>
+          ))}
+        </span>
+        <div className="inmu-map">
+          <iframe
+            src={`https://maps.google.com/maps?q=${ONADA_LAT},${ONADA_LNG}&z=17&hl=${MAP_LANG[lang] || "ko"}&output=embed`}
+            title={t("directions")}
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
+        </div>
+      </section>
+
+      {/* 마무리: 포스터 한 장과 페이스북 그룹 버튼 */}
+      <section className="inmu-cta">
+        <img src="/images/inmudang/poster-square.webp" alt={t("inmuPosterAlt")} loading="lazy" />
+        <div className="inmu-cta-body">
+          <b>{t("inmuCtaTitle")}</b>
+          <p>{t("inmuCtaText")}</p>
+          {fbLink("inmu-fb")}
+        </div>
+      </section>
+    </article>
+  );
+}

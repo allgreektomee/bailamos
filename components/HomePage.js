@@ -552,7 +552,10 @@ export default function HomePage({ dateQuery, latestPost, today }) {
               <source src="/videos/practica-2026-11-29.mp4" type="video/mp4" />
             </video>
           </li>
-          <li className="gather-card" id="inmudang">
+          <li className="gather-card is-linked inmu-card" id="inmudang">
+            {/* 인무땅 카드도 어디를 눌러도 전용 상세 페이지로 간다(2026-12-08).
+                페이스북 버튼만 그 위로 올려 그룹으로 보낸다. */}
+            <Link href="/classes/inmudang" className="gather-card-link" aria-label={t("inmuName")} />
             <div className="gather-title">
               <div className="gather-name">
                 {/* 인무땅의 영어 이름 위에 이 자리가 밀롱가라는 것을 한글로 먼저 보여 준다. */}
@@ -564,6 +567,8 @@ export default function HomePage({ dateQuery, latestPost, today }) {
                 <span>Facebook</span>
               </a>
             </div>
+            {/* 화양연화 오마주 배너 — 위아래 폰 여백을 잘라낸 가운데 그림만 쓴다. */}
+            <img className="inmu-shot" src="/images/inmudang/banner-wide.webp" alt={t("inmuPosterAlt")} loading="lazy" />
             <p className="gather-hours">
               <span>{t("inmuHours")}</span>
               {t("inmuDay")} · 20:00–00:00 · {t("inmuPlace")}
@@ -578,6 +583,7 @@ export default function HomePage({ dateQuery, latestPost, today }) {
                 </li>
               ))}
             </ul>
+            <p className="inmu-more">{t("inmuMore")} ›</p>
           </li>
         </ul>
       </section>

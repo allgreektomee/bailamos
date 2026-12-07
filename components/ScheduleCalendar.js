@@ -86,7 +86,12 @@ function DayDetail({ lang, t, date, items, onClose }) {
                 </p>
                 {item.key !== "beginner-practica" && (item.href || item.apply) ? (
                   <div className="cal-item-links">
-                    {item.href ? <Link href={item.href}>{t("calCourse")}</Link> : null}
+                    {item.href ? (
+                      // 수업은 '과정 보기', 인무땅(밀롱가)은 그 자리 안내로 보낸다(2026-12-08).
+                      <Link href={item.href}>
+                        {item.kind === "milonga" ? t("calMilongaInfo") : t("calCourse")}
+                      </Link>
+                    ) : null}
                     {/* 수업 신청은 개강 예정·개강 알약이 붙은 일정에만 — 그 밖의 주차는 과정 보기만.
                         쁘락띠까는 '개강' 대신 패키지 신청 기간(1~3주차)에만 패키지 신청 버튼을 둔다. */}
                     {item.apply && (item.opening || item.packageOn) ? (

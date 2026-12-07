@@ -2136,6 +2136,137 @@ a.inquire-btn { text-decoration: none; }
   text-decoration: none;
 }
 .gather-card a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── 인무땅 카드(소셜): 화양연화 오마주 — 딥 레드 × 골드 (2026-12-08) ─────────
+   쁘락띠까 카드는 그대로 두고, 인무땅 카드만 붉은 밤 톤으로 구분한다. */
+.gather-card.inmu-card {
+  border-color: rgba(126, 17, 25, 0.36);
+  background:
+    radial-gradient(130% 84% at 10% 0%, rgba(216, 92, 68, 0.2), transparent 58%),
+    linear-gradient(158deg, #5a1115 0%, #3c0a0e 56%, #28070a 100%);
+  color: #f7ead9;
+}
+.gather-card.inmu-card:hover { border-color: rgba(217, 180, 108, 0.62); box-shadow: 0 12px 26px rgba(60, 8, 12, 0.24); }
+.inmu-card .gather-kicker { color: #d9b46c; }
+.inmu-card h3 { color: #fdf3e3; }
+.inmu-card .gather-fb {
+  position: relative;
+  z-index: 2;
+  border-color: rgba(217, 180, 108, 0.5);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f7ead9;
+}
+.inmu-card .gather-fb:hover { border-color: #d9b46c; background: rgba(255, 255, 255, 0.1); }
+.inmu-card p { color: rgba(247, 234, 217, 0.8); }
+.inmu-card .gather-hours { color: #f7ead9; }
+.inmu-card .gather-hours span { color: rgba(247, 234, 217, 0.6); }
+.inmu-card .gather-lineup-title { color: #d9b46c; }
+.inmu-card .gather-lineup li { border-top-color: rgba(217, 180, 108, 0.22); color: rgba(247, 234, 217, 0.9); }
+.inmu-card .gather-lineup span { color: rgba(247, 234, 217, 0.58); }
+.inmu-card .gather-lineup strong { color: #fffaf1; }
+/* 카드 안의 오마주 배너 — 잘라낸 가운데 그림만, 금색 머리 선을 두른다. */
+.inmu-shot { display: block; width: 100%; height: auto; margin: 16px 0 0; border: 1px solid rgba(217, 180, 108, 0.4); background: #7e1119; }
+.gather-card .inmu-more {
+  margin: 18px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(217, 180, 108, 0.24);
+  color: #d9b46c;
+  font-size: calc(12.5px * var(--ts, 1));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* ── 인무땅 상세(/classes/inmudang) — 같은 딥 레드 × 골드 톤 ─────────────── */
+.inmu-detail { max-width: 780px; margin: 0 auto; padding: 28px 20px 72px; }
+.inmu-hero {
+  display: grid;
+  grid-template-columns: 44% minmax(0, 1fr);
+  margin: 16px 0 0;
+  border: 1px solid rgba(217, 180, 108, 0.3);
+  background: linear-gradient(155deg, #5a1115 0%, #3c0a0e 58%, #28070a 100%);
+}
+.inmu-hero-shot { position: relative; min-height: 430px; overflow: hidden; background: #28070a; }
+/* 스틸의 왼쪽에 찍힌 ‘MOOD for TANGO’ 자체 글자는 잘라내고 두 사람만 보이게 한다. */
+.inmu-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+.inmu-hero-body { display: flex; flex-direction: column; justify-content: center; padding: 30px 30px 28px; }
+.inmu-hero-kicker { margin: 0; color: #d9b46c; font-family: var(--display); font-size: calc(15px * var(--ts, 1)); letter-spacing: 0.36em; }
+.inmu-hero h1 { margin: 10px 0 0; color: #fdf3e3; font-family: var(--display); font-size: calc(40px * var(--ts, 1)); font-weight: 400; line-height: 1.14; }
+.inmu-hero-quote { margin: 14px 0 0; color: rgba(253, 243, 227, 0.9); font-family: var(--display); font-size: calc(15px * var(--ts, 1)); line-height: 1.75; white-space: pre-line; }
+.inmu-hero-meta { margin: 16px 0 0; color: #d9b46c; font-size: calc(12px * var(--ts, 1)); letter-spacing: 0.1em; }
+.inmu-facts { margin: 22px 0 0; border: 1px solid rgba(126, 17, 25, 0.16); background: #fffdfa; }
+.inmu-facts dl { margin: 0; }
+.inmu-facts .inmu-row { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 14px; padding: 16px 20px; border-top: 1px solid rgba(126, 17, 25, 0.1); }
+.inmu-facts .inmu-row:first-child { border-top: 0; }
+.inmu-facts dt { color: #a3762a; font-size: calc(12px * var(--ts, 1)); font-weight: 700; letter-spacing: 0.08em; word-break: keep-all; }
+.inmu-facts dd { margin: 0; color: var(--ink); font-size: calc(15px * var(--ts, 1)); line-height: 1.6; }
+.inmu-facts dd b { display: block; font-weight: 600; }
+.inmu-note { display: block; margin-top: 5px; color: var(--muted); font-size: calc(13px * var(--ts, 1)); }
+.inmu-dj-text { display: block; }
+.inmu-map-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.inmu-map-links a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid rgba(126, 17, 25, 0.22); background: #fff; color: #7e1119; font-size: calc(12.5px * var(--ts, 1)); text-decoration: none; }
+.inmu-map-links a:hover { border-color: #7e1119; }
+.inmu-sec-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid rgba(126, 17, 25, 0.16); }
+.inmu-sec-head span { color: #b08a44; font-size: calc(10.5px * var(--ts, 1)); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.inmu-sec-head h2 { margin: 0; color: #2c0709; font-family: var(--display); font-size: calc(21px * var(--ts, 1)); font-weight: 400; }
+.inmu-next, .inmu-guide, .inmu-place { margin: 34px 0 0; }
+.inmu-dates { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.inmu-dates li { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; border: 1px solid rgba(126, 17, 25, 0.16); background: #fff; font-size: calc(14px * var(--ts, 1)); }
+.inmu-dates b { color: #7e1119; font-weight: 600; }
+.inmu-date-time { color: var(--muted); font-size: calc(12.5px * var(--ts, 1)); }
+.inmu-party { padding: 2px 7px; border: 1px solid rgba(200, 160, 82, 0.6); color: #a3762a; font-size: calc(11px * var(--ts, 1)); letter-spacing: 0.04em; }
+.inmu-cal-link { margin: 12px 0 0; }
+.inmu-cal-link a { color: #7e1119; font-size: calc(13px * var(--ts, 1)); text-decoration: none; }
+.inmu-cal-link a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.inmu-guide-lead { margin: 14px 0 0; color: var(--muted); font-size: calc(14.5px * var(--ts, 1)); line-height: 1.75; }
+.inmu-guide-body { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 28px; margin-top: 18px; align-items: start; }
+.inmu-steps { margin: 0; padding: 0; list-style: none; counter-reset: inmu-step; }
+.inmu-steps li { position: relative; padding: 0 0 18px 40px; }
+.inmu-steps li::before {
+  counter-increment: inmu-step;
+  content: "0" counter(inmu-step);
+  position: absolute;
+  left: 0;
+  top: 3px;
+  color: #c8a052;
+  font-family: var(--display);
+  font-size: calc(13px * var(--ts, 1));
+  letter-spacing: 0.06em;
+}
+.inmu-steps b { display: block; color: #7e1119; font-family: var(--display); font-size: calc(16.5px * var(--ts, 1)); font-weight: 400; }
+.inmu-steps p { margin: 5px 0 0; color: #4a423d; font-size: calc(14px * var(--ts, 1)); line-height: 1.72; word-break: keep-all; }
+.inmu-figure { margin: 0; }
+.inmu-figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 28%; border: 1px solid rgba(126, 17, 25, 0.18); }
+.inmu-guide-note { margin: 18px 0 0; padding: 14px 16px; border-left: 2px solid #c8a052; background: #fbf6ee; color: #5a504a; font-size: calc(13.5px * var(--ts, 1)); line-height: 1.7; word-break: keep-all; }
+.inmu-place-name { margin: 14px 0 0; color: var(--ink); font-size: calc(15px * var(--ts, 1)); }
+.inmu-place-name b { font-weight: 600; }
+.inmu-map { margin-top: 14px; aspect-ratio: 16 / 9; border: 1px solid var(--line); background: var(--soft); }
+.inmu-map iframe { display: block; width: 100%; height: 100%; border: 0; }
+.inmu-cta { display: flex; align-items: center; gap: 20px; margin: 34px 0 0; padding: 18px; border: 1px solid rgba(200, 160, 82, 0.35); background: linear-gradient(150deg, #5a1115, #28070a); }
+.inmu-cta img { display: block; width: 104px; height: auto; border: 1px solid rgba(217, 180, 108, 0.45); }
+.inmu-cta-body { flex: 1 1 auto; min-width: 0; }
+.inmu-cta-body b { display: block; color: #fdf3e3; font-family: var(--display); font-size: calc(19px * var(--ts, 1)); font-weight: 400; }
+.inmu-cta-body p { margin: 6px 0 0; color: rgba(247, 234, 217, 0.8); font-size: calc(13px * var(--ts, 1)); line-height: 1.6; word-break: keep-all; }
+.inmu-fb { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 16px; border: 1px solid #d9b46c; color: #fdf3e3; font-size: calc(13px * var(--ts, 1)); text-decoration: none; white-space: nowrap; }
+.inmu-fb:hover { background: rgba(217, 180, 108, 0.16); text-decoration: none; }
+.inmu-fb-inline { margin-top: 10px; border-color: rgba(126, 17, 25, 0.3); color: #7e1119; }
+.inmu-fb-inline:hover { background: rgba(126, 17, 25, 0.06); }
+@media (max-width: 640px) {
+  .inmu-detail { padding: 20px 16px 56px; }
+  .inmu-hero { grid-template-columns: 1fr; }
+  .inmu-hero-shot { min-height: 0; aspect-ratio: 1500 / 1154; }
+  .inmu-hero-img { object-position: center; }
+  .inmu-hero-body { padding: 22px 18px 22px; }
+  .inmu-hero-kicker { font-size: calc(13px * var(--ts, 1)); letter-spacing: 0.3em; }
+  .inmu-hero h1 { font-size: calc(29px * var(--ts, 1)); }
+  .inmu-hero-quote { font-size: calc(13.5px * var(--ts, 1)); }
+  .inmu-hero-meta { font-size: calc(11px * var(--ts, 1)); }
+  .inmu-facts .inmu-row { grid-template-columns: 1fr; gap: 6px; padding: 14px 16px; }
+  .inmu-guide-body { grid-template-columns: 1fr; gap: 18px; }
+  .inmu-figure { order: -1; }
+  .inmu-figure img { aspect-ratio: 16 / 10; }
+  .inmu-cta { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .inmu-cta img { width: 84px; }
+}
 .visit { margin-top: 84px; text-align: center; }
 .visit h3 {
   margin: 0;
