@@ -285,7 +285,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           <dd className="opening-date">
             {opening
               ? course.id === "practica"
-                ? `${longDate(lang, opening)} ${t("practicaOpenNote")}`
+                ? t("practicaOpenOn")(longDate(lang, opening))
                 : t("openingOn")(longDate(lang, opening))
               : t(course.openingSoon ? "openingSoon" : "openingTbd")}
           </dd>
