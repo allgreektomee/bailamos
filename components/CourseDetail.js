@@ -12,6 +12,10 @@ import { dayName, localizeCourse, longDate } from "@/lib/i18n";
 import { nextOpening, openingAfter } from "@/lib/calendar";
 import { privateLessons } from "@/lib/teachers";
 
+// '수업 오실 때 준비사항' 항목별 장식 아이콘. 순서(신발 → 복장 → 준비물)로 붙이고
+// 문구는 curriculum.js 원문·i18n 번역을 그대로 쓴다(2026-12-07 지운 님 "샤방하게").
+const PREP_ICONS = ["👠", "👗", "💧"];
+
 function periodText(course, t) {
   if (course.duration) return course.duration;
   if (course.weeks?.length) return t("weeksOf")(course.weeks.length);
@@ -388,12 +392,38 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           초급만 데이터(lib/curriculum.js prep)를 가지고 있어 다른 과정에는 나오지 않는다. */}
       {course.prep ? (
         <section className="card detail-prep">
-          <h3>{course.prep.title}</h3>
+          <div className="prep-head">
+            <span className="prep-spark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <defs>
+                  <linearGradient id="prepSparkGold" x1="4" y1="3" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#7c3aed" />
+                    <stop offset="1" stopColor="#e13d7a" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M11.4 2.6c.7 4.4 2.9 6.7 7.3 7.4-4.4.7-6.6 3-7.3 7.4-.7-4.4-2.9-6.7-7.3-7.4 4.4-.7 6.6-3 7.3-7.4Z"
+                  fill="url(#prepSparkGold)"
+                />
+                <path
+                  d="M18.5 14.9c.3 1.9 1.2 2.8 3.1 3.1-1.9.3-2.8 1.2-3.1 3.1-.3-1.9-1.2-2.8-3.1-3.1 1.9-.3 2.8-1.2 3.1-3.1Z"
+                  fill="url(#prepSparkGold)"
+                  opacity=".62"
+                />
+              </svg>
+            </span>
+            <h3>{course.prep.title}</h3>
+            <span className="prep-chip" aria-hidden="true">🩰</span>
+          </div>
+          <span className="prep-rule" aria-hidden="true" />
           <div className="prep-list">
-            {course.prep.items.map((item) => (
-              <div key={item.label} className="prep-item">
-                <p className="prep-label">{item.label}</p>
-                <p className="prep-body">{item.body}</p>
+            {course.prep.items.map((item, index) => (
+              <div key={item.label} className={`prep-item prep-item-${index + 1}`}>
+                <span className="prep-icon" aria-hidden="true">{PREP_ICONS[index] ?? "✨"}</span>
+                <div className="prep-text">
+                  <p className="prep-label">{item.label}</p>
+                  <p className="prep-body">{item.body}</p>
+                </div>
               </div>
             ))}
           </div>

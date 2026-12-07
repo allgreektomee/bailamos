@@ -1468,28 +1468,122 @@ a.inquire-btn { text-decoration: none; }
 .detail-curriculum .weeks { margin-top: 12px; }
 
 /* 수업 오실 때 준비사항 — 소개 박스(연한 배경) 아래, 커리큘럼 위의 안내 카드.
-   항목마다 라벨(보라 굵게)과 설명을 위아래로 놓고 얇은 구분선으로 나눈다. */
+   초급 첫걸음용이라 라벤더·로즈 파스텔 그라데이션 바탕에 반투명 화이트 미니 카드 3개로
+   신발·복장·준비물을 나눈다(2026-12-07 지운 님 "초급인데 샤방하게").
+   문구는 curriculum.js 원문과 i18n 번역 그대로이고 여기서는 색·모양만 입힌다. */
 .detail .detail-prep {
+  position: relative;
   margin-top: 14px;
-  border-color: var(--line);
-  background: var(--card);
+  padding: 22px 20px 20px;
+  border: 1px solid rgba(150, 118, 214, 0.26);
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 211, 231, 0.6) 0%, rgba(255, 211, 231, 0) 56%),
+    radial-gradient(90% 80% at 0% 100%, rgba(214, 205, 250, 0.55) 0%, rgba(214, 205, 250, 0) 62%),
+    linear-gradient(140deg, #f9f4ff 0%, #fdf2f8 52%, #fff8f3 100%);
+  box-shadow:
+    0 20px 44px -34px rgba(75, 52, 163, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
-.detail-prep h3 { margin: 0; font-size: calc(21px * var(--ts, 1)); letter-spacing: -0.02em; }
-.detail-prep .prep-list { margin-top: 14px; }
-.detail-prep .prep-item { padding-top: 13px; border-top: 1px solid var(--line); }
-.detail-prep .prep-item:first-child { padding-top: 0; border-top: 0; }
-.detail-prep .prep-label {
+.detail-prep .prep-head { display: flex; align-items: center; gap: 10px; }
+.detail-prep .prep-spark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 13px;
+  background: linear-gradient(150deg, #f4ecff 0%, #ffe1ee 100%);
+  box-shadow: 0 10px 18px -12px rgba(75, 52, 163, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.detail-prep .prep-spark svg { display: block; width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(110, 60, 150, 0.22)); }
+.detail-prep h3 {
   margin: 0;
+  min-width: 0;
+  font-size: calc(21px * var(--ts, 1));
+  letter-spacing: -0.02em;
+}
+.detail-prep .prep-chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.66);
+  box-shadow: 0 6px 14px -12px rgba(200, 90, 150, 0.7);
+  font-size: 14px;
+  line-height: 1;
+}
+.detail-prep .prep-rule {
+  display: block;
+  height: 1px;
+  margin: 15px 0 16px;
+  background: linear-gradient(90deg, rgba(150, 118, 214, 0.45), rgba(226, 140, 180, 0.32) 58%, rgba(226, 140, 180, 0));
+}
+.detail-prep .prep-list { display: grid; gap: 10px; }
+.detail-prep .prep-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 15px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.74);
+  box-shadow:
+    0 10px 24px -20px rgba(75, 52, 163, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+}
+.detail-prep .prep-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 13px;
+  background: linear-gradient(150deg, #ffffff 0%, #ffe6f1 100%);
+  box-shadow: 0 8px 16px -12px rgba(200, 90, 150, 0.8), inset 0 1px 0 #fff;
+  font-size: 19px;
+  line-height: 1;
+}
+.detail-prep .prep-item-2 .prep-icon {
+  background: linear-gradient(150deg, #ffffff 0%, #ebe2ff 100%);
+  box-shadow: 0 8px 16px -12px rgba(110, 70, 190, 0.7), inset 0 1px 0 #fff;
+}
+.detail-prep .prep-item-3 .prep-icon {
+  background: linear-gradient(150deg, #ffffff 0%, #dff2fb 100%);
+  box-shadow: 0 8px 16px -12px rgba(60, 140, 190, 0.6), inset 0 1px 0 #fff;
+}
+.detail-prep .prep-text { min-width: 0; }
+.detail-prep .prep-label {
+  margin: 0 0 3px;
   color: var(--accent);
   font-size: calc(14px * var(--ts, 1));
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 .detail-prep .prep-body {
-  margin: 6px 0 0;
+  margin: 0;
   font-size: calc(15.5px * var(--ts, 1));
   line-height: 1.8;
-  color: #332d29;
+  color: #3a3330;
+  word-break: keep-all;
+}
+@media (max-width: 560px) {
+  .detail .detail-prep { padding: 18px 15px 16px; }
+  .detail-prep .prep-head { flex-wrap: wrap; gap: 8px; }
+  .detail-prep .prep-spark { width: 32px; height: 32px; border-radius: 11px; }
+  .detail-prep .prep-spark svg { width: 18px; height: 18px; }
+  .detail-prep h3 { font-size: calc(19px * var(--ts, 1)); }
+  .detail-prep .prep-chip { width: 26px; height: 26px; font-size: 13px; }
+  .detail-prep .prep-rule { margin: 13px 0 14px; }
+  .detail-prep .prep-item { gap: 10px; padding: 13px 13px 14px; }
+  .detail-prep .prep-icon { width: 34px; height: 34px; border-radius: 12px; font-size: 17px; }
 }
 
 /* 수업 신청 페이지 맨 아래 오시는 길: 주소 + 지도 + 바로가기 */
