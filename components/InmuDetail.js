@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BrandIcon, openOnPhone } from "@/components/ContactLinks";
 import { useI18n } from "@/components/Language";
 import { longDate } from "@/lib/i18n";
-import { inmuFacebook, inmuFacebookPhone } from "@/lib/links";
+import { inmuFacebook, inmuFacebookPhone, inmuShineMessenger } from "@/lib/links";
 
 /** 인무땅이 열리는 오나다(O nada 1). 달력 아래 박스·카드와 같은 주소를 쓴다.
  *  이름은 5개 언어 사전의 `inmuPlace`(ko 오나다 · en·zh·es Onada · ja オナダ)를 그대로 쓴다 —
@@ -33,6 +33,13 @@ export default function InmuDetail({ dates = [] }) {
   const guide = t("inmuGuide") || [];
   const djNames = t("inmuDjNames") || [];
   const placeName = t("inmuPlace");
+  /** 테이블 예약 담당 샤인 님께 바로 메시지를 보내는 버튼(2026-12-08 지운 님 지시로 맨앞). */
+  const shineLink = (className) => (
+    <a className={className} href={inmuShineMessenger} target="_blank" rel="noopener noreferrer">
+      <BrandIcon name="messenger" />
+      <span>{t("inmuShineCta")}</span>
+    </a>
+  );
   const fbLink = (className) => (
     <a
       className={className}
@@ -100,11 +107,17 @@ export default function InmuDetail({ dates = [] }) {
             <dt>{t("inmuHostLabel")}</dt>
             <dd>{t("inmuHost")}</dd>
           </div>
-          {/* 2026-12-08 지운 님 지시 — 긴 안내 글을 빼고, DJ 라인업은 아래 '다음 인무땅' 날짜 박스로 옮겼다.
-              이 줄에는 테이블 예약이 되는 페이스북 그룹 버튼만 남긴다. */}
+          {/* 2026-12-08 지운 님 지시 — DJ 라인업은 아래 '다음 인무땅' 날짜 박스로 옮겼다.
+              이 줄은 테이블 예약 설명 한 줄과 두 버튼(샤인 님 메신저 → 페이스북 그룹)만 둔다. */}
           <div className="inmu-row">
             <dt>{t("inmuDjTitle")}</dt>
-            <dd>{fbLink("inmu-fb inmu-fb-inline")}</dd>
+            <dd>
+              <span className="inmu-book-note">{t("inmuDjText")}</span>
+              <div className="inmu-fb-row inmu-fb-row-inline">
+                {shineLink("inmu-fb inmu-fb-inline inmu-fb-primary")}
+                {fbLink("inmu-fb inmu-fb-inline")}
+              </div>
+            </dd>
           </div>
         </dl>
       </section>
@@ -120,7 +133,7 @@ export default function InmuDetail({ dates = [] }) {
             {dates.map((item) => {
               const dj = INMU_DJ[item.date] != null ? djNames[INMU_DJ[item.date]] : "";
               return (
-                <li key={item.date}>
+                <li key={item.date} className={item.party ? "inmu-date-featured" : undefined}>
                   <b>{longDate(lang, item.date)}</b>
                   <span className="inmu-date-time">20:00–00:00</span>
                   {dj ? <span className="inmu-date-dj">DJ {dj}</span> : null}
@@ -191,7 +204,10 @@ export default function InmuDetail({ dates = [] }) {
         <div className="inmu-cta-body">
           <b>{t("inmuCtaTitle")}</b>
           <p>{t("inmuCtaText")}</p>
-          {fbLink("inmu-fb")}
+          <div className="inmu-fb-row">
+            {shineLink("inmu-fb inmu-fb-primary")}
+            {fbLink("inmu-fb")}
+          </div>
         </div>
       </section>
     </article>
