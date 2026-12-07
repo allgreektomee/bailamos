@@ -310,6 +310,8 @@ function noticeLine(item, course, lang, t) {
  *     누를 수 없는 회색 줄, 오른쪽 끝에 회색 '준비중' 박스.
  *   · 개강일이 이번 달·다음 달 안인 과정만 올린다("월별로 갈거니") — 그 뒤 개강은 내린다.
  *     인텐시브는 진행 중이라 늘 남는다. /apply 드롭다운은 이 제한을 받지 않는다.
+ *  2026-12-08 지운 님 지시 — 초급을 맨 위에 고정하고 ✨·네온사인 깜빡임으로 강조
+ *     (정렬은 lib/apply.js noticeCourses, 보이는 효과는 globals.css 의 .open-notice-row-featured).
  *  줄마다 오른쪽 박스는 PC·모바일 모두 늘 보인다(좁은 화면에서 글자를 숨기지 않는다).
  *  줄을 세우는 일은 lib/apply.js 의 noticeCourses · noticeSoonCourses 가 맡으므로
  *  상태·개강일·주차가 바뀌면 저절로 따라간다. */
@@ -331,16 +333,23 @@ function OpenNotice({ lang, today, dateQuery }) {
         {open.map((item) => {
           const course = localizeCourse(item.course, lang);
           const sub = noticeLine(item, course, lang, t);
+          // 2026-12-08 지운 님 지시 — 초급은 맨 위에서 ✨와 네온 깜빡임으로 강조한다.
+          const featured = course.id === "beginner";
           return (
             <li key={course.id}>
-              <div className="open-notice-row">
+              <div className={`open-notice-row${featured ? " open-notice-row-featured" : ""}`}>
                 <Link href={detailHref(course.id)} className="open-notice-text">
                   <b>
+                    {/* ✨ 뒤에 U+FE0F(이모지 표현 선택자)를 붙여야 색이 있는 반짝이로 찍힌다 — 없으면 흑백용 ✦ 모양으로 나온다. */}
+                    {featured ? <span className="open-notice-spark" aria-hidden="true">{"\u2728\uFE0F"}</span> : null}
                     <CourseName name={course.name} />
                   </b>
                   {sub ? <em>{sub}</em> : null}
                 </Link>
-                <Link href={applyHref(course.id)} className="open-notice-go">
+                <Link
+                  href={applyHref(course.id)}
+                  className={`open-notice-go${featured ? " open-notice-go-featured" : ""}`}
+                >
                   {t("noticeApply")}
                 </Link>
               </div>
