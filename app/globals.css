@@ -2419,12 +2419,7 @@ fieldset.apply-field { display: block; }
 .apply-course-option:focus-visible { background: var(--soft); }
 .apply-course-option.is-on { background: var(--accent-soft); }
 /* 준비중·신청 마감 과정: 목록 아래쪽에 연하게 두고 눌러도 골라지지 않는다(2026-12-07 지운 님 지시). */
-.apply-course-option.is-off { color: #a9a29b; cursor: default; }
-.apply-course-option.is-off:hover,
-.apply-course-option.is-off:focus-visible { background: transparent; }
-.apply-course-option.is-off .apply-course-key { color: #a9a29b; }
-.apply-course-tag { display: inline; margin: 0; font-size: calc(11px * var(--ts, 1)); font-weight: 400; color: #9a918a; }
-.apply-course-sep { height: 1px; margin: 5px 9px; list-style: none; background: var(--line); }
+
 .apply-field .apply-course-menu .apply-course-option-text {
   display: block;
   flex: 1 1 auto;
@@ -2468,6 +2463,14 @@ fieldset.apply-field { display: block; }
 .apply-field .apply-course-menu .apply-course-key { display: inline; margin: 0; font-size: calc(14px * var(--ts, 1)); font-weight: 700; color: var(--accent); }
 .apply-field .apply-course-box .apply-course-topic,
 .apply-field .apply-course-menu .apply-course-topic { display: inline; margin: 0; font-size: calc(11px * var(--ts, 1)); font-weight: 400; color: #9a918a; }
+/* 준비중·신청 마감 과정: 목록 아래쪽에 연하게 두고, 이름까지 회색으로 죽여 눌러도 골라지지 않게 보인다
+   (2026-12-07 지운 님 지시). 위 목록 규칙보다 뒤에 두어 같은 특이도에서 이 규칙이 이긴다. */
+.apply-field .apply-course-menu .apply-course-option.is-off { color: #a9a29b; cursor: default; }
+.apply-field .apply-course-menu .apply-course-option.is-off:hover,
+.apply-field .apply-course-menu .apply-course-option.is-off:focus-visible { background: transparent; }
+.apply-field .apply-course-menu .apply-course-option.is-off .apply-course-key { color: #a9a29b; }
+.apply-course-tag { display: inline; margin: 0; font-size: calc(11px * var(--ts, 1)); font-weight: 400; color: #9a918a; white-space: nowrap; }
+.apply-course-sep { height: 1px; margin: 5px 9px; list-style: none; background: var(--line); }
 .apply-course-box .apply-course-arrow {
   position: absolute;
   top: 50%;
