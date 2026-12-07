@@ -2324,6 +2324,22 @@ a.inquire-btn { text-decoration: none; }
 }
 .inmu-steps b { display: block; color: #7e1119; font-family: var(--display); font-size: calc(16.5px * var(--ts, 1)); font-weight: 400; }
 .inmu-steps p { margin: 5px 0 0; color: #4a423d; font-size: calc(14px * var(--ts, 1)); line-height: 1.72; word-break: keep-all; overflow-wrap: anywhere; }
+/* 01 '자리 잡기' 글줄 안의 [예약] — 문장 흐름을 깨지 않는 작은 딥 레드 칩, 누르면 샤인 님 메신저로(2026-12-08). */
+.inmu-guide-chip {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 6px;
+  border: 1px solid #7e1119;
+  background: #7e1119;
+  color: #fff8ee;
+  font-size: 0.86em;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.inmu-guide-chip:hover { background: #94202a; border-color: #94202a; text-decoration: none; color: #fff8ee; }
 .inmu-figure { margin: 0; }
 .inmu-figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 28%; border: 1px solid rgba(126, 17, 25, 0.18); }
 .inmu-guide-note { margin: 18px 0 0; padding: 14px 16px; border-left: 2px solid #c8a052; background: #fbf6ee; color: #5a504a; font-size: calc(13.5px * var(--ts, 1)); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }

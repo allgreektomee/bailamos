@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { BrandIcon, openOnPhone } from "@/components/ContactLinks";
 import { useI18n } from "@/components/Language";
@@ -33,6 +34,27 @@ export default function InmuDetail({ dates = [] }) {
   const guide = t("inmuGuide") || [];
   const djNames = t("inmuDjNames") || [];
   const placeName = t("inmuPlace");
+  /** 안내문 속 `{reserve}` 자리에 문장 크기에 맞춘 작은 인라인 칩을 끼워 넣는다.
+   *  01 '자리 잡기' 에서 '샤인님 [예약] 또는 그룹' 처럼 글줄 안에서 바로 눌리게 하려는 것(2026-12-08 지운 님 지시). */
+  const withReserveChip = (text) => {
+    const parts = String(text || "").split("{reserve}");
+    if (parts.length === 1) return text;
+    return parts.map((part, i) => (
+      <Fragment key={i}>
+        {part}
+        {i < parts.length - 1 ? (
+          <a
+            className="inmu-guide-chip"
+            href={inmuShineMessenger}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("inmuGuideReserve")}
+          </a>
+        ) : null}
+      </Fragment>
+    ));
+  };
   /** 테이블 예약 담당 샤인 님께 바로 메시지를 보내는 버튼(2026-12-08 지운 님 지시로 맨앞). */
   const shineLink = (className) => (
     <a className={className} href={inmuShineMessenger} target="_blank" rel="noopener noreferrer">
@@ -160,7 +182,7 @@ export default function InmuDetail({ dates = [] }) {
             {guide.map((item) => (
               <li key={item.t}>
                 <b>{item.t}</b>
-                <p>{item.d}</p>
+                <p>{withReserveChip(item.d)}</p>
               </li>
             ))}
           </ol>
