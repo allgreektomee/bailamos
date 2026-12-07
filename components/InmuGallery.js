@@ -99,9 +99,9 @@ export default function InmuGallery() {
                     <p className="inmu-day-count">{galleryCounts(entry, t)}</p>
                   </header>
 
-                  {entry.videos?.length ? (
-                    <div className="inmu-video-block">
-                      <div className="inmu-video-grid">
+                  <div className={`inmu-day-body${entry.videos?.length ? "" : " is-photos-only"}`}>
+                    {entry.videos?.length ? (
+                      <div className="inmu-day-video">
                         {entry.videos.map((item) => (
                           <figure key={item.id} className="inmu-video-card">
                             <div className="inmu-video-frame">
@@ -117,48 +117,51 @@ export default function InmuGallery() {
                           </figure>
                         ))}
                       </div>
-                      <div className="inmu-video-aside">
-                        <p className="inmu-gallery-desc">{t("inmuGalleryVideoDesc")}</p>
-                        <dl className="inmu-video-meta">
-                          <div>
-                            <dt>{t("inmuHours")}</dt>
-                            <dd>{t("inmuSchedule")}</dd>
-                          </div>
-                          <div>
-                            <dt>{t("place")}</dt>
-                            <dd>
-                              {t("inmuPlace")} · {t("inmuAddress")}
-                            </dd>
-                          </div>
-                        </dl>
-                      </div>
-                    </div>
-                  ) : null}
+                    ) : null}
 
-                  {entry.photos?.length ? (
-                    <ul className="inmu-photo-grid">
-                      {entry.photos.map((item, i) => (
-                        <li key={item.id}>
-                          <button
-                            type="button"
-                            className="inmu-photo"
-                            onClick={() => setBox({ photos: entry.photos, when, index: i })}
-                            aria-label={t("inmuGalleryPhotoAlt")(when, i + 1)}
-                          >
-                            <img
-                              src={item.src}
-                              alt={t("inmuGalleryPhotoAlt")(when, i + 1)}
-                              width={item.width}
-                              height={item.height}
-                              loading="lazy"
-                            />
-                            <span className="inmu-photo-zoom" aria-hidden="true">
-                              +
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
+                    {entry.photos?.length ? (
+                      <ul className="inmu-photo-grid">
+                        {entry.photos.map((item, i) => (
+                          <li key={item.id}>
+                            <button
+                              type="button"
+                              className="inmu-photo"
+                              onClick={() => setBox({ photos: entry.photos, when, index: i })}
+                              aria-label={t("inmuGalleryPhotoAlt")(when, i + 1)}
+                            >
+                              <img
+                                src={item.src}
+                                alt={t("inmuGalleryPhotoAlt")(when, i + 1)}
+                                width={item.width}
+                                height={item.height}
+                                loading="lazy"
+                              />
+                              <span className="inmu-photo-zoom" aria-hidden="true">
+                                +
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+
+                  {entry.videos?.length ? (
+                    <div className="inmu-day-meta">
+                      <p className="inmu-gallery-desc">{t("inmuGalleryVideoDesc")}</p>
+                      <dl className="inmu-video-meta">
+                        <div>
+                          <dt>{t("inmuHours")}</dt>
+                          <dd>{t("inmuSchedule")}</dd>
+                        </div>
+                        <div>
+                          <dt>{t("place")}</dt>
+                          <dd>
+                            {t("inmuPlace")} · {t("inmuAddress")}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
                   ) : null}
                 </section>
               );
