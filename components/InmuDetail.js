@@ -141,6 +141,25 @@ export default function InmuDetail({ dates = [] }) {
               </div>
             </dd>
           </div>
+          {/* 2026-12-08 지운 님 지시 — DJ·테이블 예약 바로 아래 '인무땅 둘러보기' 줄.
+              사진·영상 갤러리(/classes/inmudang/gallery)로 가는 버튼만 둔다. */}
+          <div className="inmu-row">
+            <dt>{t("inmuBoardTitle")}</dt>
+            <dd>
+              <Link className="inmu-fb inmu-fb-inline inmu-board-link" href="/classes/inmudang/gallery">
+                <svg className="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2L9 4h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-8Z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                  />
+                  <circle cx="12" cy="12.5" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                </svg>
+                <span>{t("inmuBoardCta")}</span>
+              </Link>
+            </dd>
+          </div>
         </dl>
       </section>
 

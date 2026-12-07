@@ -2337,6 +2337,40 @@ a.inquire-btn { text-decoration: none; }
   white-space: nowrap;
 }
 .inmu-guide-chip:hover { background: #94202a; border-color: #94202a; text-decoration: none; color: #fff8ee; }
+/* 인무땅 둘러보기(/classes/inmudang/gallery) — 정보표 행과 갤러리 화면(2026-12-08). */
+.inmu-board-link { border-color: rgba(126, 17, 25, 0.3); }
+.inmu-gallery-head { margin: 26px 0 0; }
+.inmu-gallery-kicker { margin: 0; color: #b08a44; font-size: calc(11px * var(--ts, 1)); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.inmu-gallery-head h1 { margin: 8px 0 0; color: #2c0709; font-family: var(--display); font-size: calc(30px * var(--ts, 1)); font-weight: 400; line-height: 1.28; word-break: keep-all; overflow-wrap: anywhere; }
+.inmu-gallery-lead { margin: 10px 0 0; color: var(--muted); font-size: calc(14.5px * var(--ts, 1)); line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
+.inmu-gallery-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding-bottom: 14px; border-bottom: 1px solid rgba(126, 17, 25, 0.16); }
+.inmu-gallery-tabs button { padding: 8px 16px; border: 1px solid rgba(126, 17, 25, 0.3); background: transparent; color: #7e1119; font: inherit; font-size: calc(13px * var(--ts, 1)); line-height: 1.2; cursor: pointer; }
+.inmu-gallery-tabs button:hover { background: rgba(126, 17, 25, 0.06); }
+.inmu-gallery-tabs button.is-on { border-color: #7e1119; background: #7e1119; color: #fff8ee; }
+.inmu-gallery-videos { margin: 30px 0 0; }
+.inmu-gallery-photos { margin: 30px 0 0; }
+.inmu-gallery-desc { flex: 1 1 auto; margin: 6px 0 0; color: var(--muted); font-size: calc(13.5px * var(--ts, 1)); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.inmu-video-block { display: flex; align-items: flex-start; gap: 24px; margin: 16px 0 0; }
+.inmu-video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 300px)); justify-content: start; gap: 16px; }
+.inmu-video-card { margin: 0; padding: 8px; border: 1px solid rgba(200, 160, 82, 0.35); background: linear-gradient(150deg, #5a1115, #28070a); }
+.inmu-video-frame { aspect-ratio: 9 / 16; background: #1d0507; }
+.inmu-video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.inmu-photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.inmu-photo { position: relative; display: block; width: 100%; padding: 0; border: 1px solid rgba(126, 17, 25, 0.18); background: #2a0b0d; cursor: zoom-in; overflow: hidden; }
+.inmu-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.45s ease; }
+.inmu-photo:hover img { transform: scale(1.04); }
+.inmu-photo:focus-visible { outline: 2px solid #7e1119; outline-offset: 2px; }
+.inmu-photo-zoom { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid rgba(217, 180, 108, 0.55); background: rgba(20, 5, 6, 0.62); color: #f7dfb4; font-size: 14px; line-height: 1; }
+.inmu-gallery-empty { margin: 16px 0 0; color: var(--muted); font-size: calc(13.5px * var(--ts, 1)); }
+.inmu-gallery-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 34px 0 0; padding-top: 22px; border-top: 1px solid rgba(126, 17, 25, 0.16); }
+.inmu-lightbox { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgba(12, 3, 4, 0.97); backdrop-filter: blur(3px); }
+.inmu-lightbox figure { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; max-width: 94vw; }
+.inmu-lightbox img { display: block; width: auto; height: auto; max-width: 92vw; max-height: 74vh; border: 1px solid rgba(217, 180, 108, 0.4); }
+.inmu-lightbox figcaption { display: flex; align-items: center; gap: 16px; color: #f7dfb4; font-size: calc(13px * var(--ts, 1)); letter-spacing: 0.04em; }
+.inmu-lightbox figcaption button { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(217, 180, 108, 0.45); background: transparent; color: #f7dfb4; font: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.inmu-lightbox figcaption button:hover { background: rgba(217, 180, 108, 0.16); }
+.inmu-lightbox-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(217, 180, 108, 0.5); background: transparent; color: #f7dfb4; font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.inmu-lightbox-close:hover { background: rgba(217, 180, 108, 0.16); }
 .inmu-figure { margin: 0; }
 .inmu-figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 28%; border: 1px solid rgba(126, 17, 25, 0.18); }
 .inmu-guide-note { margin: 18px 0 0; padding: 14px 16px; border-left: 2px solid #c8a052; background: #fbf6ee; color: #5a504a; font-size: calc(13.5px * var(--ts, 1)); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
@@ -2381,6 +2415,12 @@ a.inquire-btn { text-decoration: none; }
   .inmu-cta img { width: 84px; }
   /* 390px에서 두 버튼이 어색하게 잘리지 않도록 각 버튼이 줄 너비를 나눠 쓰게 둔다. */
   .inmu-fb-row .inmu-fb { flex: 1 1 auto; justify-content: center; }
+  .inmu-gallery-head h1 { font-size: calc(24px * var(--ts, 1)); }
+  .inmu-video-block { flex-direction: column; gap: 14px; }
+  .inmu-gallery-desc { margin: 0; }
+  .inmu-video-grid { grid-template-columns: minmax(0, 1fr); }
+  .inmu-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .inmu-gallery-cta .inmu-fb { flex: 1 1 auto; justify-content: center; }
 }
 .visit { margin-top: 84px; text-align: center; }
 .visit h3 {
