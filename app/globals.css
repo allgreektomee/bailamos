@@ -2509,6 +2509,125 @@ a.inquire-btn { text-decoration: none; }
   font-weight: 400;
 }
 .visit p { margin: 10px 0 0; color: var(--muted); }
+/* 대문 '찾아오는 길'의 네이버 지도 카드(2026-12-09).
+   지도 그림은 public/images/map 의 OpenStreetMap 타일을 미리 구운 것 — 네이버 지도 iframe 은
+   X-Frame-Options 로 막혀 라이브에서 빈 박스가 된다. 마커 좌표는 타일 좌표에서 계산한 퍼센트다. */
+.nmap-card {
+  --studio-x: 24.6%;
+  --studio-y: 13.8%;
+  --exit-x: 68.95%;
+  --exit-y: 76.96%;
+  display: block;
+  max-width: 888px;
+  margin: 26px auto 0;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.nmap-card:hover { border-color: var(--accent); box-shadow: 0 6px 24px rgba(35, 31, 29, 0.08); }
+.nmap-canvas { position: relative; aspect-ratio: 888 / 560; overflow: hidden; background: #efeee9; }
+.nmap-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nmap-brand {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border: 1px solid #e2ded7;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1px 4px rgba(35, 31, 29, 0.12);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 600;
+}
+.nmap-brand .brand-icon { width: 15px; height: 15px; }
+.nmap-pin {
+  position: absolute;
+  left: var(--studio-x);
+  top: var(--studio-y);
+  transform: translate(-50%, -100%);
+  line-height: 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+.nmap-pin-label {
+  position: absolute;
+  left: var(--studio-x);
+  top: var(--studio-y);
+  transform: translate(-50%, 5px);
+  padding: 3px 9px;
+  background: #03c75a;
+  color: #fff;
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+.nmap-exit { position: absolute; left: var(--exit-x); top: var(--exit-y); transform: translate(-50%, -50%); }
+.nmap-exit-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #00a84d;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+.nmap-exit-pill {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 3px 8px;
+  border: 1px solid #dcd7d0;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  font-size: calc(11.5px * var(--ts, 1));
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+.nmap-credit {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  padding: 1px 5px;
+  background: rgba(255, 255, 255, 0.75);
+  color: #5f5f5f;
+  font-size: 10px;
+  letter-spacing: 0.01em;
+}
+.nmap-foot { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-top: 1px solid var(--line); }
+.nmap-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.nmap-text strong { font-size: calc(15px * var(--ts, 1)); }
+.nmap-meta { color: var(--muted); font-size: calc(12.5px * var(--ts, 1)); }
+.nmap-go {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  /* 모바일은 스튜디오 주변만 담은 다른 그림을 쓴다 — 출구 표시는 카드 아래 글줄이 맡는다. */
+  .nmap-card { --studio-x: 46.5%; --studio-y: 45.6%; margin-top: 20px; }
+  .nmap-canvas { aspect-ratio: 380 / 330; }
+  .nmap-exit { display: none; }
+  .nmap-pin svg { width: 24px; height: 31px; }
+  .nmap-pin-label { padding: 2px 8px; font-size: calc(11px * var(--ts, 1)); }
+  .nmap-foot { flex-wrap: wrap; gap: 8px 14px; }
+  .nmap-go { margin-left: 0; }
+}
 .date-list { margin: 22px 0 0; padding-left: 18px; }
 .date-list li { margin: 4px 0; }
 .lesson-grid { grid-template-columns: 1fr; }

@@ -7,6 +7,7 @@ import EventPopup from "@/components/EventPopup";
 import CourseName from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import ScheduleCalendar from "@/components/ScheduleCalendar";
+import NaverMapCard from "@/components/NaverMapCard";
 import TechTreeMap from "@/components/TechTreeMap";
 import { classes } from "@/lib/curriculum";
 import { photoAlt } from "@/lib/photoAlts";
@@ -682,7 +683,8 @@ export default function HomePage({ dateQuery, latestPost, today }) {
         <ContactBoards />
         <div className="visit" id="visit">
           <h3>{t("visit")}</h3>
-          <p>{t("address")}</p>
+          {/* 2026-12-09: 주소 한 줄 대신 네이버 지도 카드(스튜디오 핀 + 홍대입구역 1·2번 출구)를 둔다. */}
+          <NaverMapCard />
           <div className="contact-row">
             {maps.map((item) => (
               <a key={item.name} href={item.href} target="_blank" rel="noreferrer">
