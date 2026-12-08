@@ -3399,12 +3399,29 @@ fieldset.apply-field { display: block; }
 /* 공휴일은 요일과 상관없이 빨간 날 — 토요일 공휴일도 파랑 대신 이 빨강을 쓴다(2026-12-08). */
 .cal-cell.holiday { background: #ffeded; }
 .cal-cell.holiday .cal-date b { color: #dc4a52; }
+/* 앞·뒤 달 날짜(첫 주 앞칸·마지막 주 남은 칸) — 일정까지 보이되 이 달 날짜보다 연하게. */
+.cal-cell.outside { opacity: 0.45; }
+.cal-cell.outside:hover { opacity: 0.75; }
+.cal-band.outside { opacity: 0.5; }
 /* 지난 날짜라도 공휴일 빨간 숫자는 읽히도록 흐림을 덜 준다. */
 .cal-cell.past.holiday { opacity: 0.6; }
 .cal-cell.past { opacity: 0.46; }
 .cal-cell:not(.blank):hover { background: #f8f1ff; box-shadow: inset 0 0 0 1px rgba(109, 40, 217, 0.26); }
 .cal-cell.picked { background: #f2e8ff; box-shadow: inset 0 0 0 2px #6d3fe0; }
-.cal-date { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 22px; }
+.cal-date { display: flex; align-items: center; justify-content: flex-start; gap: 4px; min-height: 22px; }
+/* 공휴일 이름 — 날짜 숫자 옆에 작게, 칸을 넘지 않게 한 줄로 줄인다. */
+.cal-holiday {
+  min-width: 0;
+  max-width: 100%;
+  color: #c73f48;
+  font-size: calc(9.5px * var(--ts, 1));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .cal-date b {
   color: #2e2543;
   font-family: "Bebas Neue", sans-serif;
@@ -3431,6 +3448,7 @@ fieldset.apply-field { display: block; }
 /* 개강 · 개강 예정 말풍선 */
 .cal-open {
   flex: none;
+  margin-left: auto;
   padding: 1px 7px;
   border-radius: 999px;
   background: linear-gradient(180deg, #b6ebd0 0%, #86d8b2 100%);
@@ -3741,6 +3759,14 @@ fieldset.apply-field { display: block; }
   .cal-cell { min-height: 68px; padding: 4px 3px 5px; gap: 3px; }
   .cal-date { min-height: 17px; gap: 2px; flex-wrap: wrap; }
   .cal-date b { font-size: calc(15px * var(--ts, 1)); }
+  /* 모바일은 이름이 길면 날짜 아래 줄로 내려가 잘리지 않게 한다(9px). */
+  .cal-holiday {
+    flex: 1 1 100%;
+    font-size: calc(9px * var(--ts, 1));
+    line-height: 1.15;
+    white-space: normal;
+    overflow: visible;
+  }
   .cal-cell.today .cal-date b { width: 19px; height: 19px; font-size: calc(11px * var(--ts, 1)); }
   .cal-open { padding: 0 3px; border-radius: 6px; font-size: calc(7px * var(--ts, 1)); letter-spacing: 0; line-height: 1.5; }
   .cal-package { padding: 0 3px; border-radius: 6px; font-size: calc(7.5px * var(--ts, 1)); letter-spacing: 0; line-height: 1.5; }

@@ -11,7 +11,7 @@ import {
   monthIndex,
 } from "@/lib/calendar";
 import { applyHref } from "@/lib/apply";
-import { calMain, calName, calPlace, practicaName, weekNote } from "@/lib/i18n";
+import { anniversaryName, calMain, calName, calPlace, practicaName, weekNote } from "@/lib/i18n";
 
 const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES" };
 
@@ -21,33 +21,42 @@ const DOW_LABEL = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
  *  2026-11 ~ 2027-12. 2027년은 우주항공청 「2027년 월력요항」(2026-06-29 발표)의 관공서 공휴일·
  *  대체공휴일 표대로 적었고, 노동절(5/1)·제헌절(7/17)은 2026년부터 공휴일이다.
  *  신정·현충일은 일요일과 겹쳐도 대체공휴일이 생기지 않아 그 날짜만 둔다. */
-const KR_HOLIDAYS = new Set([
-  "2026-12-25", // 기독탄신일
-  "2027-01-01", // 신정
-  "2027-02-06", // 설날 연휴 첫날
-  "2027-02-07", // 설날
-  "2027-02-08", // 설날 연휴 끝
-  "2027-02-09", // 설날 대체공휴일
-  "2027-03-01", // 삼일절
-  "2027-05-01", // 노동절
-  "2027-05-03", // 노동절 대체공휴일
-  "2027-05-05", // 어린이날
-  "2027-05-13", // 부처님오신날
-  "2027-06-06", // 현충일
-  "2027-07-17", // 제헌절
-  "2027-07-19", // 제헌절 대체공휴일
-  "2027-08-15", // 광복절
-  "2027-08-16", // 광복절 대체공휴일
-  "2027-09-14", // 추석 연휴 첫날
-  "2027-09-15", // 추석
-  "2027-09-16", // 추석 연휴 끝
-  "2027-10-03", // 개천절
-  "2027-10-04", // 개천절 대체공휴일
-  "2027-10-09", // 한글날
-  "2027-10-11", // 한글날 대체공휴일
-  "2027-12-25", // 기독탄신일
-  "2027-12-27", // 기독탄신일 대체공휴일
-]);
+const holiday = (ko, en, zh, ja, es) => ({ ko, en, zh, ja, es });
+const KR_HOLIDAYS = {
+  "2026-12-25": holiday("성탄절", "Christmas", "圣诞节", "クリスマス", "Navidad"),
+  "2027-01-01": holiday("신정", "New Year's Day", "元旦", "元日", "Año Nuevo"),
+  "2027-02-06": holiday("설 연휴", "Seollal holiday", "春节假期", "ソルラル連休", "Fiesta de Seollal"),
+  "2027-02-07": holiday("설날", "Seollal", "春节", "ソルラル", "Seollal"),
+  "2027-02-08": holiday("설 연휴", "Seollal holiday", "春节假期", "ソルラル連休", "Fiesta de Seollal"),
+  "2027-02-09": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2027-03-01": holiday("삼일절", "Independence Movement Day", "三一节", "三一節", "Día del Movimiento por la Independencia"),
+  "2027-05-01": holiday("노동절", "Labour Day", "劳动节", "労働節", "Día del Trabajo"),
+  "2027-05-03": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2027-05-05": holiday("어린이날", "Children's Day", "儿童节", "こどもの日", "Día del Niño"),
+  "2027-05-13": holiday("부처님오신날", "Buddha's Birthday", "佛诞节", "釈迦誕生日", "Cumpleaños de Buda"),
+  "2027-06-06": holiday("현충일", "Memorial Day", "显忠日", "顕忠日", "Día de los Caídos"),
+  "2027-07-17": holiday("제헌절", "Constitution Day", "制宪节", "制憲節", "Día de la Constitución"),
+  "2027-07-19": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2027-08-15": holiday("광복절", "Liberation Day", "光复节", "光復節", "Día de la Liberación"),
+  "2027-08-16": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2027-09-14": holiday("추석 연휴", "Chuseok holiday", "秋夕假期", "秋夕連休", "Fiesta de Chuseok"),
+  "2027-09-15": holiday("추석", "Chuseok", "秋夕", "秋夕", "Chuseok"),
+  "2027-09-16": holiday("추석 연휴", "Chuseok holiday", "秋夕假期", "秋夕連休", "Fiesta de Chuseok"),
+  "2027-10-03": holiday("개천절", "National Foundation Day", "开天节", "開天節", "Día de la Fundación Nacional"),
+  "2027-10-04": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2027-10-09": holiday("한글날", "Hangul Day", "韩文节", "ハングルの日", "Día del Hangul"),
+  "2027-10-11": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2027-12-25": holiday("성탄절", "Christmas", "圣诞节", "クリスマス", "Navidad"),
+  "2027-12-27": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+};
+
+/** 그 날이 공휴일이면 그 언어의 이름, 아니면 null. */
+function holidayName(iso, lang) {
+  const item = KR_HOLIDAYS[iso];
+  if (!item) return null;
+  return item[lang] || item.ko;
+}
+
 
 function monthLabel(lang, year, month) {
   return new Intl.DateTimeFormat(LOCALES[lang] || "ko-KR", { year: "numeric", month: "long" }).format(
@@ -71,6 +80,8 @@ function shortDate(iso) {
 /** 달력에 쓰는 일정 이름. 쁘락띠까는 기수까지 붙인 '19번째 가이드 쁘락띠까'다. */
 function eventName(item, lang) {
   if (item.key === "practica") return practicaName(item.season, lang);
+  // 초급 시작 기념일은 해마다 '초급 시작 N년'으로 이름이 바뀐다.
+  if (item.key === "anniversary") return anniversaryName(item.date, lang);
   return calName(item.key, lang);
 }
 
@@ -159,20 +170,31 @@ function MonthView({ lang, t, today }) {
   const year = Math.floor(index / 12);
   const month = (index % 12) + 1;
 
-  const byDate = new Map();
-  monthEvents(year, month).forEach((item) => {
-    if (!byDate.has(item.date)) byDate.set(item.date, []);
-    byDate.get(item.date).push(item);
-  });
-
+  // 이 달 그리드에는 앞·뒤 달 날짜도 함께 채운다(첫 주 앞칸·마지막 주 남은 칸).
+  // 그 날짜의 일정까지 보이도록 앞뒤 달 일정도 함께 읽어 둔다 — 칸은 .outside 로 연하게 그린다.
   const lead = new Date(year, month - 1, 1).getDay();
   const days = new Date(year, month, 0).getDate();
+  const firstCell = new Date(year, month - 1, 1 - lead);
+  const cellCount = Math.ceil((lead + days) / 7) * 7;
   const cells = [];
-  for (let i = 0; i < lead; i += 1) cells.push(null);
-  for (let d = 1; d <= days; d += 1) {
-    cells.push(`${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`);
+  for (let i = 0; i < cellCount; i += 1) {
+    const d = new Date(firstCell.getFullYear(), firstCell.getMonth(), firstCell.getDate() + i);
+    cells.push(
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+    );
   }
-  while (cells.length % 7 !== 0) cells.push(null);
+
+  const byDate = new Map();
+  const gridMonths = new Set(
+    cells.map((iso) => monthIndex(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)))),
+  );
+  gridMonths.forEach((mi) => {
+    monthEvents(Math.floor(mi / 12), (mi % 12) + 1).forEach((item) => {
+      if (!byDate.has(item.date)) byDate.set(item.date, []);
+      byDate.get(item.date).push(item);
+    });
+  });
+
   const weeks = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
 
@@ -282,6 +304,8 @@ function MonthView({ lang, t, today }) {
                   start: column,
                   span: 1,
                   label: eventName(item, lang),
+                  outside:
+                    monthIndex(Number(item.date.slice(0, 4)), Number(item.date.slice(5, 7))) !== index,
                 });
             });
           });
@@ -295,22 +319,17 @@ function MonthView({ lang, t, today }) {
             <div className="cal-week" key={week[0] || week.join("|")}>
               <div className="cal-week-cells">
                 {week.map((iso, column) => {
-                  if (!iso) {
-                    return (
-                      <div
-                        key={`blank-${column}`}
-                        className={`cal-cell blank${column === 0 ? " first" : ""}`}
-                        style={{ gridRow: 1, gridColumn: column + 1 }}
-                      />
-                    );
-                  }
                   const items = byDate.get(iso) || [];
+                  // 앞·뒤 달 날짜는 이 달 달력에 자리만 채운 칸이라 연하게 그린다.
+                  const outside =
+                    monthIndex(Number(iso.slice(0, 4)), Number(iso.slice(5, 7))) !== index;
                   // 12/30 인무땅 연말파티는 칸 테두리와 칩을 금색으로 따로 꾸민다.
                   const party = items.some((item) => item.party);
                   const day = Number(iso.slice(8));
                   const dow = new Date(`${iso}T00:00:00`).getDay();
-                  // 공휴일은 토요일이어도 파란 '토'가 아니라 빨간 날로 그린다.
-                  const isHoliday = KR_HOLIDAYS.has(iso);
+                  // 공휴일은 토요일이어도 파란 '토'가 아니라 빨간 날로 그리고, 칸에 날 이름을 작게 적는다.
+                  const holidayLabel = holidayName(iso, lang);
+                  const isHoliday = Boolean(holidayLabel);
                   // 개강 배지는 그날이 오기 전이면 '개강 예정', 당일·지난 뒤에는 '개강'.
                   // 가이드 쁘락띠까는 개강 대신 패키지 신청이 열려 있는 1~3주차에 '패키지ON'.
                   const opening = items.find((item) => item.opening);
@@ -328,6 +347,7 @@ function MonthView({ lang, t, today }) {
                     dow === 0 || isHoliday ? "sun" : "",
                     dow === 6 && !isHoliday ? "sat" : "",
                     isHoliday ? "holiday" : "",
+                    outside ? "outside" : "",
                     isPast ? "past" : "",
                     iso === today ? "today" : "",
                     picked === iso ? "picked" : "",
@@ -342,18 +362,28 @@ function MonthView({ lang, t, today }) {
                       type="button"
                       className={classes}
                       aria-expanded={picked === iso}
-                      aria-label={dayLabel(lang, iso)}
+                      aria-label={holidayLabel ? `${dayLabel(lang, iso)} · ${holidayLabel}` : dayLabel(lang, iso)}
                       style={{ gridRow: 1, gridColumn: column + 1 }}
                       onClick={() => {
                         if (swiped.current) {
                           swiped.current = false;
                           return;
                         }
+                        // 앞·뒤 달 날짜를 누르면 그 달로 넘기고 그날 상세를 연다.
+                        if (outside) {
+                          const target = monthIndex(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)));
+                          if (target >= firstCalendarMonth && target <= lastCalendarMonth) {
+                            setIndex(target);
+                            setPicked(iso);
+                            return;
+                          }
+                        }
                         if (items.length) setPicked(picked === iso ? null : iso);
                       }}
                     >
                       <span className="cal-date">
                         <b>{day}</b>
+                        {holidayLabel ? <span className="cal-holiday">{holidayLabel}</span> : null}
                         {opening ? (
                           <span className="cal-open">
                             {opening.date > today ? t("calOpenSoon") : t("calOpen")}
@@ -370,7 +400,7 @@ function MonthView({ lang, t, today }) {
                         ) : null}
                         {chips.slice(0, 3).map((item) => {
                           const name = eventName(item, lang);
-                          const main = calMain(item.key, lang);
+                          const main = item.key === "anniversary" ? name : calMain(item.key, lang);
                           const parts = splitMain(name, main);
                           return (
                             <span
@@ -427,7 +457,7 @@ function MonthView({ lang, t, today }) {
                 {bands.map((band, order) => (
                   <span
                     key={band.key}
-                    className={`cal-band ${band.kind}${band.span <= 2 ? " tight" : ""}`}
+                    className={`cal-band ${band.kind}${band.span <= 2 ? " tight" : ""}${band.outside ? " outside" : ""}`}
                     style={{
                       gridColumn: `${band.start + 1} / span ${band.span}`,
                       marginTop: `calc(var(--cal-band-top) + var(--cal-band-step) * ${order})`,
