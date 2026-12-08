@@ -824,3 +824,15 @@
 - **검증**: 펼친 일정 479건에서 **공휴일 겹침 0건 · 같은 시각 충돌 0건**, 모든 회차가 제 요일·7일 간격(휴강은 14/21/28일). `npm run build` 통과. 로컬 3131에서 피커·2027년 8·10월·2028년 4월·모바일 390 확인, 콘솔 오류 0, 가로 넘침 0.
 - 스크린샷: `downloads/cal-2027-jump-picker.png` `downloads/cal-2028-holidays.png` `downloads/cal-2027-oct-holidays-1440.png`
 - 남은 것: ① 2028년 정규·특강 일정은 지시 범위 밖이라 넣지 않았다(2027년에 시작한 기수만 끝까지 채움) ② 2027-12-29 인무땅을 연말파티로 꾸밀지는 지운 님 확인 필요 ③ 구글 캘린더는 이번에도 손대지 않았다.
+
+### 2026-12-09 02:5x · SISI (지도 안내: 홈페이지는 구글맵+카카오맵 2개 · 게시물은 네이버 지도 카드 유지 + 카카오맵 링크 추가)
+
+- 지운 님 지시(1차): "우리 지도 안내되어있는 모든 게시물 지도 카카오맵으러 변경하자 / 네이버 맵은 권한 받고 나중에 추가 / 홈피도 일단 구글맵과 카카오맵 두개로 해줘". 이후 확정(2차): "**네이버 지도 카드는 두고 카카오맵 링크만 추가**", 홈페이지는 구글맵+카카오맵 2개 유지(네이버 지도 주인 변경 끝나면 3개).
+- **`lib/links.js`** — `maps` 배열을 `구글맵` + `카카오맵`(icon `kakao`, labelKey `kakaoMap`, href `https://place.map.kakao.com/315365181` = 스튜디오엘리 장소)으로 교체. `kakaoPlaceId`·`studioKakaoMap` 추가, 네이버맵은 `studioNaverMap`으로 남겨 두고 화면에는 내보내지 않는다(권한 확보 후 재노출).
+- **`components/StudioLocation.js`**(수업 신청 `/apply` 하단)·**`components/HomePage.js`**(대문 `찾아오는 길` #visit) — 라벨을 `item.labelKey`로 받게 바꿔 두 버튼이 그대로 5개 언어로 나온다.
+- **`components/InmuDetail.js`** — 오나다는 스튜디오 장소가 아니라 카카오 장소 ID 대신 좌표 링크 `https://map.kakao.com/link/map/오나다,37.55768,126.92255`(동교로 193)로 교체.
+- **`components/ContactLinks.js`** — `BrandIcon`에 `kakao`(노란 사각 #FEE500 + 갈색 핀) 추가.
+- **`lib/i18n.js`·`lib/en.js`** — `kakaoMap` 5개 언어 추가(카카오맵 / Kakao Map / Kakao 地图 / Kakao マップ / Mapa de Kakao). `naverMap` 키는 지우지 않고 남겨 둠(추후 재사용).
+- **`lib/about.js`** — 아르헨티나 탱고 소개의 지도 안내 문장 5개 언어에서 '네이버맵' → '카카오맵'.
+- 커밋 `868dced`, **push 완료**(Vercel 프로덕션 반영). `npm run build` 통과. 라이브 확인: 대문·`/apply`·`/classes/inmudang` 모두 Google Maps + Kakao Map 두 버튼, href `https://place.map.kakao.com/315365181` 응답 200. 스크린샷 `downloads/btstango-map-kakao-google.png`.
+- 남은 것: 네이버 지도 주인 변경(엘리 님 사업자등록증명 → pjw810722 계정으로 접수)이 끝나면 홈페이지 지도 버튼을 3개로 늘린다(`studioNaverMap` 사용).
