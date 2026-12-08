@@ -856,3 +856,12 @@
 - 원인: 모바일 390px 2열 특강 카드에서 `walk` 알약 `Caminata, Disociación, Marco`(28자)와 `special-intermediate` `Sacada, Ocho, Pasos de Giro`(27자)가 2줄로 꺾였다.
 - **`lib/curriculum.js`·`lib/i18n.js`(5개 언어)** — `walk` `초급 트레이닝 특강(Caminata y Marco)`(16자, 설명 `까미나따와 프레임`과 일치), `special-intermediate` `중급 트레이닝 특강(Sacada, Ocho, Giro)`(18자, 초중급 `Eje, Pivot, Ocho`와 형식 통일). 괄호 안은 그대로 `components/CourseName.js` 가 알약으로 뗀다.
 - 검증: `npm run build` 통과. 로컬(390px 2열 특강 카드·개강 바로가기 줄, 1280px 카드)에서 22개 알약 전부 1줄(측정 높이 23px/20px = 1줄). 스크린샷 `downloads/specials-pills-390.png`.
+
+### 2026-12-09 06:4x · SISI (특강 알약: 글자수 축약 취소 → 글자 크기 축소로 한 줄)
+
+- 지운 님 정정: "글자수가 아니라 **글자 크기**였는데 글자수는 줄이면 안되".
+- 위 06:1x 항목의 축약(`Caminata y Marco`, `Sacada, Ocho, Giro`)은 **되돌렸다** — `lib/curriculum.js`·`lib/i18n.js` 5개 언어 모두 원문 `Caminata, Disociación, Marco` · `Sacada, Ocho, Pasos de Giro` 그대로(커밋 `eed92c5` 의 `lib/curriculum.js`·`lib/i18n.js` 변경분만 역적용, 다른 변경 없음).
+- **`app/globals.css` `.stair-name .topic-tag`**(모바일 ≤799px 블록) — 11px → **9.5px**(`calc(9.5px * var(--ts,1))`), 좌우 패딩 8px → 6px, `letter-spacing: -0.01em`, `white-space: nowrap`. 8개 특강 알약 모두 같은 크기. 390px 2열 카드에서 가장 긴 `Caminata, Disociación, Marco` 가 한 줄에 들어가는 최대 크기.
+- 좁은 화면 2단계: `@media (max-width: 379px)` 8.6px·패딩 5px·`-0.02em`, `@media (max-width: 339px)` 는 `white-space: normal` 로 한 줄 고집을 풀어 카드 밖으로 넘치지 않게(320px 대응). 데스크톱(>799px) 알약은 그대로 12px.
+- 검증: `npm run build` 통과. 로컬 dev 측정 — 320/360/375/390/414/430/768/1280px 에서 `.topic-tag` 22개 중 특강 카드 알약 전부 1줄·`scrollWidth ≈ clientWidth`(넘침 0), 가로 문서 넘침 0. 390px 9.5px · 360px 8.6px. 320px 특강 알약만 2줄(넘침 0, 의도된 폴백).
+- 스크린샷: `downloads/specials-pills-fontsize-390.png`.
