@@ -76,14 +76,25 @@ function Inquire({ courseId, boxed, mode, today }) {
 // 목록 항목이 모두 👉 로 시작하면 점 불릿 대신 그 화살표만 쓴다.
 // notice(필독 안내)가 있으면 별도 박스로 두지 않고 같은 연보라 박스 안에 구분선으로 이어 붙인다.
 // leadNote 는 반대로 안내 블록보다 위에 먼저 오는 필독 안내다(지금은 중상급만 쓴다).
-// leadNote 는 반대로 안내 블록보다 위에 먼저 오는 필독 안내다. 같은 박스 안에서 중상급의
-// 쁘락띠까 패키지 안내(packageNote)가 그 아래 줄로 이어진다.
-function ClassFlash({ flash, notice, leadNote, packageNote }) {
+// 같은 박스 안에서 중상급의 쁘락띠까 패키지 안내(packageNote)가 그 아래 줄로 이어진다.
+// 2026-12-09 — noticeFirst 를 켠 과정(대회 준비반)은 📌 필독 안내를 ⚡️ 블록보다 위로 올린다.
+function ClassFlash({ flash, notice, leadNote, packageNote, noticeFirst }) {
   const arrows = flash?.items.every((item) => item.trim().startsWith("👉"));
+  const noticeBlock = notice ? (
+    <div className={noticeFirst ? "flash-notice flash-notice-top" : "flash-notice"}>
+      <p className="flash-head flash-notice-head">📌 {notice.head}</p>
+      <ul className="flash-list">
+        {notice.items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  ) : null;
   return (
     <div className={arrows ? "class-flash flash-arrows" : "class-flash"}>
+      {noticeFirst ? noticeBlock : null}
       {leadNote || packageNote ? (
-        <div className="flash-lead">
+        <div className={flash || notice ? "flash-lead" : "flash-lead flash-lead-solo"}>
           {leadNote ? <p>📌 {leadNote}</p> : null}
           {packageNote ? <p>🎟️ {packageNote}</p> : null}
         </div>
@@ -99,16 +110,7 @@ function ClassFlash({ flash, notice, leadNote, packageNote }) {
           {flash.tail ? <p className="flash-tail">{flash.tail}</p> : null}
         </>
       ) : null}
-      {notice ? (
-        <div className="flash-notice">
-          <p className="flash-head flash-notice-head">📌 {notice.head}</p>
-          <ul className="flash-list">
-            {notice.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      {noticeFirst ? null : noticeBlock}
     </div>
   );
 }
@@ -359,7 +361,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           <h3>{label}</h3>
         </div>
         {course.flash || course.notice || course.leadNote || course.packageNote ? (
-          <ClassFlash flash={course.flash} notice={course.notice} leadNote={course.leadNote} packageNote={course.packageNote} />
+          <ClassFlash flash={course.flash} notice={course.notice} noticeFirst={course.noticeFirst} leadNote={course.leadNote} packageNote={course.packageNote} />
         ) : null}
         {meta}
         {framed ? (
