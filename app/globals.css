@@ -770,8 +770,10 @@ a.open-notice-go:hover { background: var(--accent-hover); }
 /* 준비중 줄의 주제 알약(보라)도 회색으로 죽여 줄 전체가 비활성으로 읽히게 한다. */
 .open-notice-row-soon .open-notice-text .topic-tag { border-color: #e6e1db; background: #f4f1ed; color: #9a928c; font-weight: 500; }
 .open-notice-go-soon { background: #efece8; color: #9a928c; }
-/* ── 초급 줄 강조: ✨ + 네온사인처럼 부드럽게 깜빡이는 보라·핑크 글로우 (2026-12-08 지운 님 지시) ──
-   목록 맨 위(초급) 한 줄에만 붙는다. 과하지 않게 3초 주기로 숨을 쉬듯 밝아졌다 어두워진다. */
+/* ── 초급 줄 강조: ✨ + 네온사인처럼 깜빡이는 보라·핑크 글로우 (2026-12-08 지운 님 지시) ──
+   목록 맨 위(초급) 한 줄에만 붙는다. 12-08 "초급 수업은 조금 더 번쩍번쩍 하게 할 수 있나?"로
+   주기를 3s → 1.4s 로 당기고 빛의 밝기 대비를 키웠다. 레이아웃이 흔들리지 않도록
+   box-shadow·border-color·opacity·filter 로만 조절한다(글자는 늘 읽히게). */
 .open-notice-row-featured {
   position: relative;
   margin: 10px -10px 10px;
@@ -779,41 +781,49 @@ a.open-notice-go:hover { background: var(--accent-hover); }
   border: 1px solid rgba(178, 112, 214, .55);
   border-radius: 12px;
   background: linear-gradient(105deg, rgba(238, 232, 249, .95) 0%, rgba(255, 243, 251, .95) 50%, rgba(238, 232, 249, .95) 100%);
-  animation: noticeNeonBox 3s ease-in-out infinite;
+  animation: noticeNeonBox 1.4s ease-in-out infinite;
 }
 @keyframes noticeNeonBox {
-  0%, 100% { box-shadow: 0 0 0 rgba(170, 90, 215, 0), 0 0 8px rgba(178, 112, 214, .22), inset 0 0 10px rgba(255, 196, 235, .3); }
-  50% { box-shadow: 0 0 0 1px rgba(178, 112, 214, .22), 0 0 20px rgba(186, 104, 226, .48), inset 0 0 18px rgba(255, 196, 235, .6); }
+  0%, 100% {
+    border-color: rgba(178, 112, 214, .5);
+    box-shadow: 0 0 0 1px rgba(178, 112, 214, .16), 0 0 7px rgba(178, 112, 214, .26), inset 0 0 8px rgba(255, 196, 235, .25);
+  }
+  50% {
+    border-color: rgba(214, 132, 252, .95);
+    box-shadow: 0 0 0 1px rgba(204, 126, 244, .75), 0 0 22px rgba(186, 104, 226, .82), 0 0 36px rgba(255, 120, 200, .42), inset 0 0 20px rgba(255, 196, 235, .85);
+  }
 }
 /* 초급 이름은 굵게 두고 글자 자체에도 네온 불빛이 번지는 효과를 준다. */
-.open-notice-row-featured .open-notice-text b { font-weight: 700; color: #4b2a7a; animation: noticeNeonText 3s ease-in-out infinite; }
+.open-notice-row-featured .open-notice-text b { font-weight: 700; color: #4b2a7a; animation: noticeNeonText 1.4s ease-in-out infinite; }
 @keyframes noticeNeonText {
-  0%, 100% { text-shadow: 0 0 4px rgba(178, 112, 214, .28); }
-  50% { text-shadow: 0 0 2px rgba(255, 255, 255, .95), 0 0 9px rgba(196, 92, 226, .6), 0 0 15px rgba(255, 140, 200, .45); }
+  0%, 100% { text-shadow: 0 0 3px rgba(178, 112, 214, .3); }
+  50% { text-shadow: 0 0 2px rgba(255, 255, 255, .98), 0 0 10px rgba(196, 92, 226, .9), 0 0 20px rgba(255, 130, 202, .75), 0 0 30px rgba(178, 90, 236, .45); }
 }
 .open-notice-row-featured .open-notice-text em { color: #6d5f80; }
-/* 초급 줄의 상태 '모집중' — 이름 '초급(4기)' 뒤에 붙어 한마디로 읽힌다. */
-.open-notice-state { margin-left: 6px; font-size: .92em; letter-spacing: .02em; }
+/* 상태 '모집중' — 이름 '초급(4기)' 뒤에 붙어 한마디로 읽힌다.
+   2026-12-08 지운 님 지시로 모집중인 모든 줄에 붙지만, 네온 강조(굵기·보라)는 초급 줄만. */
+.open-notice-state { margin-left: 6px; font-size: .92em; letter-spacing: .02em; color: #7d6a99; }
+.open-notice-row-featured .open-notice-state { color: inherit; }
 /* 개강일(1/30 개강)은 초급 줄에서 다른 글자보다 굵고 진한 보라로 또렷하게 (2026-12-08 지운 님 지시 "1/30 도 강조해줘"). */
 .open-notice-row-featured .open-notice-text em .open-notice-date { font-weight: 800; color: #4b2a7a; letter-spacing: .01em; }
 /* ✨ 는 살짝 돌아가며 반짝인다. */
-.open-notice-spark { display: inline-block; margin-right: 5px; vertical-align: baseline; font-size: 1.08em; animation: noticeSpark 1.8s ease-in-out infinite; }
+.open-notice-spark { display: inline-block; margin-right: 5px; vertical-align: baseline; font-size: 1.08em; animation: noticeSpark 1.2s ease-in-out infinite; }
 @keyframes noticeSpark {
-  0%, 100% { opacity: .6; transform: scale(.9) rotate(-6deg); }
-  50% { opacity: 1; transform: scale(1.15) rotate(6deg); }
+  0%, 100% { opacity: .55; transform: scale(.86) rotate(-8deg); filter: drop-shadow(0 0 0 rgba(255, 190, 240, 0)); }
+  50% { opacity: 1; transform: scale(1.3) rotate(8deg); filter: drop-shadow(0 0 6px rgba(255, 170, 235, .95)) drop-shadow(0 0 12px rgba(190, 110, 240, .6)); }
 }
 /* 오른쪽 '수업 신청' 버튼도 네온사인처럼 테두리 빛이 깜빡인다. */
 .open-notice-go-featured {
   background: linear-gradient(135deg, #5a3cba 0%, #9c3fc4 100%);
   font-weight: 700;
-  animation: noticeNeonGo 3s ease-in-out infinite;
+  animation: noticeNeonGo 1.4s ease-in-out infinite;
   transition: filter .15s;
 }
 /* 배경을 그라데이션으로 고정해서 기본 hover 색은 먹지 않으므로 밝기로 hover 를 알린다. */
 a.open-notice-go-featured:hover, a.open-notice-go-featured:focus-visible { filter: brightness(1.12); }
 @keyframes noticeNeonGo {
-  0%, 100% { box-shadow: 0 0 0 rgba(0, 0, 0, 0), 0 0 5px rgba(140, 70, 210, .35); }
-  50% { box-shadow: 0 0 11px rgba(160, 80, 220, .8), 0 0 20px rgba(255, 120, 200, .45); }
+  0%, 100% { box-shadow: 0 0 4px rgba(140, 70, 210, .3); }
+  50% { box-shadow: 0 0 14px rgba(170, 90, 230, .95), 0 0 26px rgba(255, 120, 200, .6); }
 }
 /* 움직임을 줄이는 설정에서는 깜빡임 없이 빛만 남긴다. */
 @media (prefers-reduced-motion: reduce) {
