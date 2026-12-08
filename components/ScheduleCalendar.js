@@ -303,7 +303,7 @@ function MonthView({ lang, t, today }) {
                   kind: item.kind,
                   start: column,
                   span: 1,
-                  label: eventName(item, lang),
+                  label: item.spanStart ? eventName(item, lang) : "",
                   outside:
                     monthIndex(Number(item.date.slice(0, 4)), Number(item.date.slice(5, 7))) !== index,
                 });
