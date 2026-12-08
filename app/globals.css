@@ -818,7 +818,7 @@ a.open-notice-go:hover { background: var(--accent-hover); }
 /* 개강일(1/30 개강)은 초급 줄에서 다른 글자보다 굵고 진한 보라로 또렷하게 (2026-12-08 지운 님 지시 "1/30 도 강조해줘"). */
 .open-notice-row-featured .open-notice-text em .open-notice-date { font-weight: 800; color: #4b2a7a; letter-spacing: .01em; }
 /* ✨ 만 또렷하게 반짝인다 — 커졌다 작아지며 돌아가고, 반짝일 때 분홍·보라 빛을 두르고 살짝 밝아진다. */
-.open-notice-spark { display: inline-block; margin-right: 5px; vertical-align: baseline; font-size: 1.12em; transform-origin: 50% 60%; animation: noticeSpark 1.1s ease-in-out infinite; }
+.open-notice-spark { display: inline-block; margin-right: 7px; vertical-align: baseline; font-size: 1.12em; transform-origin: 50% 60%; animation: noticeSpark 1.1s ease-in-out infinite; }
 @keyframes noticeSpark {
   0%, 100% { opacity: .5; transform: scale(.82) rotate(-14deg); filter: drop-shadow(0 0 0 rgba(255, 200, 245, 0)) brightness(1); }
   40% { opacity: 1; transform: scale(1.45) rotate(12deg); filter: drop-shadow(0 0 6px rgba(255, 205, 245, 1)) drop-shadow(0 0 14px rgba(196, 116, 244, .9)) drop-shadow(0 0 2px rgba(255, 255, 255, .9)) brightness(1.18); }
