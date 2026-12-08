@@ -6,7 +6,7 @@ import CourseName from "@/components/CourseName";
 import { useContactDialog } from "@/components/ContactDialog";
 import PrivateLessons from "@/components/PrivateLessons";
 import { useI18n } from "@/components/Language";
-import { hasClassFrame, openingFor, resolveCourse } from "@/lib/curriculum";
+import { hasClassFrame, openingFor, resolveCourse, showsWhen } from "@/lib/curriculum";
 import { applyHref, applyWindow } from "@/lib/apply";
 import { dayName, localizeCourse, longDate } from "@/lib/i18n";
 import { photoAlt } from "@/lib/photoAlts";
@@ -296,7 +296,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           </dd>
         </>
       ) : null}
-      {course.day && (course.track !== "special" || course.showWhen) ? (
+      {showsWhen(course) ? (
         <>
           <dt>{t("when")}</dt>
           <dd>

@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import CourseName, { splitCourseName } from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
-import { classes, getCourse, openingFor, resolveCourse, seoulToday } from "@/lib/curriculum";
+import { classes, getCourse, openingFor, resolveCourse, seoulToday, showsWhen } from "@/lib/curriculum";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
 import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasMultiDay, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
@@ -285,7 +285,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       name: item.name,
       opening: raw.private ? "" : opening ? t("openingOn")(longDate(lang, opening)) : t(item.openingSoon ? "openingSoon" : "openingTbd"),
       // 8주 고정 일정인 특강(대회 준비반)은 요일·시간을 카드에 같이 보여 준다.
-      when: item.day && (raw.track !== "special" || raw.showWhen) ? `${dayName(lang, item.day)} ${item.time}` : "",
+      when: showsWhen(raw) ? `${dayName(lang, item.day)} ${item.time}` : "",
       lead: item.lead,
     };
   }
