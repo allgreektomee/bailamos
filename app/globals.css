@@ -3987,6 +3987,8 @@ html[lang="ko"] .tt-hint, html[lang="ko"] .tt-sub { word-break: keep-all; }
    달력(#week)과 정규 수업(#courses) 사이. 지운 님이 확정한 그림 한 장 위에
    수업별 클릭 영역을 얹는다. PC 는 가로형, 모바일은 세로형 그림으로 바뀐다. */
 .section.section-techtree { max-width: 1200px; padding-top: 84px; }
+/* 수업 과정 테크트리 제목은 PC에서도 한 줄로 — 줄바꿈을 막고 글자 사이를 살짝 좁힌다. */
+.section-techtree .section-head h2 { white-space: nowrap; letter-spacing: -0.01em; word-break: keep-all; }
 .techtree-map { margin: 26px auto 0; }
 .techtree-shot {
   position: relative;
@@ -4025,8 +4027,15 @@ html[lang="ko"] .tt-hint, html[lang="ko"] .tt-sub { word-break: keep-all; }
 }
 @media (max-width: 767px) {
   .section.section-techtree { padding-top: 64px; }
-  /* 제목이 길어 폰에서 두 줄로 넘어가므로 한 단계 작게 */
-  .section-techtree .section-head h2 { font-size: calc(23px * var(--ts, 1)); line-height: 1.35; }
+  /* 제목('Bailamos Tango 수업 과정 한눈에 보기')이 폰에서도 한 줄로 들어가게 글자를 줄인다(2026-12-08 지운 님 지시).
+     화면 폭에 따라 15px 안팎으로 줄어들고, 아주 좁은 화면(320px)에서도 넘치지 않게 11px까지만 줄인다. */
+  .section-techtree .section-head h2 {
+    font-size: clamp(11px, calc(4vw * var(--ts, 1)), 23px);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    word-break: keep-all;
+  }
   .techtree-shot-pc { display: none; }
   .techtree-shot-mobile { display: block; }
   .techtree-shot { border-radius: 14px; }
