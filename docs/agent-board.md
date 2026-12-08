@@ -605,7 +605,7 @@
 
 - 지운 님 지시: ① 초중급 트레이닝 특강을 5주 → 4주로, 커리큘럼은 주차 제목만, 설명란은 새로 ② 초급 트레이닝 특강도 같은 형식(4주 확정본) ③ 특강 카드 이름·알약 — 중급 `트레이닝 특강`+`Sacada, Ocho, Pasos de Giro` · 중상급 `피구라 특강`+`Giro Combinación` · 상급 `뮤직 특강`+`Técnica de Musicalidad` · 밀롱가 `Ritmo y Juego` · 발스 `Fluyendo con el Ritmo`.
 - **이름**: `walk` `초급 트레이닝 특강` · `ocho` `초중급 트레이닝 특강`(괄호 주제 없음) · `special-intermediate` `중급 트레이닝 특강(Sacada, Ocho, Pasos de Giro)` · `giro` `중상급 피구라 특강(Giro Combinación)` · `special-advanced` `상급 뮤직 특강(Técnica de Musicalidad)` · `milonga` `밀롱가 특강(Ritmo y Juego)` · `vals` `발스 특강(Fluyendo con el Ritmo)`. 괄호 안은 `components/CourseName.js` 가 보라 알약으로 뗀다.
-- **주차**: 두 과정 모두 4주, `detail: ""`(주차 제목만). `CourseDetail.js` `WeekRows` 는 detail 이 비면 `.body` 를 그리지 않는다. 초중급은 `Axis & Balance`/`Dissociation & Pivot`/`Ocho Adelante·적극성`/`Ocho Atrás·안정성`, 초급은 `Eje y Balance`/`Caminata y Parada`/`Disociación y Caminata`/`Marco y Caminata Integrada`.
+- **주차**: 두 과정 모두 4주, `detail: ""`(주차 제목만). `CourseDetail.js` `WeekRows` 는 detail 이 비면 `.body` 를 그리지 않는다. 초중급은 `Axis y Balance`/`Dissociation y Pivot`/`Ocho Adelante·적극성`/`Ocho Atrás·안정성`, 초급은 `Eje y Balance`/`Caminata y Parada`/`Disociación y Caminata`/`Marco y Caminata Integrada`.
 - **초중급 일정**: 정적 데이터(start·end·sessions)를 지난 11/7~12/5 5회에서 달력의 다음 회차 `2027-02-27~03-20`(토 4회)로 맞췄다. `scheduleLabel` 도 `4회`. 상태는 그대로 `soon`.
 - **설명란**: `story`(첫 토막 큰 인용) · `flash`(머리줄·4항목·맺음줄) · `intro` 를 새로 썼다. 초급은 아브라소를 커리에서 빼고 프레임(팔과 연결된 상체)으로 걷기·힐/볼 멈춤·90도 전환·프레임이 정하는 방향을 담았다. 4주차 제목은 지운 님 확정본 `Marco y Caminata Integrada · 프레임과 통합된 걷기`.
 - **다국어**: `lib/i18n.js` `courses.walk`·`courses.ocho` 전면 교체(L() 5개 언어), 이름·`ttNames`·`weekTitles`·`specialSubs`(초중급 `4회`)·`specialLeads`(초급 `까미나따와 프레임`), `lib/en.js` UI 사전 동기화.
