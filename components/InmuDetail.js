@@ -19,10 +19,15 @@ const ONADA_QUERY = encodeURIComponent(`${ONADA_ADDRESS} 오나다`);
  *  홈 소셜 섹션의 라인업(12/9 베카 · 12/16 아녜스 · 12/23 Nathalie Cheng · 12/30 반아)과 같은 값이다. */
 const INMU_DJ = { "2026-12-09": 0, "2026-12-16": 1, "2026-12-23": 2, "2026-12-30": 3 };
 
-/** 지도 링크는 사이트의 다른 지도 버튼과 같은 모양(구글맵 · 네이버맵)으로 둔다. */
+/** 지도 링크는 사이트의 다른 지도 버튼과 같은 모양(구글맵 · 카카오맵)으로 둔다.
+ *  오나다는 카카오 장소 ID 를 쓰지 않고 좌표 링크로 연다(2026-12-09 카카오맵으로 교체). */
 const ONADA_MAPS = [
   { icon: "google", labelKey: "googleMap", href: `https://www.google.com/maps/search/?api=1&query=${ONADA_QUERY}` },
-  { icon: "naver", labelKey: "naverMap", href: `https://map.naver.com/p/search/${ONADA_QUERY}` },
+  {
+    icon: "kakao",
+    labelKey: "kakaoMap",
+    href: `https://map.kakao.com/link/map/${encodeURIComponent("오나다")},${ONADA_LAT},${ONADA_LNG}`,
+  },
 ];
 
 const MAP_LANG = { ko: "ko", en: "en", zh: "zh-CN", ja: "ja", es: "es" };

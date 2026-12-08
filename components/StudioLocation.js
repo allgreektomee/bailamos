@@ -31,7 +31,7 @@ export default function StudioLocation() {
         {maps.map((item) => (
           <a key={item.name} href={item.href} target="_blank" rel="noreferrer">
             <BrandIcon name={item.icon} />
-            {item.icon === "google" ? t("googleMap") : t("naverMap")}
+            {item.labelKey ? t(item.labelKey) : item.name}
           </a>
         ))}
       </div>

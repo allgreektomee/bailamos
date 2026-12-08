@@ -100,6 +100,17 @@ function BrandIcon({ name }) {
       </svg>
     );
   }
+  if (name === "kakao") {
+    return (
+      <svg {...common}>
+        <rect x="3" y="3" width="18" height="18" rx="4" fill="#FEE500" />
+        <path
+          fill="#3C1E1E"
+          d="M12 6.2c-2.6 0-4.7 2.1-4.7 4.7 0 3.4 4.2 6.9 4.4 7.1.2.2.4.2.6 0 .2-.2 4.4-3.7 4.4-7.1 0-2.6-2.1-4.7-4.7-4.7zm0 6.5a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z"
+        />
+      </svg>
+    );
+  }
   if (name === "tistory") {
     return (
       <svg {...common}>
