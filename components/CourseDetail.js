@@ -204,7 +204,11 @@ function NextPreview({ preview, today, action, openingSoon }) {
             </dl>
             {changed && changes.length ? (
               <>
-                <p className="next-preview-changes-label">{t("nextChanges")}</p>
+                {/* 다음 회차 커리큘럼을 통째로 아는 과정(초급 트레이닝 특강)은 '변경 내역' 대신
+                    '다음 기수 커리큘럼'으로 이름을 붙인다(nextPreview.fullCurriculum). */}
+                <p className="next-preview-changes-label">
+                  {t(preview.fullCurriculum ? "nextCurriculum" : "nextChanges")}
+                </p>
                 <ul className="next-preview-changes">
                   {changes.map((change, index) => (
                     <li key={`${change.week ?? ""}-${index}`}>
