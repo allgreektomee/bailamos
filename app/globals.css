@@ -3396,6 +3396,11 @@ fieldset.apply-field { display: block; }
 .cal-cell.blank { background: #fdfbff; cursor: default; }
 .cal-cell.sun { background: #ffeded; }
 .cal-cell.sat { background: #eaf2ff; }
+/* 공휴일은 요일과 상관없이 빨간 날 — 토요일 공휴일도 파랑 대신 이 빨강을 쓴다(2026-12-08). */
+.cal-cell.holiday { background: #ffeded; }
+.cal-cell.holiday .cal-date b { color: #dc4a52; }
+/* 지난 날짜라도 공휴일 빨간 숫자는 읽히도록 흐림을 덜 준다. */
+.cal-cell.past.holiday { opacity: 0.6; }
 .cal-cell.past { opacity: 0.46; }
 .cal-cell:not(.blank):hover { background: #f8f1ff; box-shadow: inset 0 0 0 1px rgba(109, 40, 217, 0.26); }
 .cal-cell.picked { background: #f2e8ff; box-shadow: inset 0 0 0 2px #6d3fe0; }

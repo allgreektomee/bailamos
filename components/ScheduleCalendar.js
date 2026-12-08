@@ -17,6 +17,38 @@ const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES
 
 const DOW_LABEL = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
+/** 대한민국 법정 공휴일 — 요일과 상관없이 달력에서 일요일처럼 빨간 날로 보여 준다.
+ *  2026-11 ~ 2027-12. 2027년은 우주항공청 「2027년 월력요항」(2026-06-29 발표)의 관공서 공휴일·
+ *  대체공휴일 표대로 적었고, 노동절(5/1)·제헌절(7/17)은 2026년부터 공휴일이다.
+ *  신정·현충일은 일요일과 겹쳐도 대체공휴일이 생기지 않아 그 날짜만 둔다. */
+const KR_HOLIDAYS = new Set([
+  "2026-12-25", // 기독탄신일
+  "2027-01-01", // 신정
+  "2027-02-06", // 설날 연휴 첫날
+  "2027-02-07", // 설날
+  "2027-02-08", // 설날 연휴 끝
+  "2027-02-09", // 설날 대체공휴일
+  "2027-03-01", // 삼일절
+  "2027-05-01", // 노동절
+  "2027-05-03", // 노동절 대체공휴일
+  "2027-05-05", // 어린이날
+  "2027-05-13", // 부처님오신날
+  "2027-06-06", // 현충일
+  "2027-07-17", // 제헌절
+  "2027-07-19", // 제헌절 대체공휴일
+  "2027-08-15", // 광복절
+  "2027-08-16", // 광복절 대체공휴일
+  "2027-09-14", // 추석 연휴 첫날
+  "2027-09-15", // 추석
+  "2027-09-16", // 추석 연휴 끝
+  "2027-10-03", // 개천절
+  "2027-10-04", // 개천절 대체공휴일
+  "2027-10-09", // 한글날
+  "2027-10-11", // 한글날 대체공휴일
+  "2027-12-25", // 기독탄신일
+  "2027-12-27", // 기독탄신일 대체공휴일
+]);
+
 function monthLabel(lang, year, month) {
   return new Intl.DateTimeFormat(LOCALES[lang] || "ko-KR", { year: "numeric", month: "long" }).format(
     new Date(year, month - 1, 1),
@@ -277,6 +309,8 @@ function MonthView({ lang, t, today }) {
                   const party = items.some((item) => item.party);
                   const day = Number(iso.slice(8));
                   const dow = new Date(`${iso}T00:00:00`).getDay();
+                  // 공휴일은 토요일이어도 파란 '토'가 아니라 빨간 날로 그린다.
+                  const isHoliday = KR_HOLIDAYS.has(iso);
                   // 개강 배지는 그날이 오기 전이면 '개강 예정', 당일·지난 뒤에는 '개강'.
                   // 가이드 쁘락띠까는 개강 대신 패키지 신청이 열려 있는 1~3주차에 '패키지ON'.
                   const opening = items.find((item) => item.opening);
@@ -291,8 +325,9 @@ function MonthView({ lang, t, today }) {
                   const covered = bands.filter((band) => band.start <= column && column < band.start + band.span).length;
                   const classes = [
                     "cal-cell",
-                    dow === 0 ? "sun" : "",
-                    dow === 6 ? "sat" : "",
+                    dow === 0 || isHoliday ? "sun" : "",
+                    dow === 6 && !isHoliday ? "sat" : "",
+                    isHoliday ? "holiday" : "",
                     isPast ? "past" : "",
                     iso === today ? "today" : "",
                     picked === iso ? "picked" : "",
