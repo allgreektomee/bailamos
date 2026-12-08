@@ -123,7 +123,7 @@ function Stairs({ items, dateQuery, lang, today }) {
         ? t("stairThemes")
         : "";
   const weeks = (course) =>
-    course.weeks?.length === 8 ? t("weeksOf")(8) : "";
+    (course.weeksCount ?? course.weeks?.length) === 8 ? t("weeksOf")(8) : "";
   const href = (course) => `/classes/${course.id}${dateQuery}`;
   const intensive = byId("intensive");
   const priv = byId("private");
@@ -317,7 +317,7 @@ function noticeLine(item, course, lang, t) {
     parts.push({ text: item.week > 0 ? t("noticeIntensive")(item.week) : t("stairIntensive") });
   } else {
     if (!course.track || course.track !== "special") {
-      if (course.weeks?.length === 8) parts.push({ text: t("weeksOf")(8) });
+      if ((course.weeksCount ?? course.weeks?.length) === 8) parts.push({ text: t("weeksOf")(8) });
     }
     const md = item.opening ? monthDay(item.opening) : "";
     if (md) parts.push({ text: t("noticeOpening")(md), opening: true });
