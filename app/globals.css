@@ -2187,42 +2187,41 @@ a.inquire-btn { text-decoration: none; }
 }
 .gather-card a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-/* ── 인무땅 카드(소셜): 화양연화 오마주 — 딥 레드 × 골드 (2026-12-08) ─────────
-   쁘락띠까 카드는 그대로 두고, 인무땅 카드만 붉은 밤 톤으로 구분한다. */
+/* ── 인무땅 카드(소셜): 2026-12-08 지운 님 지시 — "거의 엄청 연하게, 거의 하얀색" ──
+   짙은 붉은 밤 톤을 걷어 내고, 거의 하얀 로즈 톤 바탕에 은은한 버건디 포인트만 남긴다.
+   상세 페이지(/classes/inmudang)는 그대로 두고 이 메인 카드만 연하게. */
 .gather-card.inmu-card {
-  border-color: rgba(126, 17, 25, 0.36);
-  background:
-    radial-gradient(130% 84% at 10% 0%, rgba(216, 92, 68, 0.2), transparent 58%),
-    linear-gradient(158deg, #5a1115 0%, #3c0a0e 56%, #28070a 100%);
-  color: #f7ead9;
+  border-color: rgba(160, 80, 85, 0.15);
+  background: linear-gradient(160deg, #fffdfd 0%, #fdf7f7 62%, #fbf3f3 100%);
+  color: #251c1d;
 }
-.gather-card.inmu-card:hover { border-color: rgba(217, 180, 108, 0.62); box-shadow: 0 12px 26px rgba(60, 8, 12, 0.24); }
-.inmu-card .gather-kicker { color: #d9b46c; }
-.inmu-card h3 { color: #fdf3e3; }
+.gather-card.inmu-card:hover { border-color: rgba(139, 45, 52, 0.28); box-shadow: 0 12px 26px rgba(139, 45, 52, 0.1); }
+.inmu-card .gather-kicker { color: #8b2d34; }
+.inmu-card h3 { color: #251c1d; }
 /* 인무땅 영어 제목(2026-12-08): 양쪽에 빨간 장미. 좁은 화면에서는 두 줄로 균형 있게 접힌다. */
 .inmu-card h3.inmu-name { white-space: normal; text-wrap: balance; }
 .inmu-card .gather-fb {
   position: relative;
   z-index: 2;
-  border-color: rgba(217, 180, 108, 0.5);
-  background: rgba(255, 255, 255, 0.05);
-  color: #f7ead9;
+  border-color: rgba(139, 45, 52, 0.25);
+  background: #fff;
+  color: #8b2d34;
 }
-.inmu-card .gather-fb:hover { border-color: #d9b46c; background: rgba(255, 255, 255, 0.1); }
-.inmu-card p { color: rgba(247, 234, 217, 0.8); }
-.inmu-card .gather-hours { color: #f7ead9; }
-.inmu-card .gather-hours span { color: rgba(247, 234, 217, 0.6); }
-.inmu-card .gather-lineup-title { color: #d9b46c; }
-.inmu-card .gather-lineup li { border-top-color: rgba(217, 180, 108, 0.22); color: rgba(247, 234, 217, 0.9); }
-.inmu-card .gather-lineup span { color: rgba(247, 234, 217, 0.58); }
-.inmu-card .gather-lineup strong { color: #fffaf1; }
-/* 카드 안의 오마주 배너 — 잘라낸 가운데 그림만, 금색 머리 선을 두른다. */
-.inmu-shot { display: block; width: 100%; height: auto; margin: 16px 0 0; border: 1px solid rgba(217, 180, 108, 0.4); background: #7e1119; }
+.inmu-card .gather-fb:hover { border-color: #8b2d34; background: #fdf5f5; }
+.inmu-card p { color: #5c4e50; }
+.inmu-card .gather-hours { color: #251c1d; }
+.inmu-card .gather-hours span { color: #8d7b7d; }
+.inmu-card .gather-lineup-title { color: #8b2d34; }
+.inmu-card .gather-lineup li { border-top-color: rgba(139, 45, 52, 0.14); color: #5c4e50; }
+.inmu-card .gather-lineup span { color: #a08b8d; }
+.inmu-card .gather-lineup strong { color: #251c1d; }
+/* 카드 안의 오마주 배너 — 잘라낸 가운데 그림만, 은은한 로즈 머리 선을 두른다. */
+.inmu-shot { display: block; width: 100%; height: auto; margin: 16px 0 0; border: 1px solid rgba(139, 45, 52, 0.12); background: #fdf7f7; }
 .gather-card .inmu-more {
   margin: 18px 0 0;
   padding-top: 12px;
-  border-top: 1px solid rgba(217, 180, 108, 0.24);
-  color: #d9b46c;
+  border-top: 1px solid rgba(139, 45, 52, 0.16);
+  color: #8b2d34;
   font-size: calc(12.5px * var(--ts, 1));
   font-weight: 600;
   letter-spacing: 0.04em;
