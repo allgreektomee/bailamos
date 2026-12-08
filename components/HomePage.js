@@ -68,6 +68,22 @@ function HeroBrand({ text }) {
   );
 }
 
+/** 테크트리 제목 속 브랜드 이름('Bailamos Tango')만 로고 글씨색(보라)으로 — 2026-12-08 지운 님 지시.
+ *  5개 언어 제목 모두 'Bailamos Tango'를 담고 있어 그 부분만 갈라 색을 준다(스페인어는 문장 가운데에 온다). */
+function TechTreeTitle({ text }) {
+  const brand = "Bailamos Tango";
+  const source = String(text);
+  const at = source.indexOf(brand);
+  if (at < 0) return source;
+  return (
+    <>
+      {source.slice(0, at)}
+      <span className="techtree-brand">{brand}</span>
+      {source.slice(at + brand.length)}
+    </>
+  );
+}
+
 /** 상태 배지. 개강일이 아직 없는 과정(openingSoon)은 '준비중' 대신 '개강 예정'으로 보여 준다. */
 function StatusTag({ status, openingSoon }) {
   const { t } = useI18n();
@@ -498,7 +514,9 @@ export default function HomePage({ dateQuery, latestPost, today }) {
       <section className="section section-techtree" id="techtree">
         <div className="section-head">
           <p>Curriculum map</p>
-          <h2>{t("techtreeTitle")}</h2>
+          <h2>
+            <TechTreeTitle text={t("techtreeTitle")} />
+          </h2>
           <i />
         </div>
         <p className="section-lead">{t("techtreeLead")}</p>
