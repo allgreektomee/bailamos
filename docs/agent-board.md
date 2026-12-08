@@ -849,3 +849,10 @@
 - 검증(라이브 `btstango.com`, 커밋 `e970aba`·`447f9a0`, push 완료): 대문 하단 카드(네이버 지도 배지·스튜디오 핀·`홍대입구역 1·2번 출구`·© OpenStreetMap)와 버튼 3개, `/apply`·`/classes/inmudang`·`/argentine-tango` 지도 버튼 3개, 640px 이하에서 모바일 그림·핀 중앙, 콘솔 오류 0. `npm run build` 통과.
 - 스크린샷: `downloads/btstango-naver-card-3buttons.png`(데스크톱 카드+버튼) `downloads/btstango-naver-card-mobile.png`(모바일 지도부).
 - 남은 것: 카드 지도는 정적인 그림이라 확대·이동이 되지 않는다(누르면 네이버 지도로 넘어간다). 스튜디오엘리의 네이버 플레이스 장소 ID 를 받으면 `studioNaverMap` 을 플레이스 링크로 바꾸는 편이 좋다 — 지금은 주소 검색 링크다.
+
+### 2026-12-09 06:1x · SISI (특강 보라 알약 두 개 한 줄로 축약)
+
+- 지운 님 지시: "초급과 중급 특강 박스에 보라색 알약 글자수 조금 더 줄여서 한줄로 변경해줘".
+- 원인: 모바일 390px 2열 특강 카드에서 `walk` 알약 `Caminata, Disociación, Marco`(28자)와 `special-intermediate` `Sacada, Ocho, Pasos de Giro`(27자)가 2줄로 꺾였다.
+- **`lib/curriculum.js`·`lib/i18n.js`(5개 언어)** — `walk` `초급 트레이닝 특강(Caminata y Marco)`(16자, 설명 `까미나따와 프레임`과 일치), `special-intermediate` `중급 트레이닝 특강(Sacada, Ocho, Giro)`(18자, 초중급 `Eje, Pivot, Ocho`와 형식 통일). 괄호 안은 그대로 `components/CourseName.js` 가 알약으로 뗀다.
+- 검증: `npm run build` 통과. 로컬(390px 2열 특강 카드·개강 바로가기 줄, 1280px 카드)에서 22개 알약 전부 1줄(측정 높이 23px/20px = 1줄). 스크린샷 `downloads/specials-pills-390.png`.
