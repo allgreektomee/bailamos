@@ -591,7 +591,8 @@ export default function HomePage({ dateQuery, latestPost, today }) {
               <div className="gather-name">
                 {/* 인무땅의 영어 이름 위에 이 자리가 밀롱가라는 것을 한글로 먼저 보여 준다. */}
                 <p className="gather-kicker">{t("inmuKicker")}</p>
-                <h3>{t("inmuName")}</h3>
+                {/* 2026-12-08 지운 님 지시 — 인무땅 영어 제목 양쪽에 빨간 장미를 둔다. */}
+                <h3 className="inmu-name">🌹 {t("inmuName")} 🌹</h3>
               </div>
               <a className="gather-fb" href={inmuFacebook} data-phone-href={inmuFacebookPhone} target="_blank" rel="noreferrer" onClick={openOnPhone}>
                 <BrandIcon name="facebook" />

@@ -2199,6 +2199,8 @@ a.inquire-btn { text-decoration: none; }
 .gather-card.inmu-card:hover { border-color: rgba(217, 180, 108, 0.62); box-shadow: 0 12px 26px rgba(60, 8, 12, 0.24); }
 .inmu-card .gather-kicker { color: #d9b46c; }
 .inmu-card h3 { color: #fdf3e3; }
+/* 인무땅 영어 제목(2026-12-08): 양쪽에 빨간 장미. 좁은 화면에서는 두 줄로 균형 있게 접힌다. */
+.inmu-card h3.inmu-name { white-space: normal; text-wrap: balance; }
 .inmu-card .gather-fb {
   position: relative;
   z-index: 2;

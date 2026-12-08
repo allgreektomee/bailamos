@@ -11,7 +11,7 @@ import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, a
 import { contacts } from "@/lib/links";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
-const batchKey = { "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew", "일일수강 신청": "batchDay" };
+const batchKey = { "커플 신청": "applyCoupleLabel", "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew", "일일수강 신청": "batchDay" };
 const sourceKey = {
   "지인 추천": "sourceFriend",
   "오픈채팅방": "sourceOpenChat",
@@ -304,6 +304,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       setError(t("applyRequired"));
       return;
     }
+    // 일일수강 신청은 어느 회차로 오는지(신청 주차)까지 골라야 접수한다.
+    if (hasDayOption(course) && batch === applyDayBatch && !week) {
+      setError(t("applyRequired"));
+      return;
+    }
     setStatus("sending");
     setError("");
     try {
@@ -390,8 +395,9 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       {/* 쁘락띠까는 수업이 아니라 패키지를 받으므로 제목부터 '패키지 신청'이다. */}
       <h1>{course === "practica" ? t("applyPackage") : t("applyTitle")}</h1>
       <p className="apply-lead">{t("applyLead")}</p>
-      {/* 일일수강 신청은 성비를 맞추기 위해 거절될 수 있다는 점을 첫 소개글 바로 아래에 강조한다. */}
-      <p className="apply-warn">{t("applyDayWarn")}</p>
+      {/* 일일수강 신청은 성비를 맞추기 위해 거절될 수 있다는 점을 첫 소개글 바로 아래에 강조한다.
+          대회 준비반은 커플로만 받으므로 이 안내를 두지 않는다(2026-12-08 지운 님 지시). */}
+      {course === "competition" ? null : <p className="apply-warn">{t("applyDayWarn")}</p>}
       <form className="apply-form" onSubmit={onSubmit}>
         <div className="apply-field">
           <span>
@@ -418,11 +424,21 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           {applyPrices[course] ? (
             <>
               <p className="apply-price">
-                {applyPrices[course].once ? (
-                  // 초급은 금액 앞에 '수업료'를, 대회 준비반은 '커플 신청'을 붙인다.
+                {course === "competition" ? (
+                  // 대회 준비반은 커플 신청(8주)과 일일수강 신청(1회) 두 금액을 나란히 두고, 고른 쪽만 진하게 보여 준다.
+                  <>
+                    <span className={!batch || batch === "커플 신청" ? "is-on" : "is-dim"}>
+                      {t("applyCoupleLabel")} {price(applyPrices.competition.once)}
+                    </span>
+                    <span className="apply-price-mark" aria-hidden="true" />
+                    <span className={!batch || batch === applyDayBatch ? "is-on" : "is-dim"}>
+                      {t("batchDay")} {price(applyPrices.competition.day)}
+                    </span>
+                  </>
+                ) : applyPrices[course].once ? (
+                  // 초급은 금액 앞에 '수업료'를 붙인다.
                   <span className="is-on">
                     {course === "beginner" ? `${t("applyPriceTuition")} ` : null}
-                    {course === "competition" ? `${t("applyCoupleLabel")} ` : null}
                     {price(coupleTotal(course, applyPrices[course].once, twoPeople))}
                   </span>
                 ) : applyPrices[course].term ? (
@@ -563,11 +579,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         {course && hasBatch(course) ? (
           <fieldset className="apply-field">
             <legend>
-              {course === "intensive" || course === "practica" ? t("applyBatchPick") : t("applyBatch")} <em className="apply-req">*</em>
+              {course === "intensive" || course === "practica" || couple ? t("applyBatchPick") : t("applyBatch")} <em className="apply-req">*</em>
             </legend>
             {/* 일일수강 전용 모드: 위 3개 신청구분은 연하게 잠그고 일일수강 주차만 고르게 한다. */}
             {oneDay ? <p className="apply-lock-note">{t("applyOneDayOnly")}</p> : null}
-            <div className={course === "intensive" || course === "practica" ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
+            <div className={course === "intensive" || course === "practica" || couple ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
               {applyBatchesFor(course).map((value) => (
                 <label key={value} className={`apply-choice${batch === value ? " is-on" : ""}${oneDay ? " is-locked" : ""}`}>
                   <input
