@@ -802,7 +802,10 @@ a.open-notice-go:hover { background: var(--accent-hover); }
 .open-notice-row-featured .open-notice-text em { color: #6d5f80; }
 /* 상태 '모집중' — 이름 '초급(4기)' 뒤에 붙어 한마디로 읽힌다.
    2026-12-08 지운 님 지시로 모집중인 모든 줄에 붙지만, 네온 강조(굵기·보라)는 초급 줄만. */
-.open-notice-state { margin-left: 6px; font-size: .92em; letter-spacing: .02em; color: #7d6a99; }
+.open-notice-state { margin-left: 6px; font-size: .92em; letter-spacing: .02em; color: #7d6a99; white-space: nowrap; }
+/* 좁은 화면(390px)에서는 이름·스페인어 알약·'모집중'이 한 줄에 다 들어가지 않으므로
+   '모집중'이 '모집/중'으로 쪼개지지 않게 통째로 다음 줄로 내려가게 한다. */
+@media (max-width: 640px) { .open-notice-row:not(.open-notice-row-featured) .open-notice-state { margin-left: 0; } }
 .open-notice-row-featured .open-notice-state { color: inherit; }
 /* 개강일(1/30 개강)은 초급 줄에서 다른 글자보다 굵고 진한 보라로 또렷하게 (2026-12-08 지운 님 지시 "1/30 도 강조해줘"). */
 .open-notice-row-featured .open-notice-text em .open-notice-date { font-weight: 800; color: #4b2a7a; letter-spacing: .01em; }
