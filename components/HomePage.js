@@ -128,7 +128,9 @@ function Stairs({ items, dateQuery, lang, today }) {
                     <StepMark id={id} />
                     <StatusTag status={course.status} openingSoon={course.openingSoon} />
                   </span>
-                  <span className="stair-name">{course.name}</span>
+                  <span className="stair-name">
+                    <CourseName name={course.name} />
+                  </span>
                   {sub ? <span className="stair-sub">{sub}</span> : null}
                   <span className="stair-lead">{t("stairLeads")[id]}</span>
                 </Link>
@@ -145,7 +147,9 @@ function Stairs({ items, dateQuery, lang, today }) {
                   <StepMark level="all" />
                   <StatusTag status={intensive.status} openingSoon={intensive.openingSoon} />
                 </span>
-                <span className="stair-name">{intensive.name}</span>
+                <span className="stair-name">
+                  <CourseName name={intensive.name} />
+                </span>
                 <span className="stair-sub">
                   {when(intensive)} · {t("weeksOf")(24)}
                 </span>
