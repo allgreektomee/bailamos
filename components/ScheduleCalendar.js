@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/Language";
 import { resolveToday } from "@/lib/curriculum";
 import {
   firstCalendarMonth,
-  lastCalendarMonth,
+  lastCalendarMonthFor,
   monthEvents,
   monthIndex,
 } from "@/lib/calendar";
@@ -18,12 +18,36 @@ const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES
 const DOW_LABEL = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
 /** 대한민국 법정 공휴일 — 요일과 상관없이 달력에서 일요일처럼 빨간 날로 보여 준다.
- *  2026-11 ~ 2027-12. 2027년은 우주항공청 「2027년 월력요항」(2026-06-29 발표)의 관공서 공휴일·
- *  대체공휴일 표대로 적었고, 노동절(5/1)·제헌절(7/17)은 2026년부터 공휴일이다.
- *  신정·현충일은 일요일과 겹쳐도 대체공휴일이 생기지 않아 그 날짜만 둔다. */
+ *  2026-03 ~ 2028-12 전체.
+ *  · 2026년·2027년: 우주항공청 「월력요항」(2025-06-30 · 2026-06-29 발표)의 관공서 공휴일·대체공휴일 표대로
+ *    적었고, 노동절(5/1)·제헌절(7/17)은 2026년부터 공휴일이며 대체공휴일도 붙는다.
+ *    선거일(2026-06-03 전국동시지방선거)도 공휴일이다.
+ *  · 2028년: 아직 월력요항이 발표되지 않아 한국천문연구원 달력자료(2026-06-30 생성)와 「관공서의
+ *    공휴일에 관한 규정」 제3조로 계산한 잠정치다 — 음력 명절·겹침 대체공휴일(10/5)까지 맞다.
+ *    확정 발표가 나오면 이 표만 고치면 된다.
+ *  신정·현충일은 주말과 겹쳐도 대체공휴일이 생기지 않아 그 날짜만 둔다. */
 const holiday = (ko, en, zh, ja, es) => ({ ko, en, zh, ja, es });
 const KR_HOLIDAYS = {
+  // ── 2026 (3월부터 — 달력이 여는 첫 달) ──────────────────
+  "2026-03-01": holiday("삼일절", "Independence Movement Day", "三一节", "三一節", "Día del Movimiento por la Independencia"),
+  "2026-03-02": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2026-05-01": holiday("노동절", "Labour Day", "劳动节", "労働節", "Día del Trabajo"),
+  "2026-05-05": holiday("어린이날", "Children's Day", "儿童节", "こどもの日", "Día del Niño"),
+  "2026-05-24": holiday("부처님오신날", "Buddha's Birthday", "佛诞节", "釈迦誕生日", "Cumpleaños de Buda"),
+  "2026-05-25": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2026-06-03": holiday("전국동시지방선거일", "Local election day", "地方选举日", "地方選挙日", "Elecciones locales"),
+  "2026-06-06": holiday("현충일", "Memorial Day", "显忠日", "顕忠日", "Día de los Caídos"),
+  "2026-07-17": holiday("제헌절", "Constitution Day", "制宪节", "制憲節", "Día de la Constitución"),
+  "2026-08-15": holiday("광복절", "Liberation Day", "光复节", "光復節", "Día de la Liberación"),
+  "2026-08-17": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2026-09-24": holiday("추석 연휴", "Chuseok holiday", "秋夕假期", "秋夕連休", "Fiesta de Chuseok"),
+  "2026-09-25": holiday("추석", "Chuseok", "秋夕", "秋夕", "Chuseok"),
+  "2026-09-26": holiday("추석 연휴", "Chuseok holiday", "秋夕假期", "秋夕連休", "Fiesta de Chuseok"),
+  "2026-10-03": holiday("개천절", "National Foundation Day", "开天节", "開天節", "Día de la Fundación Nacional"),
+  "2026-10-05": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2026-10-09": holiday("한글날", "Hangul Day", "韩文节", "ハングルの日", "Día del Hangul"),
   "2026-12-25": holiday("성탄절", "Christmas", "圣诞节", "クリスマス", "Navidad"),
+  // ── 2027 ──────────────────────────────────────────
   "2027-01-01": holiday("신정", "New Year's Day", "元旦", "元日", "Año Nuevo"),
   "2027-02-06": holiday("설 연휴", "Seollal holiday", "春节假期", "ソルラル連休", "Fiesta de Seollal"),
   "2027-02-07": holiday("설날", "Seollal", "春节", "ソルラル", "Seollal"),
@@ -48,6 +72,25 @@ const KR_HOLIDAYS = {
   "2027-10-11": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
   "2027-12-25": holiday("성탄절", "Christmas", "圣诞节", "クリスマス", "Navidad"),
   "2027-12-27": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  // ── 2028 (잠정 — 월력요항 발표 전) ────────────────────
+  "2028-01-01": holiday("신정", "New Year's Day", "元旦", "元日", "Año Nuevo"),
+  "2028-01-26": holiday("설 연휴", "Seollal holiday", "春节假期", "ソルラル連休", "Fiesta de Seollal"),
+  "2028-01-27": holiday("설날", "Seollal", "春节", "ソルラル", "Seollal"),
+  "2028-01-28": holiday("설 연휴", "Seollal holiday", "春节假期", "ソルラル連休", "Fiesta de Seollal"),
+  "2028-03-01": holiday("삼일절", "Independence Movement Day", "三一节", "三一節", "Día del Movimiento por la Independencia"),
+  "2028-04-12": holiday("국회의원선거일", "National Assembly election day", "国会议员选举日", "国会議員選挙日", "Elecciones legislativas"),
+  "2028-05-01": holiday("노동절", "Labour Day", "劳动节", "労働節", "Día del Trabajo"),
+  "2028-05-02": holiday("부처님오신날", "Buddha's Birthday", "佛诞节", "釈迦誕生日", "Cumpleaños de Buda"),
+  "2028-05-05": holiday("어린이날", "Children's Day", "儿童节", "こどもの日", "Día del Niño"),
+  "2028-06-06": holiday("현충일", "Memorial Day", "显忠日", "顕忠日", "Día de los Caídos"),
+  "2028-07-17": holiday("제헌절", "Constitution Day", "制宪节", "制憲節", "Día de la Constitución"),
+  "2028-08-15": holiday("광복절", "Liberation Day", "光复节", "光復節", "Día de la Liberación"),
+  "2028-10-02": holiday("추석 연휴", "Chuseok holiday", "秋夕假期", "秋夕連休", "Fiesta de Chuseok"),
+  "2028-10-03": holiday("추석·개천절", "Chuseok · National Foundation Day", "秋夕·开天节", "秋夕・開天節", "Chuseok · Día de la Fundación Nacional"),
+  "2028-10-04": holiday("추석 연휴", "Chuseok holiday", "秋夕假期", "秋夕連休", "Fiesta de Chuseok"),
+  "2028-10-05": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
+  "2028-10-09": holiday("한글날", "Hangul Day", "韩文节", "ハングルの日", "Día del Hangul"),
+  "2028-12-25": holiday("성탄절", "Christmas", "圣诞节", "クリスマス", "Navidad"),
 };
 
 /** 그 날이 공휴일이면 그 언어의 이름, 아니면 null. */
@@ -61,6 +104,13 @@ function holidayName(iso, lang) {
 function monthLabel(lang, year, month) {
   return new Intl.DateTimeFormat(LOCALES[lang] || "ko-KR", { year: "numeric", month: "long" }).format(
     new Date(year, month - 1, 1),
+  );
+}
+
+/** 연·월 점프 피커의 달 이름 — '1월' · 'Jan' · '1月' 처럼 짧게. */
+function monthShort(lang, month) {
+  return new Intl.DateTimeFormat(LOCALES[lang] || "ko-KR", { month: "short" }).format(
+    new Date(2026, month - 1, 1),
   );
 }
 
@@ -170,6 +220,36 @@ function MonthView({ lang, t, today }) {
   const year = Math.floor(index / 12);
   const month = (index % 12) + 1;
 
+  // 달력이 넘길 수 있는 마지막 달 — 오늘이 속한 해의 2년 뒤 12월(2026년에는 2028-12).
+  const rangeLast = lastCalendarMonthFor(today);
+  const firstYear = Math.floor(firstCalendarMonth / 12);
+  const lastYear = Math.floor(rangeLast / 12);
+  // 연·월 점프 피커(2026-12-09 지운 님 지시) — 연도 탭으로 해를 고르고, 달을 누르면 그 달로 바로 간다.
+  const [jumpOpen, setJumpOpen] = useState(false);
+  const [jumpYear, setJumpYear] = useState(thisYear);
+
+  // 피커가 열려 있을 때 Esc 로 닫는다(키보드·태블릿 키보드).
+  useEffect(() => {
+    if (!jumpOpen) return undefined;
+    function onKey(e) {
+      if (e.key === "Escape") setJumpOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [jumpOpen]);
+
+  function openJump() {
+    setJumpYear(year);
+    setJumpOpen((open) => !open);
+  }
+
+  function jumpTo(target) {
+    if (target < firstCalendarMonth || target > rangeLast) return;
+    setPicked(null);
+    setIndex(target);
+    setJumpOpen(false);
+  }
+
   // 이 달 그리드에는 앞·뒤 달 날짜도 함께 채운다(첫 주 앞칸·마지막 주 남은 칸).
   // 그 날짜의 일정까지 보이도록 앞뒤 달 일정도 함께 읽어 둔다 — 칸은 .outside 로 연하게 그린다.
   const lead = new Date(year, month - 1, 1).getDay();
@@ -200,7 +280,7 @@ function MonthView({ lang, t, today }) {
 
   function go(step) {
     const next = index + step;
-    if (next < firstCalendarMonth || next > lastCalendarMonth) return;
+    if (next < firstCalendarMonth || next > rangeLast) return;
     setPicked(null);
     setIndex(next);
   }
@@ -242,34 +322,105 @@ function MonthView({ lang, t, today }) {
 
   return (
     <div className="cal" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
-      <div className="cal-head">
-        <div className="cal-brand">
-          <img src="/wordmark-color.png" alt="BAILAMOS TANGO" />
+      <div className="cal-head-wrap">
+        <div className="cal-head">
+          <div className="cal-brand">
+            <img src="/wordmark-color.png" alt="BAILAMOS TANGO" />
+          </div>
+          <div className="cal-month">
+            <button
+              type="button"
+              className="cal-nav"
+              aria-label={t("monthPrev")}
+              disabled={index <= firstCalendarMonth}
+              onClick={() => go(-1)}
+            >
+              ‹
+            </button>
+            {/* 연도·달을 누르면 연·월 점프 피커가 열린다 — 한 번에 원하는 해와 달로 간다. */}
+            <button
+              type="button"
+              className={`cal-month-btn${jumpOpen ? " open" : ""}`}
+              aria-haspopup="dialog"
+              aria-expanded={jumpOpen}
+              aria-label={t("calJumpOpen")}
+              onClick={openJump}
+            >
+              <strong className="cal-month-text">{monthLabel(lang, year, month)}</strong>
+              <span className="cal-month-caret" aria-hidden="true">
+                ▾
+              </span>
+            </button>
+            <button
+              type="button"
+              className="cal-nav"
+              aria-label={t("monthNext")}
+              disabled={index >= rangeLast}
+              onClick={() => go(1)}
+            >
+              ›
+            </button>
+          </div>
+          <span className="cal-head-num" aria-hidden="true">
+            {String(month).padStart(2, "0")}
+          </span>
         </div>
-        <div className="cal-month">
-          <button
-            type="button"
-            className="cal-nav"
-            aria-label={t("monthPrev")}
-            disabled={index <= firstCalendarMonth}
-            onClick={() => go(-1)}
-          >
-            ‹
-          </button>
-          <strong className="cal-month-text">{monthLabel(lang, year, month)}</strong>
-          <button
-            type="button"
-            className="cal-nav"
-            aria-label={t("monthNext")}
-            disabled={index >= lastCalendarMonth}
-            onClick={() => go(1)}
-          >
-            ›
-          </button>
-        </div>
-        <span className="cal-head-num" aria-hidden="true">
-          {String(month).padStart(2, "0")}
-        </span>
+
+        {jumpOpen ? (
+          <>
+            {/* 바깥을 누르면 닫힌다(모바일 터치 포함). */}
+            <div className="cal-jump-scrim" aria-hidden="true" onClick={() => setJumpOpen(false)} />
+            <div className="cal-jump" role="dialog" aria-label={t("calJumpTitle")}>
+              <div className="cal-jump-head">
+                <span>{t("calJumpTitle")}</span>
+                <button
+                  type="button"
+                  className="cal-jump-close"
+                  aria-label={t("calClose")}
+                  onClick={() => setJumpOpen(false)}
+                >
+                  ×
+                </button>
+              </div>
+              <div className="cal-jump-years">
+                {Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i).map((y) => (
+                  <button
+                    key={y}
+                    type="button"
+                    className={`cal-jump-year${y === jumpYear ? " on" : ""}`}
+                    aria-pressed={y === jumpYear}
+                    onClick={() => setJumpYear(y)}
+                  >
+                    {t("calJumpYear")(y)}
+                  </button>
+                ))}
+              </div>
+              <div className="cal-jump-grid">
+                {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
+                  const target = monthIndex(jumpYear, m);
+                  // 달력 범위 밖(2026년 1·2월, 마지막 해 이후)은 고를 수 없다.
+                  const out = target < firstCalendarMonth || target > rangeLast;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      className={`cal-jump-m${target === index ? " on" : ""}`}
+                      disabled={out}
+                      title={out ? t("calJumpOut") : undefined}
+                      aria-current={target === index ? "true" : undefined}
+                      onClick={() => jumpTo(target)}
+                    >
+                      {monthShort(lang, m)}
+                    </button>
+                  );
+                })}
+              </div>
+              <button type="button" className="cal-jump-today" onClick={() => jumpTo(current)}>
+                {t("calJumpToday")}
+              </button>
+            </div>
+          </>
+        ) : null}
       </div>
 
       <div className="cal-dows">
@@ -376,7 +527,7 @@ function MonthView({ lang, t, today }) {
                         // 앞·뒤 달 날짜를 누르면 그 달로 넘기고 그날 상세를 연다.
                         if (outside) {
                           const target = monthIndex(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)));
-                          if (target >= firstCalendarMonth && target <= lastCalendarMonth) {
+                          if (target >= firstCalendarMonth && target <= rangeLast) {
                             setIndex(target);
                             setPicked(iso);
                             return;
