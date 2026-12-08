@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/components/Language";
 import { glossLine, localizeTeacher, teacherName } from "@/lib/i18n";
+import { photoAlt } from "@/lib/photoAlts";
 
 function Block({ title, items }) {
   if (!items?.length) return null;
@@ -36,7 +37,7 @@ export default function TeacherPair({ teachers, performances }) {
         ← {t("backHome")}
       </Link>
       <div className="profile-photo">
-        <img src="/photos/back.jpg" alt={t("heroAlt")} style={{ objectPosition: "center 18%" }} />
+        <img src="/photos/back.jpg" alt={photoAlt("/photos/back.jpg", lang)} style={{ objectPosition: "center 18%" }} />
       </div>
       <p className="hero-kicker">Elly Chung · Ji Woon</p>
       <h1>{t("pairName")}</h1>

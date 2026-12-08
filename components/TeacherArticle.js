@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/components/Language";
 import { glossLine, localizeTeacher, teacherName } from "@/lib/i18n";
+import { photoAlt } from "@/lib/photoAlts";
 
 function Block({ title, items }) {
   if (!items?.length) return null;
@@ -28,7 +29,7 @@ export default function TeacherArticle({ teacher, performances }) {
         ← {t("backTeachers")}
       </Link>
       <div className="profile-photo">
-        <img src={teacher.image} alt="" style={{ objectPosition: teacher.imagePosition }} />
+        <img src={teacher.image} alt={photoAlt(teacher.image, lang, teacherName(teacher.id, lang))} style={{ objectPosition: teacher.imagePosition }} />
       </div>
       <p className="hero-kicker">
         {teacher.nameEn}

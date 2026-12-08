@@ -66,7 +66,7 @@ export default function RootLayout({ children }) {
           <ContactProvider>
             <header className="topbar">
               <a className="logo" href="/" aria-label="BAILAMOS TANGO">
-                <img src="/wordmark-color.png" alt="" />
+                <img src="/wordmark-color.png" alt="BAILAMOS TANGO" />
               </a>
               <SiteNav />
             </header>

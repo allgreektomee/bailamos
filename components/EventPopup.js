@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/components/Language";
+import { photoAlt } from "@/lib/photoAlts";
 
 /** 홈에 처음 들어오면 뜨는 행사 팝업. 행사가 바뀌면 이 객체만 고친다.
  *  2026-12-08 지운 님 지시로 싱가포르 탱고 위크엔드(12/11~13) 포스터 팝업으로 바꿨다. */
@@ -35,7 +36,7 @@ function shouldShow() {
 const subscribe = () => () => {};
 
 export default function EventPopup() {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   // 서버에서는 항상 false, 브라우저에서만 조건을 계산한다(하이드레이션 불일치 방지).
   const eligible = useSyncExternalStore(subscribe, shouldShow, () => false);
   const [closed, setClosed] = useState(false);
@@ -77,7 +78,7 @@ export default function EventPopup() {
         <button type="button" className="event-pop-x" aria-label={t("close")} onClick={() => setClosed(true)}>
           ×
         </button>
-        <img className="event-pop-poster" src={event.poster} alt={event.title} />
+        <img className="event-pop-poster" src={event.poster} alt={photoAlt(event.poster, lang, event.title)} />
         <div className="event-pop-actions">
           <button type="button" onClick={hideToday}>
             {t("popupHideToday")}

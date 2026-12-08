@@ -9,6 +9,7 @@ import { useI18n } from "@/components/Language";
 import { hasClassFrame, openingFor, resolveCourse } from "@/lib/curriculum";
 import { applyHref, applyWindow } from "@/lib/apply";
 import { dayName, localizeCourse, longDate } from "@/lib/i18n";
+import { photoAlt } from "@/lib/photoAlts";
 import { nextOpening, openingAfter } from "@/lib/calendar";
 import { privateLessons } from "@/lib/teachers";
 
@@ -344,7 +345,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
         <img
           className="detail-poster"
           src={course.image}
-          alt=""
+          alt={photoAlt(course.image, lang, course.name)}
           style={{ objectPosition: course.imagePosition || "center" }}
         />
       ) : null}

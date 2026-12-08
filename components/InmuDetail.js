@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BrandIcon, openOnPhone } from "@/components/ContactLinks";
 import { useI18n } from "@/components/Language";
 import { longDate } from "@/lib/i18n";
+import { photoAlt } from "@/lib/photoAlts";
 import { inmuFacebook, inmuFacebookPhone, inmuShineMessenger } from "@/lib/links";
 
 /** 인무땅이 열리는 오나다(O nada 1). 달력 아래 박스·카드와 같은 주소를 쓴다.
@@ -227,7 +228,7 @@ export default function InmuDetail({ dates = [] }) {
             ))}
           </ol>
           <figure className="inmu-figure">
-            <img src="/images/inmudang/noodle-portrait.webp" alt="" loading="lazy" />
+            <img src="/images/inmudang/noodle-portrait.webp" alt={photoAlt("/images/inmudang/noodle-portrait.webp", lang)} loading="lazy" />
           </figure>
         </div>
         <p className="inmu-guide-note">{t("inmuGuideNote")}</p>

@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/components/Language";
+import { photoAlt } from "@/lib/photoAlts";
 
 const PAGE = 10;
 
 /** 글 목록. 처음 10개는 서버가 그려 주고, `더 보기` 를 누르면 10개씩 이어서 불러온다. */
 export default function BlogList({ initialPosts, total }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [posts, setPosts] = useState(initialPosts);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -41,7 +42,7 @@ export default function BlogList({ initialPosts, total }) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={post.cover}
-                  alt=""
+                  alt={photoAlt(post.cover, lang, post.title)}
                   loading="lazy"
                   style={post.coverPos ? { objectPosition: post.coverPos } : undefined}
                 />

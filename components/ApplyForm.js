@@ -9,6 +9,7 @@ import { classes, getCourse, openingFor, resolveCourse, seoulToday } from "@/lib
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
 import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasMultiDay, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
+import { photoAlt } from "@/lib/photoAlts";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
 const batchKey = { "커플 신청": "applyCoupleLabel", "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew", "일일수강 신청": "batchDay" };
@@ -442,7 +443,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             <div className="apply-preview course-card">
               <div className="course-visual">
                 {preview.image ? (
-                  <img src={preview.image} alt="" style={{ objectPosition: preview.position }} />
+                  <img src={preview.image} alt={photoAlt(preview.image, lang, preview.name)} style={{ objectPosition: preview.position }} />
                 ) : (
                   <span className="course-mark">{preview.name}</span>
                 )}

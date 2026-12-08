@@ -9,6 +9,7 @@ import { useI18n } from "@/components/Language";
 import ScheduleCalendar from "@/components/ScheduleCalendar";
 import TechTreeMap from "@/components/TechTreeMap";
 import { classes } from "@/lib/curriculum";
+import { photoAlt } from "@/lib/photoAlts";
 import { isApplyClosed, monthDay, noticeCourses, noticeSoonCourses } from "@/lib/apply";
 import { dayName, localizeCourse } from "@/lib/i18n";
 import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
@@ -236,7 +237,7 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes, tod
     <>
     {cover ? (
       <div className="course-cover">
-        <img src={cover.src} alt="" style={{ objectPosition: cover.position || "center" }} />
+        <img src={cover.src} alt={photoAlt(cover.src, lang)} style={{ objectPosition: cover.position || "center" }} />
       </div>
     ) : null}
     {columns === 3 ? <Stairs items={items} dateQuery={dateQuery} lang={lang} today={today} /> : null}
@@ -254,7 +255,7 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes, tod
                 </span>
               ) : null}
               {course.image ? (
-                <img src={course.image} alt="" style={{ objectPosition: course.imagePosition || "center" }} />
+                <img src={course.image} alt={photoAlt(course.image, lang, course.name)} style={{ objectPosition: course.imagePosition || "center" }} />
               ) : (
                 <span className="course-mark">{course.name}</span>
               )}
@@ -426,6 +427,7 @@ function OpenNotice({ lang, today, dateQuery }) {
 }
 
 function PostCard({ post }) {
+  const { lang } = useI18n();
   return (
     <>
       {post.cover ? (
@@ -434,7 +436,7 @@ function PostCard({ post }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={post.cover}
-          alt=""
+          alt={photoAlt(post.cover, lang, post.title)}
           loading="lazy"
           referrerPolicy="no-referrer"
           style={post.coverPos ? { objectPosition: post.coverPos } : undefined}
@@ -553,7 +555,7 @@ export default function HomePage({ dateQuery, latestPost, today }) {
           <li>
             <Link href="/teachers" className="teacher-card teacher-together">
               <div className="course-visual">
-                <img src="/photos/back.jpg" alt={t("heroAlt")} style={{ objectPosition: "center 18%" }} />
+                <img src="/photos/back.jpg" alt={photoAlt("/photos/back.jpg", lang)} style={{ objectPosition: "center 18%" }} />
               </div>
               <div className="teacher-body">
                 <p className="course-kicker">Elly Chung · Ji Woon</p>
