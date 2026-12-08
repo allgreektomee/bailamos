@@ -3759,13 +3759,11 @@ fieldset.apply-field { display: block; }
   .cal-cell { min-height: 68px; padding: 4px 3px 5px; gap: 3px; }
   .cal-date { min-height: 17px; gap: 2px; flex-wrap: wrap; }
   .cal-date b { font-size: calc(15px * var(--ts, 1)); }
-  /* 모바일은 이름이 길면 날짜 아래 줄로 내려가 잘리지 않게 한다(9px). */
+  /* 모바일은 이름이 길면 칸에서 줄임표로 자른다(9px) — 날짜와 칸 높이를 밀어내지 않게 한 줄. */
   .cal-holiday {
-    flex: 1 1 100%;
+    flex: 0 1 auto;
     font-size: calc(9px * var(--ts, 1));
-    line-height: 1.15;
-    white-space: normal;
-    overflow: visible;
+    line-height: 1.2;
   }
   .cal-cell.today .cal-date b { width: 19px; height: 19px; font-size: calc(11px * var(--ts, 1)); }
   .cal-open { padding: 0 3px; border-radius: 6px; font-size: calc(7px * var(--ts, 1)); letter-spacing: 0; line-height: 1.5; }
