@@ -793,3 +793,15 @@
 - 상세: `/classes/giro` 개강일 3/7·기간 `4주 수업`(EN `4 weeks`), `/classes/ocho` 개강일 3/20, `/classes/beginner-intermediate` 지금 기수 개강일 1/9·다음 4/17.
 - 스크린샷: `downloads/cal-relay-apr-2027.png` `cal-relay-may-2027.png` `cal-relay-jun-2027.png`(1280) `cal-relay-*-390.png`(390) `cal-0417-cell*.png` `cal-0410-cell*.png` `cal-0411-cell*.png` `cal-0612-cell*.png`.
 - 남은 확인: 초중급 트레이닝 특강 이번 회차는 3회인데 상세 커리큘럼은 4주 주제(4주차 `Ocho Atrás`)와 "4주에 걸쳐·네 주 동안" 문구 그대로라 상세 기간 줄이 `4주 수업`으로 보인다. 3주로 줄이려면 3·4주차를 합칠지 4주차를 다음 회차로 넘길지 지운 님 판단 필요.
+
+### 2026-12-09 02:1x · SISI (특강 6개 📌 기본 4주·2~6주 조정 안내 추가 · 대회 준비반 📌을 ⚡️ 위로)
+
+- 지운 님 지시: "다른 특강들도 특강이름만변경해서 📌내용 다 추가해줘 / 대회준비반 📌핀도 번갸와 자리 바꿔서 위로".
+- **`lib/curriculum.js`** — `walk`·`special-intermediate`·`giro`·`special-advanced`·`milonga`·`vals` 에 `leadNote` 추가(문구는 `ocho`와 같고 특강 이름만 교체, 조사는 모두 `은`). `competition` 에 `noticeFirst: true`.
+- **`lib/i18n.js`** — 위 6개 `courses` 항목에 `leadNote: L(ko, en, zh, ja, es)` 추가. 영어는 `L()` 로 직접 적어 `en.js` 사전은 건드리지 않았다.
+- **`components/CourseDetail.js`** — `ClassFlash` 가 `noticeFirst` 면 `notice`(📌)를 ⚡️ 블록보다 위에 그리고, `leadNote` 만 있고 `flash`·`notice` 가 없으면 `flash-lead-solo` 클래스를 붙인다.
+- **`app/globals.css`** — `.flash-notice.flash-notice-top`(구분선을 안내 아래로), `.flash-lead.flash-lead-solo`(구분선·여백 제거) 추가.
+- 커밋 `79deaaf`, **push 완료**(Vercel 프로덕션 반영 확인). `npm run build` 통과.
+- 검증(라이브 1280): walk·giro — 📌 위 + 점선 + ⚡️ 아래, special-intermediate·special-advanced·milonga·vals — 📌 한 줄만(빈 점선 없음), competition — 📌 커플 신청만 받습니다 위 / ⚡️이번 대회 준비반은 아래. 인텐시브(📌이 ⚡️ 아래)·중상급(📌·🎟️ 위)·초중급(📌·⚡️) 기존 그대로.
+- 스크린샷: `downloads/walk-pin-1280.png` `giro-pin-1280.png` `milonga-pin-1280.png` `competition-pin-order-1280.png`.
+- 참고: 이 환경의 원격 브라우저 뷰포트가 1920 이라, 페이지 줌 150%(Ctrl +)로 레이아웃 폭 1280px 을 만들어 캡처했다.
