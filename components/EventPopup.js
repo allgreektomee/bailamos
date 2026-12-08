@@ -3,23 +3,20 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/components/Language";
 
-/** 홈에 처음 들어오면 뜨는 행사 팝업. 행사가 바뀌면 이 객체만 고친다. */
+/** 홈에 처음 들어오면 뜨는 행사 팝업. 행사가 바뀌면 이 객체만 고친다.
+ *  2026-12-08 지운 님 지시로 싱가포르 탱고 위크엔드(12/11~13) 포스터 팝업으로 바꿨다. */
 const event = {
-  id: "luminoso-2026-12-04",
-  poster: "/posters/luminoso-2026-12-04.jpg",
-  title: "LUMINOSO BIG MILONGA · YEAR-END SPECIAL NIGHT",
-  // 이 시각(서울)이 지나면 팝업을 더 이상 띄우지 않는다.
-  until: "2026-12-04T20:30:00+09:00",
-  rows: [
-    // 날짜·장소·스페셜 공연은 포스터에 이미 있어서 표에서는 뺐다.
-    ["DJ", "Carlos (Churri Lee)"],
-    ["Dress code", "RED & GREEN"],
-    ["Fee", "13,000won"],
-    ["Organizer", "Trees (Hyun Jung Kim)"],
-  ],
+  id: "singapore-2026-12",
+  // 포스터 한 장으로 끝나는 팝업이라 표(정보 줄)는 두지 않는다 — 포스터에 날짜·장소·프로그램이 다 있다.
+  poster: "/images/singapore-2026-12.webp",
+  title: "Christmas Milonga · Singapore Tango Weekend (11–13 Dec 2026)",
+  // 이 시각(서울)이 지나면 팝업을 더 이상 띄우지 않는다. 12/13이 끝나는 순간(12/14 00:00)까지 보인다.
+  until: "2026-12-14T00:00:00+09:00",
+  // '오늘 하루 안 보이기'로 저장하는 키·값. 값은 오늘 날짜(YYYY-MM-DD, 서울 기준)다.
+  storage: "btstango_sg_popup_hide",
 };
 
-const storageKey = `popup-hide-${event.id}`;
+const storageKey = event.storage;
 
 function seoulToday() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
@@ -27,6 +24,7 @@ function seoulToday() {
 
 function shouldShow() {
   if (Date.now() >= Date.parse(event.until)) return false;
+  // 오늘 하루 안 보이기를 눌렀으면 오늘 날짜가 저장되어 있어 그날은 감춘다.
   try {
     return window.localStorage.getItem(storageKey) !== seoulToday();
   } catch {
@@ -67,6 +65,7 @@ export default function EventPopup() {
   }
 
   return (
+    // 바깥(어두운 딤드)을 누르면 닫힌다. 카드 안을 누른 것은 stopPropagation 으로 막는다.
     <div className="contact-pop" onClick={() => setClosed(true)}>
       <div
         className="contact-pop-card event-pop-card"
@@ -79,14 +78,6 @@ export default function EventPopup() {
           ×
         </button>
         <img className="event-pop-poster" src={event.poster} alt={event.title} />
-        <dl className="event-pop-info">
-          {event.rows.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
         <div className="event-pop-actions">
           <button type="button" onClick={hideToday}>
             {t("popupHideToday")}

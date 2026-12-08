@@ -1,4 +1,4 @@
-import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasDayOption, hasPackage, hasMultiDay, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName } from "@/lib/apply";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -49,11 +49,25 @@ export async function POST(request) {
   }
 
   // 일일수강 신청은 신청 주차를 함께 받는다. 시트 '수업료' 칸은 그대로 두고 하고싶은말 앞에 주차를 적는다.
-  const week = batch === applyDayBatch && hasDayOption(course.id) ? readWeek(body.week) : null;
-  if (week && !week.ok) {
-    return Response.json({ ok: false, error: "invalid" }, { status: 400 });
+  // 대회 준비반은 여러 주차를 한 번에 신청할 수 있어 주차 목록과 합산 금액을 함께 검사·기록한다(2026-12-08).
+  let weekLine = "";
+  let dayCount = 1;
+  if (batch === applyDayBatch && hasDayOption(course.id)) {
+    if (hasMultiDay(course.id)) {
+      const weeks = readWeeks(body.weeks);
+      if (!weeks.ok) {
+        return Response.json({ ok: false, error: "invalid" }, { status: 400 });
+      }
+      weekLine = `[신청 주차: ${weeks.label}]`;
+      dayCount = weeks.count;
+    } else {
+      const week = readWeek(body.week);
+      if (week && !week.ok) {
+        return Response.json({ ok: false, error: "invalid" }, { status: 400 });
+      }
+      weekLine = week && week.ok ? `[신청 주차: ${week.label}]` : "";
+    }
   }
-  const weekLine = week && week.ok ? `[신청 주차: ${week.label}]` : "";
   // 중상급에서 쁘락띠까 패키지를 함께 신청하면 수업료에 더해 합계를 서버에서 다시 계산한다.
   const withPackage = hasPackage(course.id) && body.package === true;
   const basePrice = withPackage ? applyBatchPrice(course.id, batch) : "";
@@ -63,7 +77,7 @@ export async function POST(request) {
     course: course.option,
     role,
     // 시트의 신청구분 칸에는 입금 금액까지 '일반 신청 + 쁘락 (29만6천원)'처럼 적는다. 금액은 lib/apply.js 에서 읽는다.
-    batch: applyBatchLabel(course.id, batch, withPackage, coupleRole),
+    batch: applyBatchLabel(course.id, batch, withPackage, coupleRole, dayCount),
     package: withPackage ? "쁘락띠까 패키지 함께 신청" : "",
     total,
     name,
@@ -113,4 +127,16 @@ function readWeek(value) {
   if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false };
   const md = monthDay(date);
   return { ok: true, label: `${weekNo}주차${md ? ` (${md})` : ""}` };
+}
+
+/** 대회 준비반 일일수강의 여러 주차를 검사해 시트에 적을 글자('1주차 (1/7), 3주차 (1/21)')로 바꾼다. */
+function readWeeks(value) {
+  if (!Array.isArray(value) || !value.length || value.length > 30) return { ok: false };
+  const labels = [];
+  for (const item of value) {
+    const week = readWeek(item);
+    if (!week.ok) return { ok: false };
+    if (!labels.includes(week.label)) labels.push(week.label);
+  }
+  return { ok: true, count: labels.length, label: labels.join(", ") };
 }

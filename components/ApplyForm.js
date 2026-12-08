@@ -7,7 +7,7 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse, openingFor, resolveCourse, seoulToday } from "@/lib/curriculum";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
-import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasMultiDay, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
@@ -48,6 +48,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const oneDay = oneDayMode && Boolean(course) && hasDayOption(course);
   // 일일수강 신청에서만 쓰는 '신청 주차'. 값은 '6|2026-12-07' 처럼 주차와 날짜를 한 문자열로 담는다.
   const [week, setWeek] = useState("");
+  // 대회 준비반처럼 일일수강을 여러 주차로 받는 과정의 고른 주차들(같은 '주차|날짜' 문자열 목록).
+  const [dayWeeks, setDayWeeks] = useState([]);
   // 커스텀 드롭다운 두 개(신청과정·일일수강 주차) 가운데 지금 펼쳐진 것. 값은 "" | "course" | "week".
   // 하나로 상태를 같이 쓰므로 하나를 열면 다른 하나는 저절로 닫힌다.
   // 일일수강 전용 모드로 들어오면 주차 목록을 처음부터 펀쳐 둔다(일일수강만 고를 수 있는 상태라서).
@@ -114,9 +116,20 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
 
   /** 일일수강 신청에서 고를 수 있는 남은 주차. 지난 회차는 달력에서 자동으로 빠진다. */
   const weekRows = course ? remainingWeeks(course, now) : [];
+  // 일일수강을 여러 주차로 받는 과정(대회 준비반)인지. 이때는 드롭다운 대신 체크 목록을 연다.
+  const multiDay = Boolean(course) && hasMultiDay(course);
+  // 다중 선택에서 고른 주차 수. 주차를 하나도 고르지 않으면 0이다.
+  const dayCount = multiDay ? dayWeeks.length : week ? 1 : 0;
+  // 다중 선택 목록은 일일수강을 골랐을 때(일일수강 전용 모드에서는 처음부터) 펼쳐 둔다.
+  const dayListOpen = multiDay && (batch === applyDayBatch || oneDay);
   // 일일수강으로 고른 주차. 박스 안에 그 주차 글자를 다시 그리려고 목록에서 찾는다.
   const pickedWeek = week ? weekRows.find((row) => `${row.weekNo}|${row.date}` === week) : null;
   const pickedParts = pickedWeek ? weekParts(pickedWeek) : null;
+  // 다중 선택에서 고른 주차들의 글자('1주차 (1/7), 3주차 (1/21)'). 고른 순서대로 보여 준다.
+  const pickedMultiParts = dayWeeks
+    .map((value) => weekRows.find((row) => `${row.weekNo}|${row.date}` === value))
+    .filter(Boolean)
+    .map((row) => weekParts(row).label);
 
   /** 주차를 두 조각으로 나눈다. 박스·목록 안에서 'N주차 (M/D)'만 보라·굵게, 수업 내용은 더 작고 연하게 보여 준다. */
   function weekParts(row) {
@@ -129,15 +142,27 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
 
   /** 고른 주차를 서버로 보낼 꼴({ weekNo, date })로 바꾼다. 일일수강이 아니면 보내지 않는다. */
   function weekPayload() {
-    if (batch !== applyDayBatch || !week) return null;
+    if (batch !== applyDayBatch || !week || multiDay) return null;
     const [weekNo, date] = week.split("|");
     return { weekNo: Number(weekNo), date: date || "" };
+  }
+
+  /** 대회 준비반 다중 선택에서 고른 주차들을 서버로 보낼 목록으로 바꾼다. */
+  function weeksPayload() {
+    if (batch !== applyDayBatch || !multiDay || !dayWeeks.length) return null;
+    return dayWeeks.map((value) => {
+      const [weekNo, date] = value.split("|");
+      return { weekNo: Number(weekNo), date: date || "" };
+    });
   }
 
   /** 신청구분을 바꿔 신청 주차가 남지 않게 한다. */
   function pickBatch(value) {
     setBatch(value);
-    if (value !== applyDayBatch) setWeek("");
+    if (value !== applyDayBatch) {
+      setWeek("");
+      setDayWeeks([]);
+    }
     setOpenMenu("");
   }
 
@@ -150,6 +175,13 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     setOpenMenu("");
   }
 
+  /** 대회 준비반 일일수강: 누른 주차를 고르고/풀고, 신청구분을 '일일수강 신청'으로 맞춘다. */
+  function toggleDayWeek(value) {
+    if (batch !== applyDayBatch) setBatch(applyDayBatch);
+    setWithPackage(false);
+    setDayWeeks((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
+  }
+
   /** 과정을 고른다. 그 과정에 없는 신청구분(인텐시브의 '일반 재수강', 일일수강)이나
    *  패키지·커플 이름이 남지 않게 함께 정리하고, 열려 있던 목록을 닫는다. */
   function pickCourse(next) {
@@ -157,6 +189,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     if (!applyBatchOptions(next).includes(batch)) setBatch("");
     // 과정을 바꾸면 신청 주차도 다시 고른다.
     setWeek("");
+    setDayWeeks([]);
     if (!hasPackage(next)) setWithPackage(false);
     if (!isCoupleOnly(next)) {
       setLeader("");
@@ -305,7 +338,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       return;
     }
     // 일일수강 신청은 어느 회차로 오는지(신청 주차)까지 골라야 접수한다.
-    if (hasDayOption(course) && batch === applyDayBatch && !week) {
+    // 대회 준비반은 여러 주차 중 최소 1개를 골라야 한다(2026-12-08 지운 님 지시).
+    if (hasDayOption(course) && batch === applyDayBatch && !dayCount) {
       setError(t("applyRequired"));
       return;
     }
@@ -322,6 +356,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           follower: couple ? follower.trim() : "",
           batch: hasBatch(course) ? batch : "",
           week: weekPayload(),
+          weeks: weeksPayload(),
           package: hasPackage(course) && withPackage,
           name: couple ? coupleName(leader.trim(), follower.trim()) : name,
           depositor,
@@ -432,7 +467,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                     </span>
                     <span className="apply-price-mark" aria-hidden="true" />
                     <span className={!batch || batch === applyDayBatch ? "is-on" : "is-dim"}>
-                      {t("batchDay")} {price(applyPrices.competition.day)}
+                      {t("batchDay")} {price(dayWeeksTotal("competition", Math.max(dayCount, 1)))}
+                      {t("applyDayTimes")(Math.max(dayCount, 1))}
                     </span>
                   </>
                 ) : applyPrices[course].once ? (
@@ -600,6 +636,52 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               ))}
             </div>
             {hasDayOption(course) && !(oneDay && !weekRows.length) ? (
+              multiDay ? (
+                // 대회 준비반 일일수강(2026-12-08 지운 님 지시): 드롭다운 하나 대신 1~8주차를 여러 개 골라 체크하는 목록을 연다.
+                // 박스를 누르면 신청구분이 '일일수강 신청'이 되고, 아래 목록에서 원하는 주차를 모두 고를 수 있다.
+                // 고른 주차는 보라로 켜지고, 금액은 위 수료 줄에서 1회 금액 × 주차 수로 자동 합산된다.
+                <div className="apply-day-wrap" ref={dayWrapRef}>
+                  <button
+                    type="button"
+                    ref={dayBtnRef}
+                    className={`apply-day-box is-multi${batch === applyDayBatch ? " is-on" : oneDay ? " is-focus" : ""}`}
+                    aria-pressed={batch === applyDayBatch}
+                    onClick={() => pickBatch(applyDayBatch)}
+                  >
+                    <span className="apply-day-view">
+                      {dayCount ? (
+                        <>
+                          <span className="apply-day-kicker">{t("applyDayShort")} · </span>
+                          <b className="apply-day-week">{t("applyDayPicked")(dayCount)}</b>
+                          <span className="apply-day-picked-list">{pickedMultiParts.join(", ")}</span>
+                        </>
+                      ) : (
+                        t("applyDayMulti")
+                      )}
+                    </span>
+                  </button>
+                  {dayListOpen && weekRows.length ? (
+                    <div className="apply-day-multi-wrap">
+                      <p className="apply-day-multi-hint">{t("applyDayPickHint")}</p>
+                      <ul className="apply-day-multi" aria-label={t("applyDayMulti")}>
+                        {weekRows.map((row) => {
+                          const value = `${row.weekNo}|${row.date}`;
+                          const parts = weekParts(row);
+                          const picked = dayWeeks.includes(value);
+                          return (
+                            <li key={value}>
+                              <label className={picked ? "apply-day-pick is-on" : "apply-day-pick"}>
+                                <input type="checkbox" checked={picked} onChange={() => toggleDayWeek(value)} />
+                                <b className="apply-day-week">{parts.label}</b>
+                              </label>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
               // 일일수강 신청: 3개 상자 아래에 붙는 얇은 박스가 주차 목록을 여는 버튼이다(네이티브 <select> 대신 커스텀 드롭다운).
               // 박스를 누르면 바로 아래로 흰 카드형 목록(role="listbox")이 펼쳐지고, 주차를 고르면 신청구분이 '일일수강 신청'이 된다.
               // 반대로 위 3개 상자 중 하나를 고르면 pickBatch 가 주차를 비워 이 칸은 기본값으로 돌아간다.
@@ -671,6 +753,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                   </ul>
                 ) : null}
               </div>
+              )
             ) : null}
             {oneDay && !weekRows.length ? <p className="apply-lock-note">{t("applyNoWeeks")}</p> : null}
             {hasPackage(course) && batch !== applyDayBatch ? (

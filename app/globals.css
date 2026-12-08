@@ -2862,6 +2862,38 @@ fieldset.apply-field { display: block; }
 }
 /* 목록이 열려 있을 때는 화살표를 위로 뒤집는다. */
 .apply-day-box[aria-expanded="true"] .apply-day-arrow { transform: rotate(180deg); }
+/* 대회 준비반 일일수강: 여러 주차를 클릭해 고르는 체크 목록(2026-12-08 지운 님 지시).
+   드롭다운 대신 바로 아래에 펼쳐 두고, 고른 주차는 보라 알약으로 켜진다. */
+.apply-day-box.is-multi { align-items: flex-start; width: 100%; padding: 8px 11px; cursor: pointer; }
+.apply-day-box.is-multi .apply-day-view { white-space: normal; overflow: visible; text-overflow: clip; }
+.apply-day-picked-list { display: block; margin: 3px 0 0; font-size: calc(11.5px * var(--ts, 1)); font-weight: 400; color: #9a918a; line-height: 1.4; }
+.apply-day-multi-wrap { margin: 8px 0 0; }
+.apply-day-multi-hint { margin: 0 0 7px; font-size: calc(12.5px * var(--ts, 1)); font-weight: 400; color: var(--muted); line-height: 1.45; }
+.apply-day-multi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.apply-day-multi li { margin: 0; min-width: 0; }
+.apply-day-pick {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  line-height: 1.3;
+}
+.apply-day-pick:hover { border-color: #d6c8f5; }
+.apply-day-pick input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.apply-day-pick .apply-day-week { margin: 0; white-space: normal; word-break: keep-all; }
+.apply-day-pick.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.apply-day-pick:focus-within { outline: 1px solid var(--ink); outline-offset: 2px; }
 /* 신청과정 드롭다운(2026-12-06, 지운 님 지시): 일일수강 주차 드롭다운과 같은 결의 커스텀 목록.
    박스·목록 모두 'BAILAMOS TANGO'는 작은 연한 회색(11px), 과정명만 보라·굵게(14px), 괄호 안 수업 내용은 다시 작은 회색으로 나눠 그린다. */
 .apply-course-wrap { position: relative; display: block; width: 100%; }
@@ -3137,25 +3169,30 @@ fieldset.apply-field { display: block; }
 }
 
 /* 홈 진입 시 뜨는 행사 팝업 */
-/* 스크롤 없이 한 화면에 들어가도록: 포스터 높이를 화면 높이에서 아래 영역만큼 뺀 값으로 제한 */
+/* 2026-12-08 지운 님 지시: 포스터 한 장이 한눈에 들어오도록 카드를 줄인다.
+   PC 는 최대 380px, 모바일은 min(84vw, 340px), 포스터는 화면 높이의 68%까지만. */
 .event-pop-card {
-  width: fit-content;
-  min-width: min(330px, 100%);
+  width: min(380px, 100%);
+  min-width: 0;
   max-width: 100%;
   max-height: none;
   overflow: hidden;
   padding: 0;
-  background: #1b0e12;
+  background: #10231c;
   color: #f4e6d2;
 }
 .event-pop-poster {
   display: block;
-  width: auto;
+  width: 100%;
   height: auto;
-  max-width: 100%;
-  max-height: calc(100vh - 210px);
-  max-height: calc(100dvh - 210px);
+  max-height: 68vh;
+  max-height: 68dvh;
   margin: 0 auto;
+  object-fit: contain;
+  background: #10231c;
+}
+@media (max-width: 799px) {
+  .event-pop-card { width: min(84vw, 340px); }
 }
 .event-pop-x {
   position: absolute;
