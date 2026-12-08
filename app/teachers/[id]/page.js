@@ -10,7 +10,7 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const teacher = getTeacher(id);
   if (!teacher) return { title: "대표강사 소개" };
-  return { title: `${teacher.name} · BAILAMOS TANGO` };
+  return { title: `${teacher.name} · BAILAMOS TANGO`, alternates: { canonical: `/teachers/${teacher.id}` } };
 }
 
 export default async function Page({ params }) {

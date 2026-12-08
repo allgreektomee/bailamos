@@ -33,6 +33,19 @@ export default function AboutTango() {
           &gt;&gt;&gt;
         </span>
       </a>
+      {copy.faq?.length ? (
+        <section className="about-faq" aria-label={copy.faqTitle}>
+          <h2 className="about-faq-title">{copy.faqTitle}</h2>
+          <dl className="about-faq-list">
+            {copy.faq.map((item) => (
+              <div className="about-faq-item" key={item.q}>
+                <dt>{item.q}</dt>
+                <dd>{item.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
       <section className="about-cta">
         <p className="about-cta-title">{copy.ctaTitle}</p>
         <div className="inquire">

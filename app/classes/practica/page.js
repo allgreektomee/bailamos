@@ -3,6 +3,7 @@ import { practica, resolveToday } from "@/lib/curriculum";
 
 export const metadata = {
   title: `${practica.name} · BAILAMOS TANGO`,
+  alternates: { canonical: "/classes/practica" },
 };
 
 /** 쁘락띠까 상세 페이지. 정규 수업과 같은 CourseDetail 로 그리되, 목록에는 오르지 않는 과정이라

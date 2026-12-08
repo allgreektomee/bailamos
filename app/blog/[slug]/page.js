@@ -15,6 +15,7 @@ export async function generateMetadata({ params }) {
   return {
     title: `${post.title} · BAILAMOS TANGO`,
     description: post.summary || undefined,
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: post.cover ? { images: [post.cover] } : undefined,
   };
 }

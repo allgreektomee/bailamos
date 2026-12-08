@@ -6,6 +6,7 @@ export const metadata = {
   title: "In the mood for tango · BAILAMOS TANGO",
   description:
     "매월 2·3·4·5번째 수요일 20:00–00:00, 서울 마포구 동교로 193 오나다에서 연남동 뽀르떼뇨스가 여는 밀롱가.",
+  alternates: { canonical: "/classes/inmudang" },
 };
 
 /** 인무땅(수요일 밀롱가) 전용 상세 페이지.

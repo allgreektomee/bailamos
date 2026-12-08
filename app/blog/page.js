@@ -4,6 +4,9 @@ import { getPostsPage } from "@/lib/blog";
 
 export const metadata = {
   title: "블로그 · BAILAMOS TANGO",
+  description:
+    "홍대·연남동 스튜디오 엘리에서 있었던 수업과 쁘락띠까, 밀롱가 이야기를 날짜별로 모았습니다.",
+  alternates: { canonical: "/blog" },
 };
 
 export default function Page() {

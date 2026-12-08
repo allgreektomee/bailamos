@@ -10,7 +10,14 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const course = getCourse(id);
   if (!course) return { title: "커리큘럼" };
-  return { title: `${course.name} · BAILAMOS TANGO` };
+  const when = course.day && course.time ? `${course.day} ${course.time} · ` : "";
+  return {
+    title: `${course.name} · BAILAMOS TANGO`,
+    description: course.lead
+      ? `${course.name} — ${when}${course.lead}. 홍대·연남동 스튜디오 엘리의 아르헨티나 탱고 수업.`
+      : undefined,
+    alternates: { canonical: `/classes/${course.id}` },
+  };
 }
 
 export default async function Page({ params, searchParams }) {

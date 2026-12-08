@@ -2,6 +2,9 @@ import ApplyForm from "@/components/ApplyForm";
 
 export const metadata = {
   title: "수업 신청 · BAILAMOS TANGO",
+  description:
+    "Bailamos Tango 수업 신청서. 과정과 역할(리더·팔로워·커플), 주차를 고르면 수업료와 계좌 안내가 나옵니다.",
+  alternates: { canonical: "/apply" },
 };
 
 export default async function Page({ searchParams }) {
