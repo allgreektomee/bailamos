@@ -25,7 +25,10 @@ const DOW_LABEL = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
  *  · 2028년: 아직 월력요항이 발표되지 않아 한국천문연구원 달력자료(2026-06-30 생성)와 「관공서의
  *    공휴일에 관한 규정」 제3조로 계산한 잠정치다 — 음력 명절·겹침 대체공휴일(10/5)까지 맞다.
  *    확정 발표가 나오면 이 표만 고치면 된다.
- *  신정·현충일은 주말과 겹쳐도 대체공휴일이 생기지 않아 그 날짜만 둔다. */
+ *  신정·현충일은 주말과 겹쳐도 대체공휴일이 생기지 않아 그 날짜만 둔다.
+ *  · 2027년에는 토·일·월 사흘 연휴의 가운데 일요일(5/2·7/18·10/10·12/26)도 표에 넣었다 —
+ *    법정 공휴일은 아니지만 학교·수업을 열지 않는 연휴일이라 달력에서 '연휴'로 보이고,
+ *    수업·쁘락띠까는 이 날을 빼고 한 주씩 민다(2026-12-09 지운 님 지시). */
 const holiday = (ko, en, zh, ja, es) => ({ ko, en, zh, ja, es });
 const KR_HOLIDAYS = {
   // ── 2026 (3월부터 — 달력이 여는 첫 달) ──────────────────
@@ -55,11 +58,15 @@ const KR_HOLIDAYS = {
   "2027-02-09": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
   "2027-03-01": holiday("삼일절", "Independence Movement Day", "三一节", "三一節", "Día del Movimiento por la Independencia"),
   "2027-05-01": holiday("노동절", "Labour Day", "劳动节", "労働節", "Día del Trabajo"),
+  // 노동절(토)~대체공휴일(월) 3일 연휴의 일요일 — 법정 공휴일은 아니지만 수업은 열지 않는다.
+  "2027-05-02": holiday("연휴", "Long weekend", "连休", "連休", "Fin de semana largo"),
   "2027-05-03": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
   "2027-05-05": holiday("어린이날", "Children's Day", "儿童节", "こどもの日", "Día del Niño"),
   "2027-05-13": holiday("부처님오신날", "Buddha's Birthday", "佛诞节", "釈迦誕生日", "Cumpleaños de Buda"),
   "2027-06-06": holiday("현충일", "Memorial Day", "显忠日", "顕忠日", "Día de los Caídos"),
   "2027-07-17": holiday("제헌절", "Constitution Day", "制宪节", "制憲節", "Día de la Constitución"),
+  // 제헌절(토)~대체공휴일(월) 3일 연휴의 일요일.
+  "2027-07-18": holiday("연휴", "Long weekend", "连休", "連休", "Fin de semana largo"),
   "2027-07-19": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
   "2027-08-15": holiday("광복절", "Liberation Day", "光复节", "光復節", "Día de la Liberación"),
   "2027-08-16": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
@@ -69,8 +76,12 @@ const KR_HOLIDAYS = {
   "2027-10-03": holiday("개천절", "National Foundation Day", "开天节", "開天節", "Día de la Fundación Nacional"),
   "2027-10-04": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
   "2027-10-09": holiday("한글날", "Hangul Day", "韩文节", "ハングルの日", "Día del Hangul"),
+  // 한글날(토)~대체공휴일(월) 3일 연휴의 일요일.
+  "2027-10-10": holiday("연휴", "Long weekend", "连休", "連休", "Fin de semana largo"),
   "2027-10-11": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
   "2027-12-25": holiday("성탄절", "Christmas", "圣诞节", "クリスマス", "Navidad"),
+  // 성탄절(토)~대체공휴일(월) 3일 연휴의 일요일.
+  "2027-12-26": holiday("연휴", "Long weekend", "连休", "連休", "Fin de semana largo"),
   "2027-12-27": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
   // ── 2028 (잠정 — 월력요항 발표 전) ────────────────────
   "2028-01-01": holiday("신정", "New Year's Day", "元旦", "元日", "Año Nuevo"),
