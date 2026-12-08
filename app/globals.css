@@ -3989,6 +3989,8 @@ html[lang="ko"] .tt-hint, html[lang="ko"] .tt-sub { word-break: keep-all; }
 .section.section-techtree { max-width: 1200px; padding-top: 84px; }
 /* 수업 과정 테크트리 제목은 PC에서도 한 줄로 — 줄바꿈을 막고 글자 사이를 살짝 좁힌다. */
 .section-techtree .section-head h2 { white-space: nowrap; letter-spacing: -0.01em; word-break: keep-all; }
+/* 테크트리 소개글은 세 줄로 나눠 그린다(2026-12-08 지운 님 지시). 글자 크기는 다른 소개글과 같다. */
+.section-techtree .section-lead { white-space: pre-line; }
 .techtree-map { margin: 26px auto 0; }
 .techtree-shot {
   position: relative;

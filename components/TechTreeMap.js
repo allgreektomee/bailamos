@@ -110,7 +110,7 @@ export default function TechTreeMap({ dateQuery = "" }) {
     <div className="techtree-map">
       <Chart layout={PC} variant="pc" dateQuery={dateQuery} lang={lang} label={alt} />
       <Chart layout={MOBILE} variant="mobile" dateQuery={dateQuery} lang={lang} label={alt} />
-      <p className="techtree-hint">{t("techtreeHint")}</p>
+      {/* 2026-12-08 지운 님 지시: 그림 아래 안내문은 없애고, 같은 문장을 위 소개글(techtreeLead) 셋째 줄로 올렸다. */}
     </div>
   );
 }
