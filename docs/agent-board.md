@@ -757,3 +757,11 @@
 - **`components/HomePage.js`** — 카드 주차 표기를 `(course.weeksCount ?? course.weeks?.length) === 8` 로, `noticeLine` 도 같게. 상급은 `weeks` 가 비어 있어 그대로 두면 `8주` 가 안 붙는다.
 - 확인(로컬 3119, 1280·390): 데스크톱 정규수업 카드 `상급 목 20:00–21:30`, 모바일 Stairs `상급 목 20:00–21:30 · 8주 수업`(초급·초중급·중급·중상급과 같은 양식), 특강 Stairs `밀롱가 특강 Ritmo y Juego | 수업 준비중`·`발스 특강 Fluyendo con el Ritmo | 수업 준비중`·`상급 뮤직 특강 | 목 20:00–21:30`. 상세 — `/classes/advanced` `매주 목요일 20:00–21:30`·`기간 8주 수업`, `/classes/special-advanced` `매주 목요일 20:00–21:30`·`개강일 추후 공지 · 준비중`, `/classes/milonga`·`/classes/vals` 요일·시간 줄 없음. 가로 넘침 0.
 - **주의**: 달력(`lib/calendar.js`)과 구글 캘린더의 상급 회차는 아직 **20:00–21:20** 이다. 카드·상세만 21:30 이라 10분 어긋난다 — 달력도 21:30 으로 맞출지 지운 님 확인이 필요하다.
+
+### 2026-12-09 00:3x · SISI (상급·상급 뮤직 특강 20:00–21:20 통일 · 특강 한 줄 설명 2건)
+
+- 지운 님 확인: 상급 수업 시간은 **20:00–21:20**(구글 캘린더·달력 실제 값)으로 통일. 특강 카드 한 줄 설명은 `special-advanced` `음악적 테크닉`, `vals` `리듬을 타고 흐르기`.
+- **`lib/curriculum.js`** — `advanced` `time` `20:00–21:20`(day `목`·`weeksCount: 8`·`duration: "8주 수업"` 유지), `special-advanced` `time` `20:00–21:20`.
+- **`lib/i18n.js`·`lib/en.js`** — `specialSubs["special-advanced"]` `목 20:00–21:20`(Thu/周四/木/Jue). `specialLeads["special-advanced"]` `음악적 테크닉`(Musical technique/音乐技巧/音楽的テクニック/Técnica musical), `specialLeads.vals` `리듬을 타고 흐르기`(Flowing with the rhythm/随节奏流动/リズムに乗って流れる/Fluyendo con el ritmo).
+- 검증(라이브 `btstango.com`, 커밋 `865fc63`): 데스크톱 1280 정규 카드 `상급 목 20:00–21:20`, 모바일 390 Stairs `상급 목 20:00–21:20 · 8주 수업`, 특강 Stairs `상급 뮤직 특강 | 목 20:00–21:20 | 음악적 테크닉`·`밀롱가 특강 | 수업 준비중`·`발스 특강 | 수업 준비중 | 리듬을 타고 흐르기`. EN `Advanced Thursday 20:00–21:20 · 8 weeks` / `Advanced music workshop 목… Thu 20:00–21:20 | Musical technique` / `Vals workshop | Class in preparation | Flowing with the rhythm`, JA·ZH·ES 동일. 상세 `/classes/advanced` `매주 목요일 20:00–21:20`·`기간 8주 수업`, `/classes/special-advanced` `매주 목요일 20:00–21:20`·`개강일 추후 공지 · 준비중`. 가로 넘침 0.
+- 스크린샷: `downloads/cal-beijing-apr-2027.png`(4월 베이징 4/2~4/5 띠·4/5 중급 없음) `downloads/cal-p21-may-2027.png`(21번째 4~8주차·중급 8주차 5/24) `downloads/special-advanced-card-390.png` `downloads/specials-cards-390-live.png`.
