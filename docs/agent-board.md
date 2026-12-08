@@ -836,3 +836,16 @@
 - **`lib/about.js`** — 아르헨티나 탱고 소개의 지도 안내 문장 5개 언어에서 '네이버맵' → '카카오맵'.
 - 커밋 `868dced`, **push 완료**(Vercel 프로덕션 반영). `npm run build` 통과. 라이브 확인: 대문·`/apply`·`/classes/inmudang` 모두 Google Maps + Kakao Map 두 버튼, href `https://place.map.kakao.com/315365181` 응답 200. 스크린샷 `downloads/btstango-map-kakao-google.png`.
 - 남은 것: 네이버 지도 주인 변경(엘리 님 사업자등록증명 → pjw810722 계정으로 접수)이 끝나면 홈페이지 지도 버튼을 3개로 늘린다(`studioNaverMap` 사용).
+
+### 2026-12-09 03:2x · SISI (찾아오는 길 네이버 지도 카드 + 지도 버튼 3개)
+
+- 지운 님 지시: "네이버지도 카드넣고 버튼3개로 하자".
+- **`lib/links.js`** — `maps` 에 `네이버맵`(`icon: naver`, `labelKey: naverMap`, `href: studioNaverMap`)을 되살려 **구글맵 · 카카오맵 · 네이버맵 3개**. 대문 `찾아오는 길`과 `/apply` `오시는 길`이 이 배열을 그대로 그린다.
+- **`components/InmuDetail.js`** — 오나다 지도 버튼도 3개(구글·카카오·네이버 검색)로 맞췄다.
+- **`components/NaverMapCard.js`(신규)** — 대문 `찾아오는 길`의 지도 카드. 네이버 지도 iframe 은 X-Frame-Options 로 막히고 JS SDK 는 도메인 키가 필요해, OpenStreetMap 타일을 미리 구워 둔 정적 지도(`public/images/map/studio-nearby@2x.webp` 888×560, `studio-nearby-m@2x.webp` 380×330) 위에 스튜디오 핀과 `홍대입구역 1·2번 출구` 표시를 얹었다. 지도 그림을 다시 구우려면 `scripts/map-card-tiles.py`(마커 퍼센트를 출력한다 → `app/globals.css` 의 `.nmap-card` 변수에 넣는다).
+- **`lib/i18n.js`·`lib/en.js`** — 5개 언어 `mapNaver`·`mapAlt`·`mapExit`·`mapWalk`·`mapOpen`·`studioShort` 추가, `studioArea` 는 `홍대입구역 1·2번 출구 도보권`으로.
+- **`lib/about.js`** — 5개 언어 FAQ '수업 장소' 답을 지도 카드·버튼 3개 기준으로 고쳤다.
+- **`app/globals.css`** — `.nmap-*` 스타일. 640px 이하에서는 모바일용 그림·비율(380×330)로 바꾸고, 출구 표시는 숨긴다(아래 글줄이 `홍대입구역 1·2번 출구에서 도보 약 6분`으로 안내).
+- 검증(라이브 `btstango.com`, 커밋 `e970aba`·`447f9a0`, push 완료): 대문 하단 카드(네이버 지도 배지·스튜디오 핀·`홍대입구역 1·2번 출구`·© OpenStreetMap)와 버튼 3개, `/apply`·`/classes/inmudang`·`/argentine-tango` 지도 버튼 3개, 640px 이하에서 모바일 그림·핀 중앙, 콘솔 오류 0. `npm run build` 통과.
+- 스크린샷: `downloads/btstango-naver-card-3buttons.png`(데스크톱 카드+버튼) `downloads/btstango-naver-card-mobile.png`(모바일 지도부).
+- 남은 것: 카드 지도는 정적인 그림이라 확대·이동이 되지 않는다(누르면 네이버 지도로 넘어간다). 스튜디오엘리의 네이버 플레이스 장소 ID 를 받으면 `studioNaverMap` 을 플레이스 링크로 바꾸는 편이 좋다 — 지금은 주소 검색 링크다.
