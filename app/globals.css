@@ -2529,7 +2529,7 @@ a.inquire-btn { text-decoration: none; }
 }
 .nmap-card:hover { border-color: var(--accent); box-shadow: 0 6px 24px rgba(35, 31, 29, 0.08); }
 .nmap-canvas { position: relative; aspect-ratio: 888 / 560; overflow: hidden; background: #efeee9; }
-.nmap-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nmap-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.78) brightness(1.03); }
 .nmap-brand {
   position: absolute;
   top: 12px;
