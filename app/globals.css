@@ -3460,6 +3460,16 @@ fieldset.apply-field { display: block; }
   box-shadow: 0 1px 0 rgba(16, 100, 66, 0.14);
   white-space: nowrap;
 }
+/* 개강 알약은 날짜 칸 맨 위가 아니라 그 개강 수업 칩 안 맨 위에 붙는다
+   (한 날에 두 수업이 개강해도 어느 수업인지 바로 보이게, 2026-12-09). */
+.cal-chip > .cal-open {
+  flex: none;
+  align-self: flex-start;
+  margin: 0 0 1px;
+  padding: 0 5px;
+  font-size: calc(8px * var(--ts, 1));
+  line-height: 1.5;
+}
 /* 가이드 쁘락띠까: 패키지 신청이 열려 있는 1~3주차에 붙는 산뜻한 파란 배지 */
 .cal-package {
   flex: none;
@@ -3767,6 +3777,8 @@ fieldset.apply-field { display: block; }
   }
   .cal-cell.today .cal-date b { width: 19px; height: 19px; font-size: calc(11px * var(--ts, 1)); }
   .cal-open { padding: 0 3px; border-radius: 6px; font-size: calc(7px * var(--ts, 1)); letter-spacing: 0; line-height: 1.5; }
+  /* 모바일은 칩 안쪽이 좁아 알약도 한 단계 작게, 이름과 붙여 둡니다. */
+  .cal-chip > .cal-open { margin: 0; padding: 0 3px; border-radius: 5px; font-size: calc(6.5px * var(--ts, 1)); line-height: 1.45; }
   .cal-package { padding: 0 3px; border-radius: 6px; font-size: calc(7.5px * var(--ts, 1)); letter-spacing: 0; line-height: 1.5; }
   .cal-chip-tags { gap: 1px 2px; }
   .cal-chip-tags .cal-package { padding: 0 4px; border-radius: 5px; font-size: calc(7px * var(--ts, 1)); }

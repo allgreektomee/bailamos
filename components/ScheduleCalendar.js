@@ -332,7 +332,6 @@ function MonthView({ lang, t, today }) {
                   const isHoliday = Boolean(holidayLabel);
                   // 개강 배지는 그날이 오기 전이면 '개강 예정', 당일·지난 뒤에는 '개강'.
                   // 가이드 쁘락띠까는 개강 대신 패키지 신청이 열려 있는 1~3주차에 '패키지ON'.
-                  const opening = items.find((item) => item.opening);
                   // 지난 날짜는 이번 달 안에서만 흐리게 — 지난 달 전체를 흐리게 두지 않는다.
                   const isPast = index === current && iso < today;
                   const chips = items.filter((item) => {
@@ -342,6 +341,11 @@ function MonthView({ lang, t, today }) {
                     return singleSegments.get(item.key)?.start === column;
                   });
                   const covered = bands.filter((band) => band.start <= column && column < band.start + band.span).length;
+                  // 2026-12-09 지시 — 개강 배지를 칸 맨 위에 하나만 띄우지 않고 그 개강 수업 칩 안 맨 위에 붙인다.
+                  //  한 날에 두 수업이 개강하면(4/17 초중급 1주차·초급 특강 1주차) 칩마다 하나씩 붙는다.
+                  // 칸에 보이는 칩은 최대 세 개 — 그 안에 개강 수업이 없을 때만 날짜 옆 배지를 쓴다.
+                  const shownChips = chips.slice(0, 3);
+                  const openingHidden = items.find((item) => item.opening && !shownChips.includes(item)) || null;
                   const classes = [
                     "cal-cell",
                     dow === 0 || isHoliday ? "sun" : "",
@@ -384,9 +388,10 @@ function MonthView({ lang, t, today }) {
                       <span className="cal-date">
                         <b>{day}</b>
                         {holidayLabel ? <span className="cal-holiday">{holidayLabel}</span> : null}
-                        {opening ? (
+                        {/* 세 칸을 넘어 칩으로 보이지 못하는 개강 일정이 있을 때만 날짜 옆에 남긴다. */}
+                        {openingHidden ? (
                           <span className="cal-open">
-                            {opening.date > today ? t("calOpenSoon") : t("calOpen")}
+                            {openingHidden.date > today ? t("calOpenSoon") : t("calOpen")}
                           </span>
                         ) : null}
                       </span>
@@ -398,7 +403,7 @@ function MonthView({ lang, t, today }) {
                             aria-hidden="true"
                           />
                         ) : null}
-                        {chips.slice(0, 3).map((item) => {
+                        {shownChips.map((item) => {
                           const name = eventName(item, lang);
                           const main = item.key === "anniversary" ? name : calMain(item.key, lang);
                           const parts = splitMain(name, main);
@@ -407,6 +412,12 @@ function MonthView({ lang, t, today }) {
                               key={`${item.key}-${item.time}-${item.weekNo}`}
                               className={`cal-chip ${item.kind}${item.party ? " yearend" : ""}`}
                             >
+                              {/* 개강 알약은 그 수업 칩 안 맨 위에 붙여, 어느 수업의 개강인지 바로 보이게 한다. */}
+                              {item.opening ? (
+                                <span className="cal-open cal-chip-open">
+                                  {item.date > today ? t("calOpenSoon") : t("calOpen")}
+                                </span>
+                              ) : null}
                               {item.time ? <span className="cal-chip-time">{item.time.slice(0, 5)}</span> : null}
                               <b>
                                 {/* 수업 이름(초급·중급·쁘락띠까…)만 굵게, 기수·주차는 얇게 */}
