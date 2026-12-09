@@ -3351,8 +3351,11 @@ fieldset.apply-field { display: block; }
   width: min(380px, 100%);
   min-width: 0;
   max-width: 100%;
-  max-height: none;
-  overflow: hidden;
+  /* 포스터가 길어도 닫기(×)와 버튼 줄이 화면 안에 남도록 카드 높이를 묶고, 넘치면 카드 안에서 스크롤한다. */
+  max-height: min(92vh, 860px);
+  max-height: min(92dvh, 860px);
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 0;
   background: #10231c;
   color: #f4e6d2;
@@ -3396,6 +3399,37 @@ fieldset.apply-field { display: block; }
 }
 .event-pop-info dt { margin: 0; color: #c9a86a; font-size: calc(11px * var(--ts, 1)); }
 .event-pop-info dd { margin: 0; }
+/* 행사 팝업이 둘 이상 겹칠 때만 나오는 전환 줄: ‹ 1 / 2 › */
+.event-pop-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 2px 0 6px;
+}
+.event-pop-pager button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4e6d2;
+  font-size: calc(20px * var(--ts, 1));
+  line-height: 1;
+  cursor: pointer;
+}
+.event-pop-pager button:hover { background: rgba(255, 255, 255, 0.18); }
+.event-pop-pager span {
+  min-width: 44px;
+  color: #c9a86a;
+  font-size: calc(12px * var(--ts, 1));
+  letter-spacing: 0.06em;
+  text-align: center;
+}
 .event-pop-actions { display: flex; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .event-pop-actions button {
   flex: 1;
