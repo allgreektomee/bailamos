@@ -908,3 +908,13 @@
 - 커밋 `baf562c`(고운바탕 확장), `c465459`(신청서 버튼·공유 링크) — `main` push, Vercel 반영 확인(배포 CSS 청크에 새 규칙 존재).
 - 검증 스크린샷: `downloads/gowun-home-sections.png` `downloads/gowun-detail-top.png` `downloads/apply-buttons-resized.png` `downloads/hero-share-clean-mobile.png` `downloads/hero-share-clean-desktop.png`
 - 남은 판단: '아래 보라박스'를 계좌복사 바로 아래 연보라 안내 박스(`.apply-copy-note`)로 볼 수도 있다 — 그 경우 지금은 손대지 않았으니 `.apply-copy-note` 폭·글자만 2/3로 줄이면 된다.
+
+### 2026-12-10 02:3x · SISI (신청서 제출 버튼 복구 / 연보라 안내 박스는 가로 폭 그대로, 여백·글자만 슬림)
+
+- 지운 님 지시: "보라 제출버튼은 복구 시키고 연보라 설명글있는 박스를 줄여줘" → 곧바로 정정 "연보라 박스 가로 폭을 줄이지는마".
+- **`app/globals.css` `.apply .inquire-btn`** — 02:1x 항목의 2/3 축소(가로 66.667%·높이 32px·글자 10.5px)를 **걷어 내고 원래 `width: 100%` 로 복구**(높이 49px·글자 15px 은 기본 `.inquire-btn` 값). 맨 아래 보라 제출 버튼이 다시 폼 폭 전체를 쓴다.
+- **`app/globals.css` `.apply-copy-note`**(계좌 복사 바로 아래 연보라 안내 박스) — **가로 폭은 `width: 100%` 그대로** 두고 세로로만 슬림하게: `padding` 11px 14px → **7px 10px**, `font-size` 14px → **12px**(`calc(...* var(--ts,1))` 유지), `line-height` 1.5 → 1.4, `border-radius` 12px → 9px. 모바일(≤799px)은 `padding: 6px 9px` · `font-size: 11px`.
+- `.apply-copy`(가로 1/3·높이 32px·오른쪽 정렬)는 02:1x 그대로 유지.
+- 커밋 `f5bdb95` — `main` push 완료, Vercel 프로덕션 반영 확인(배포 CSS 청크 0.zg6mb3g8wo0.css 에 `.apply-copy-note{...font-size:calc(12px...)...padding:7px 10px}` · `.apply .inquire-btn{width:100%}` 존재).
+- 검증(라이브 `/apply?course=beginner`): 데스크톱 1920 — 안내 박스 600×33px 한 줄, 제출 버튼 600×49px·15px, 계좌 복사 200×32px(1/3, 오른쪽). 모바일 390 — 안내 박스 350×45px **두 줄**, 제출 버튼 350×49px, 가로 넘침 0.
+- 스크린샷: `downloads/apply-note-resized.png` (데스크톱·390px 안내 박스/제출 버튼), `browser/apply-note-desktop-2026-12-10-023540.png` `browser/apply-submit-desktop-2026-12-10-023543.png` `browser/apply-note-mobile-390.png` `browser/apply-submit-mobile-390.png`.
