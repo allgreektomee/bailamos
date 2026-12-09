@@ -51,9 +51,9 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* 본문 제목은 나눔명조, 달력·주간 일정은 숫자 Bebas Neue · 한글 Gowun Dodum · 제목 Jua */}
+        {/* 본문 제목은 고운바탕(Gowun Batang), 달력·주간 일정은 숫자 Bebas Neue · 한글 Gowun Dodum · 제목 Jua */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Bebas+Neue&family=Gowun+Dodum&family=Jua&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Bebas+Neue&family=Gowun+Dodum&family=Jua&display=swap"
           rel="stylesheet"
         />
         {/* RSS 구독 링크 — 하위 페이지도 metadata.alternates 를 따로 쓰기 때문에,
