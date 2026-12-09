@@ -3347,6 +3347,40 @@ fieldset.apply-field { display: block; }
 /* 홈 진입 시 뜨는 행사 팝업 */
 /* 2026-12-08 지운 님 지시: 포스터 한 장이 한눈에 들어오도록 카드를 줄인다.
    PC 는 최대 380px, 모바일은 min(84vw, 340px), 포스터는 화면 높이의 68%까지만. */
+/* 2026-12-09 지운 님 지시: 기간이 겹치는 두 행사는 한 장씩 넘기지 않고 함께 보여 준다.
+   PC 는 카드 두 장을 좌우로, 모바일은 위아래로 놓고 포스터만 조금 줄여 두 장이 한 화면에 들어온다. */
+.event-pop-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  /* 두 장이 세로로 길어도 딤드 화면 안에서만 스크롤되고, 카드마다 잘리지 않는다. */
+  max-height: 94vh;
+  max-height: 94dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 2px 4px;
+  overscroll-behavior: contain;
+}
+.event-pop-stack.multi .event-pop-card { max-height: none; }
+.event-pop-stack.multi .event-pop-poster {
+  max-height: 36vh;
+  max-height: 36dvh;
+}
+@media (min-width: 800px) {
+  .event-pop-stack.multi {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .event-pop-stack.multi .event-pop-card { width: min(380px, 45vw); }
+  .event-pop-stack.multi .event-pop-poster {
+    max-height: 60vh;
+    max-height: 60dvh;
+  }
+}
 .event-pop-card {
   width: min(380px, 100%);
   min-width: 0;
@@ -3400,36 +3434,29 @@ fieldset.apply-field { display: block; }
 .event-pop-info dt { margin: 0; color: #c9a86a; font-size: calc(11px * var(--ts, 1)); }
 .event-pop-info dd { margin: 0; }
 /* 행사 팝업이 둘 이상 겹칠 때만 나오는 전환 줄: ‹ 1 / 2 › */
-.event-pop-pager {
+/* 포스터 바로 아래 날짜·장소 한 줄과 '자세히 보기' 링크. 안내 문구가 있는 행사에만 나온다. */
+.event-pop-line {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: center;
-  gap: 12px;
-  padding: 2px 0 6px;
-}
-.event-pop-pager button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  gap: 2px 10px;
+  margin: 0;
+  padding: 9px 14px 8px;
   color: #f4e6d2;
-  font-size: calc(20px * var(--ts, 1));
-  line-height: 1;
-  cursor: pointer;
-}
-.event-pop-pager button:hover { background: rgba(255, 255, 255, 0.18); }
-.event-pop-pager span {
-  min-width: 44px;
-  color: #c9a86a;
   font-size: calc(12px * var(--ts, 1));
-  letter-spacing: 0.06em;
+  line-height: 1.35;
   text-align: center;
 }
+.event-pop-line a {
+  color: #c9a86a;
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.event-pop-line a:hover { color: #e6cd96; }
 .event-pop-actions { display: flex; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .event-pop-actions button {
   flex: 1;
