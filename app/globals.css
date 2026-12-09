@@ -691,26 +691,45 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
   align-items: center;
   gap: 6px;
   min-height: 32px;
-  padding: 5px 14px;
-  border: 1px solid #d6ccc0;
-  border-radius: 6px;
-  /* 연한 웜 베이지 — 흰 대문 배경과 살짝 구분되면서 차분하게 어우러지는 톤 */
-  background: #efe8de;
-  color: var(--ink);
+  /* 2026-12-10 지운 님 지시 — 박스·배경색을 걷어 내고 글자만 있는 공유 링크로. */
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
   font-family: inherit;
   font-size: calc(12px * var(--ts, 1));
   font-weight: 500;
   letter-spacing: -0.005em;
   line-height: 1.2;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease;
 }
-.hero-share-toggle svg { width: 13px; height: 13px; flex: none; }
+/* 앞의 공유(복사) 아이콘만 은은하게 반짝인다. */
+.hero-share-toggle svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  transform-origin: 50% 50%;
+  animation: heroShareSpark 3.2s ease-in-out infinite;
+}
+@keyframes heroShareSpark {
+  0%, 100% { opacity: 0.62; transform: scale(0.94) rotate(-5deg); filter: drop-shadow(0 0 0 rgba(150, 110, 230, 0)); }
+  45% { opacity: 1; transform: scale(1.1) rotate(5deg); filter: drop-shadow(0 0 4px rgba(150, 110, 230, 0.6)); }
+  70% { opacity: 0.86; transform: scale(1.02) rotate(0deg); filter: drop-shadow(0 0 2px rgba(214, 168, 96, 0.45)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-share-toggle svg { animation: none; opacity: 1; }
+}
 .hero-share-toggle:hover,
 .hero-share-toggle:focus-visible {
-  border-color: #c7bba9;
-  background: #e7ddd0;
+  border-color: transparent;
+  background: transparent;
   color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #cbbfae;
 }
 .hero-share-note {
   margin: 9px 0 0;
@@ -719,9 +738,9 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
   color: var(--accent);
   text-align: center;
 }
-/* 휴대폰에서는 손가락으로 누를 수 있게 버튼 높이를 조금 키운다(글자는 그대로). */
+/* 휴대폰에서도 박스 없이 같은 글자 링크 — 손가락이 닿을 높이만 남긴다. */
 @media (max-width: 799px) {
-  .hero-share-toggle { min-height: 34px; padding: 6px 15px; }
+  .hero-share-toggle { min-height: 34px; padding: 6px 8px; }
 }
 /* 첫 줄 맨 앞 브랜드명은 로고 글씨색(보라)으로, 이름 부분만 진하게. 앞뒤 물음표는 보통 굵기로 둔다. */
 .hero-brand {
@@ -3277,14 +3296,19 @@ fieldset.apply-field { display: block; }
 @media (max-width: 799px) {
   .apply-sub-hint { white-space: normal; word-break: keep-all; font-size: calc(11px * var(--ts, 1)); }
 }
+/* 계좌 복사 버튼 — 2026-12-10 지운 님 지시: 가로 1/3·세로 절반으로 줄이고,
+   위 입금자명 입력란의 오른쪽 끝에 맞춰 오른쪽 정렬한다. */
 .apply-copy {
-  width: 100%;
-  min-height: 64px;
+  justify-self: end;
+  width: 33.333%;
+  min-width: 112px;
+  min-height: 32px;
+  padding: 4px 10px;
   border: 1px solid var(--accent);
   background: #fff;
   color: var(--accent);
   font: inherit;
-  font-size: calc(18px * var(--ts, 1));
+  font-size: calc(13px * var(--ts, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -3312,7 +3336,16 @@ fieldset.apply-field { display: block; }
 .apply-chat { margin: 10px 0 0; }
 .apply .apply-chat-btn { width: auto; margin-top: 22px; }
 .apply-chat-note { margin: 10px 0 0; color: var(--muted); font-size: calc(14px * var(--ts, 1)); }
-.apply .inquire-btn { width: 100%; }
+/* 신청서 맨 아래 보라 제출 버튼 — 2026-12-10 지운 님 지시: 다른 페이지 버튼은 두고
+   신청서 안 버튼만 가로·세로·글자까지 전체 비율 2/3 로 줄인다('보라박스는 전체비율만'). */
+.apply .inquire-btn {
+  width: 66.667%;
+  min-height: 32px;
+  margin: 0 auto;
+  padding: 7px 12px;
+  font-size: calc(10.5px * var(--ts, 1));
+  letter-spacing: 0.03em;
+}
 .apply .inquire-btn:disabled { opacity: 0.55; cursor: default; }
 @media (min-width: 640px) {
   .apply-pair { grid-template-columns: 1fr 1fr; }
