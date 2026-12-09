@@ -64,19 +64,44 @@ async function copySiteUrl() {
 }
 
 /** 손가락으로 누르는 기기인지(휴대폰·태블릿). PC 에서는 앱을 부르지 않는다. */
-function isTouchDevice() {
+function isMobileDevice() {
   if (typeof window === "undefined") return false;
+  const ua = window.navigator.userAgent || "";
+  if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+  // 그 밖의 터치 기기(폴더블 일부 설정·윈도 태블릿 등)는 포인터 성질로 함께 잡는다.
   return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 }
 
-/** 앱 URL 스킴을 부른다. 앱이 없으면 아무 일도 없이 지나가도록 숨은 iframe 으로 연다. */
-function openApp(url) {
-  const frame = document.createElement("iframe");
-  frame.style.display = "none";
-  frame.setAttribute("aria-hidden", "true");
-  frame.src = url;
-  document.body.appendChild(frame);
-  window.setTimeout(() => frame.remove(), 1600);
+function isAndroidDevice() {
+  if (typeof window === "undefined") return false;
+  return /Android/i.test(window.navigator.userAgent || "");
+}
+
+function isIOSDevice() {
+  if (typeof window === "undefined") return false;
+  const nav = window.navigator;
+  const ua = nav.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua)) return true;
+  // iPadOS 13 부터는 Macintosh 로 보고한다. 터치가 되면 아이패드로 본다.
+  return /Macintosh/i.test(ua) && nav.maxTouchPoints > 1;
+}
+
+/**
+ * 안드로이드는 인텐트로 앱을 직접 부른다.
+ * browser_fallback_url 을 붙여 두면 앱이 없을 때 오류 화면 대신 대문으로 돌아온다.
+ */
+const KAKAO_INTENT =
+  "intent://#Intent;scheme=kakaotalk;package=com.kakao.talk;S.browser_fallback_url=https%3A%2F%2Fbtstango.com;end";
+const WECHAT_INTENT =
+  "intent://#Intent;scheme=weixin;package=com.tencent.mm;S.browser_fallback_url=https%3A%2F%2Fbtstango.com;end";
+
+/**
+ * 앱을 부른다. 숨은 iframe 은 최신 안드로이드 크롬·삼성 인터넷·iOS 사파리가 막으므로
+ * 클릭 제스처가 살아 있는 동안 주소를 직접 바꾼다.
+ */
+function launchApp(intentUrl, scheme) {
+  if (isAndroidDevice()) window.location.href = intentUrl;
+  else if (isIOSDevice()) window.location.href = scheme;
 }
 
 /** 대문 알약 바로 아래 '홈페이지 공유하기' → 링크복사 · 위챗 · 카톡 세 버튼. */
@@ -105,20 +130,30 @@ export default function HeroShare() {
     noteTimer.current = window.setTimeout(() => setNote(""), 6000);
   }
 
-  async function onCopy() {
-    flash((await copySiteUrl()) ? "shareCopied" : "shareCopyFail");
+  function onCopy() {
+    copySiteUrl().then((copied) => flash(copied ? "shareCopied" : "shareCopyFail"));
   }
 
-  async function onWechat() {
-    const copied = await copySiteUrl();
-    flash(copied ? "sharePasteWechat" : "shareCopyFail");
-    if (copied && isTouchDevice()) openApp("weixin://");
+  /**
+   * 위챗·카톡 버튼의 공통 처리.
+   * 복사는 기다리지 않고 걸어 두기만 한다 — await 로 기다리면 클릭 제스처가 끊겨
+   * 브라우저가 앱 실행을 막는다. 앱을 부르는 일은 같은 클릭 안에서 바로 한다.
+   */
+  function shareToApp({ noteKey, intent, scheme }) {
+    copySiteUrl().then((copied) => {
+      if (!copied) flash("shareCopyFail");
+    });
+    flash(noteKey);
+    // PC 에서는 앱 대신 링크 복사 + 붙여넣기 안내만.
+    if (isMobileDevice()) launchApp(intent, scheme);
   }
 
-  async function onKakao() {
-    const copied = await copySiteUrl();
-    flash(copied ? "sharePasteKakao" : "shareCopyFail");
-    if (copied && isTouchDevice()) openApp("kakaotalk://");
+  function onWechat() {
+    shareToApp({ noteKey: "sharePasteWechat", intent: WECHAT_INTENT, scheme: "weixin://" });
+  }
+
+  function onKakao() {
+    shareToApp({ noteKey: "sharePasteKakao", intent: KAKAO_INTENT, scheme: "kakaotalk://" });
   }
 
   return (
