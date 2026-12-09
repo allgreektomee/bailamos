@@ -28,6 +28,13 @@ function CopyIcon() {
   );
 }
 
+/** GA4 에 클릭 한 건을 남긴다 — 스크립트가 아직 없거나 막혀도 화면은 그대로 둔다(2026-12-10). */
+function track(name, params) {
+  if (typeof window !== "undefined" && typeof window.gtag === "function") {
+    window.gtag("event", name, params);
+  }
+}
+
 /** 주소를 클립보드에 넣는다. 최신 브라우저가 아니거나 권한이 없으면 옛 방식으로 한 번 더. */
 async function copySiteUrl() {
   try {
@@ -105,10 +112,12 @@ export default function HeroShare() {
     const share = typeof navigator !== "undefined" ? navigator.share : undefined;
     // PC 에서는 공유 창을 열지 않는다 — 누르면 복사만.
     if (!isMobile || typeof share !== "function") {
+      track("hero_share", { method: "copy" });
       copyAndTell();
       return;
     }
     // 공유 창은 클릭 제스처 안에서 바로 열어야 브라우저가 막지 않는다.
+    track("hero_share", { method: "native" });
     share
       .call(navigator, { title: SITE_TITLE, text: SITE_TEXT, url: SITE_URL })
       .catch((error) => {

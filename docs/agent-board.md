@@ -918,3 +918,10 @@
 - 커밋 `f5bdb95` — `main` push 완료, Vercel 프로덕션 반영 확인(배포 CSS 청크 0.zg6mb3g8wo0.css 에 `.apply-copy-note{...font-size:calc(12px...)...padding:7px 10px}` · `.apply .inquire-btn{width:100%}` 존재).
 - 검증(라이브 `/apply?course=beginner`): 데스크톱 1920 — 안내 박스 600×33px 한 줄, 제출 버튼 600×49px·15px, 계좌 복사 200×32px(1/3, 오른쪽). 모바일 390 — 안내 박스 350×45px **두 줄**, 제출 버튼 350×49px, 가로 넘침 0.
 - 스크린샷: `downloads/apply-note-resized.png` (데스크톱·390px 안내 박스/제출 버튼), `browser/apply-note-desktop-2026-12-10-023540.png` `browser/apply-submit-desktop-2026-12-10-023543.png` `browser/apply-note-mobile-390.png` `browser/apply-submit-mobile-390.png`.
+
+### 2026-12-10 02:5x · SISI (GA4 · Vercel Web Analytics 둘 다 붙임)
+
+- 지운 님 지시: 홈페이지에 **Vercel Analytics + GA4 둘 다** 세팅·배포.
+- **GA4** — 계정 `Bailamos Tango` · 속성 `Bailamos Tango`(대한민국 GMT+09:00, KRW) · 웹 스트림 `btstango.com`(`https://btstango.com`)을 만들고 측정 ID **`G-T4GNTD1MPN`** 확보. `app/layout.js` 에 `next/script`(afterInteractive)로 `gtag.js` + `gtag('config', …)` 를 넣고 ID는 `GA_MEASUREMENT_ID` 상수 하나로 뒀다.
+- **Vercel Analytics** — `@vercel/analytics` 설치, `app/layout.js` `<body>` 끝에 `<Analytics />`(`@vercel/analytics/next`). 대시보드의 Analytics **Enable** 은 이 저장소를 배포하는 Vercel 프로젝트가 `artives-projects/bailamos`(계정 `pjw810423-9956`/팀 `bailamostango` 아님)라 아직 못 켰다 — 켜지기 전까지 `/_vercel/insights/script.js` 는 404다.
+- **핵심 클릭 이벤트**(GA4): `hero_share`(대문 공유/복사 — method `native`·`copy`), `copy_account`(신청서 계좌 복사), `apply_submit`(신청 제출 성공, `course` 파라미터). `window.gtag` 가 없으면 아무 일도 하지 않는다.

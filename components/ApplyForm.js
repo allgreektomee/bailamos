@@ -32,6 +32,14 @@ const sourceKey = {
   기타: "sourceOther",
 };
 
+/** GA4 에 신청 흐름의 클릭을 남긴다 — 계좌 복사·신청 제출(2026-12-10).
+ *  gtag 가 없거나 막힌 화면에서도 신청 자체는 그대로 진행된다. */
+function track(name, params) {
+  if (typeof window !== "undefined" && typeof window.gtag === "function") {
+    window.gtag("event", name, params);
+  }
+}
+
 export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const { lang, t } = useI18n();
   // 신청 주차 목록은 화면을 만든 서버의 시각으로 한 번에 계산한다(서버·화면이 다른 주차를 그리지 않도록).
@@ -308,6 +316,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
+    track("copy_account");
   }
 
   async function onSubmit(event) {
@@ -374,6 +383,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         return;
       }
       setStatus("sent");
+      track("apply_submit", { course });
     } catch {
       setStatus("idle");
       setError(t("applyFail"));

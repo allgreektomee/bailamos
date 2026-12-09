@@ -1,3 +1,5 @@
+import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/components/Language";
 import { ContactProvider } from "@/components/ContactDialog";
 import SiteNav from "@/components/SiteNav";
@@ -6,6 +8,10 @@ import "./globals.css";
 
 const siteTitle = SITE_TITLE;
 const siteDescription = SITE_DESCRIPTION;
+
+/** Google Analytics 4 측정 ID — GA4 `Bailamos Tango` 속성의 웹 스트림 `btstango.com`.
+ *  2026-12-10 에 만들었다. 바꿀 일이 있으면 이 값 하나만 고치면 된다. */
+const GA_MEASUREMENT_ID = "G-T4GNTD1MPN";
 
 /** 검색 결과 · 카카오톡 같은 링크 공유 미리보기에 나오는 제목, 설명, 사진.
  *  2026-12-08 — 대표 주소(canonical)와 RSS 링크를 함께 알려 준다. */
@@ -59,6 +65,17 @@ export default function RootLayout({ children }) {
         {/* RSS 구독 링크 — 하위 페이지도 metadata.alternates 를 따로 쓰기 때문에,
             모든 화면에 꼭 보이도록 head 에 직접 넣는다(2026-12-08). */}
         <link rel="alternate" type="application/rss+xml" title="Bailamos Tango" href="https://btstango.com/rss.xml" />
+        {/* GA4 — gtag.js 를 먼저 받고, 곧바로 config 를 부른다(2026-12-10). */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="ga4-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_MEASUREMENT_ID}');`}
+        </Script>
       </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd }} />
@@ -73,6 +90,8 @@ export default function RootLayout({ children }) {
             {children}
           </ContactProvider>
         </LanguageProvider>
+        {/* Vercel Web Analytics — Vercel 프로젝트에서 Analytics 를 켜면 그때부터 집계된다(2026-12-10). */}
+        <Analytics />
       </body>
     </html>
   );
