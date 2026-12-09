@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BrandIcon, ContactBoards, openOnPhone } from "@/components/ContactLinks";
 import { useContactDialog } from "@/components/ContactDialog";
 import EventPopup from "@/components/EventPopup";
+import HeroShare from "@/components/HeroShare";
 import CourseName from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import ScheduleCalendar from "@/components/ScheduleCalendar";
@@ -486,12 +487,13 @@ export default function HomePage({ dateQuery, latestPost, today }) {
             <span className="hero-guide">{t("heroGuide")}</span>
             <span className="hero-invite">{t("heroInvite")}</span>
           </h1>
-          {/* 대문 맨 아래: "아르헨티나 탱고란?" 글자 자체가 누르는 버튼 하나. */}
+          {/* 대문 맨 아래: "아르헨티나 탱고란?" 글자 자체가 누르는 버튼 하나, 그 아래 홈페이지 공유하기. */}
           <div className="hero-about-row">
             <Link href="/argentine-tango" className="hero-about-link">
               <span className="hero-about-cta">{t("navAbout")}</span>
             </Link>
           </div>
+          <HeroShare />
         </div>
       </section>
 

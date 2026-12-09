@@ -885,3 +885,15 @@
 - 검증(라이브 btstango.com): `/apply?course=advanced` 일반 신청 **28만원** · B.T 기수 25만2천원 · B.T 기수 재수강 22만4천원 · 일일수강 4만원, `/apply?course=special-intermediate` 일반/기수 **10만원** · 일일수강 3만원, `00만원` 사라짐. `/classes/special-intermediate` **매주 월요일 20:00–21:10 (수업 후 21:30까지 쁘락)**, 대문 개강 바로가기 줄 `월 20:00–21:10 · 21:30까지 쁘락 · 1/4 개강`, 2027년 1월 달력 1/4 상세 `20:00–21:10 · 중급 트레이닝 특강 1주차 · 21:30까지 쁘락`. 영어 화면도 `Mon 20:00–21:10 · práctica until 21:30`, `Open enrollment 280,000 won`.
 - 스크린샷: `downloads/btstango-apply-advanced-28man.png` `downloads/btstango-apply-special-int-10man.png` `downloads/btstango-class-special-int-time.png` `downloads/btstango-home-open-list-1209.png` `downloads/btstango-cal-2027-01-04-detail.png`
 - 남은 것: `special-intermediate` 상세의 '다음 수업 미리보기'가 `nextPreview` 를 안 두어 '커리큘럼은 준비 중입니다'로 나온다(같은 4주 커리큘럼이 반복되는데도). 초중급 특강(`ocho`)처럼 `nextPreview: { key: "special-intermediate", pending: false, curriculumChanged: false, changes: [] }` 로 두면 '같은 커리큘럼'으로 바뀐다 — 이번 지시 범위 밖이라 두었다.
+
+### 2026-12-10 00:5x · SISI (대문: '아르헨티나 탱고란?' 알약 축소 + 홈페이지 공유하기 버튼)
+
+- 지운 님 지시: "홈피 아르헨티나 탱고란 이 알약 크기를 좀 줄이고 / 그 아래 홈페이지 공유하기 버튼을 만들어줘 / 그리고 버튼 누르면 링크복사 위챗 카톡 3가지 버튼 순서대로 만들고 누르면 그리 넘어가게 설정해줘".
+- **`app/globals.css` `.hero-about-cta`** — 대문 알약을 한 단계 컴팩트하게: `min-height` 48px→**36px**, `padding` 11px 28px→**7px 18px**, `font-size` 16px→**13.5px**(`calc(...* var(--ts,1))` 유지, 글자크기 설정은 그대로 먹는다), `gap` 8px→6px.
+- **`components/HeroShare.js`(신규)** — `.hero-about-row` 바로 아래 가운데 정렬 `홈페이지 공유하기` 보조 버튼(가는 테두리 + 공유 아이콘 + 접기 화살표, 기본은 연한 회갈색·열면 보라 테두리). 누르면 아래에 **1) 링크복사 → 2) 위챗 → 3) 카톡** 3개 버튼이 순서대로 열리고, 다시 누르거나 바깥을 누르면 닫힌다.
+  - 링크복사: `https://btstango.com` 을 `navigator.clipboard.writeText` 로, 실패하면 `execCommand("copy")` 로 복사하고 `링크가 복사되었습니다.` 를 6초 표시.
+  - 위챗·카톡: 먼저 주소를 복사한 뒤, 손가락 기기(`(hover: none) and (pointer: coarse)`)에서만 `weixin://` · `kakaotalk://` 를 숨은 iframe 으로 불러 앱으로 넘긴다(앱이 없으면 조용히 실패). PC 등에서는 복사 후 `링크가 복사됐어요. 위챗/카카오톡에 붙여넣어 공유해 주세요.` 안내만 띄운다.
+- **`components/HomePage.js`** — 대문 히어로에서 `<HeroShare />` 를 `.hero-about-row` 다음에 넣었다. 아이콘은 기존 `ContactLinks` 의 `BrandIcon`(`wechat`·`chat`)을 그대로 쓴다.
+- **`lib/i18n.js`·`lib/en.js`** — 5개 언어 `shareTitle`·`shareCopy`·`shareWechat`·`shareKakao`·`shareCopied`·`shareCopyFail`·`sharePasteWechat`·`sharePasteKakao` 추가(ko 홈페이지 공유하기 / en Share this site / zh 分享主页 / ja ホームページを共有 / es Compartir el sitio).
+- 검증: `npm run build` 통과. 로컬(next start)에서 대문 알약 187×36px·13.5px, 공유 버튼 165×32px, 세 버튼 순서 `링크복사·위챗·카톡` 1줄 유지(390·768·820·1024·1280·1440px, 가로 넘침 0), 링크복사 후 클립보드 `https://btstango.com`·확인 문구 정상, 위챗·카톡은 PC 안내 문구·모바일에서 스킴 iframe 호출 후 1.6초 뒤 제거 확인, 5개 언어 라벨·문구 확인.
+- 남은 것: 카카오톡 안에 **공유 카드(썸네일+제목)** 까지 띄우려면 Kakao Developers JS 앱 키 등록 + 도메인 등록이 필요하다. 지금은 앱 전환+복사 폴백 방식이라 카톡에 붙여넣어 보내는 형태다.
