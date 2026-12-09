@@ -692,10 +692,11 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
   gap: 6px;
   min-height: 32px;
   padding: 5px 14px;
-  border: 1px solid #ddd3c8;
+  border: 1px solid #d6ccc0;
   border-radius: 6px;
-  background: transparent;
-  color: #6f655e;
+  /* 연한 웜 베이지 — 흰 대문 배경과 살짝 구분되면서 차분하게 어우러지는 톤 */
+  background: #efe8de;
+  color: var(--ink);
   font-family: inherit;
   font-size: calc(12px * var(--ts, 1));
   font-weight: 500;
@@ -707,9 +708,9 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
 .hero-share-toggle svg { width: 13px; height: 13px; flex: none; }
 .hero-share-toggle:hover,
 .hero-share-toggle:focus-visible {
-  border-color: var(--accent);
-  background: #fff;
-  color: var(--accent);
+  border-color: #c7bba9;
+  background: #e7ddd0;
+  color: var(--ink);
 }
 .hero-share-note {
   margin: 9px 0 0;
