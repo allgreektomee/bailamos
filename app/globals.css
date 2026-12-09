@@ -678,8 +678,8 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
 .hero-about-link:hover .hero-about-arrow,
 .hero-about-link:focus-visible .hero-about-arrow { transform: translateX(4px); }
 @media (min-width: 800px) { .hero-about-row { margin-top: 46px; } }
-/* 알약 바로 아래 '홈페이지 공유하기' — 위 보라 알약보다 한 톤 가벼운 보조 버튼.
-   누르면 그 아래에 링크복사 · 위챗 · 카톡 세 버튼이 순서대로 열린다. */
+/* 알약 바로 아래 버튼 하나 — 위 보라 알약보다 한 톤 가벼운 보조 버튼.
+   휴대폰은 '홈페이지 공유하기'(OS 공유 창), PC 는 '홈페이지 복사하기'(주소 복사). */
 .hero-share {
   display: flex;
   flex-direction: column;
@@ -705,42 +705,12 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 .hero-share-toggle svg { width: 13px; height: 13px; flex: none; }
-.hero-share-toggle .hero-share-caret { width: 11px; height: 11px; opacity: 0.7; transition: transform 0.15s ease; }
 .hero-share-toggle:hover,
-.hero-share-toggle:focus-visible,
-.hero-share-toggle[aria-expanded="true"] {
+.hero-share-toggle:focus-visible {
   border-color: var(--accent);
   background: #fff;
   color: var(--accent);
 }
-.hero-share-toggle[aria-expanded="true"] .hero-share-caret { transform: rotate(180deg); }
-.hero-share-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 10px;
-}
-.hero-share-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 30px;
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: calc(12px * var(--ts, 1));
-  line-height: 1.2;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-.hero-share-btn svg { width: 14px; height: 14px; flex: none; }
-.hero-share-btn:hover,
-.hero-share-btn:focus-visible { border-color: var(--accent); color: var(--accent); }
 .hero-share-note {
   margin: 9px 0 0;
   font-size: calc(11.5px * var(--ts, 1));
@@ -751,7 +721,6 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
 /* 휴대폰에서는 손가락으로 누를 수 있게 버튼 높이를 조금 키운다(글자는 그대로). */
 @media (max-width: 799px) {
   .hero-share-toggle { min-height: 34px; padding: 6px 15px; }
-  .hero-share-btn { min-height: 36px; padding: 6px 14px; }
 }
 /* 첫 줄 맨 앞 브랜드명은 로고 글씨색(보라)으로, 이름 부분만 진하게. 앞뒤 물음표는 보통 굵기로 둔다. */
 .hero-brand {

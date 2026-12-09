@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BrandIcon } from "@/components/ContactLinks";
 import { useI18n } from "@/components/Language";
 
 /** 공유할 주소. 주소창과 같은 값을 쓴다. */
 const SITE_URL = "https://btstango.com";
+const SITE_TITLE = "Bailamos Tango";
+const SITE_TEXT = "Bailamos Tango · Studio Elly";
 
 function ShareIcon() {
   return (
@@ -23,14 +24,6 @@ function CopyIcon() {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="8.6" y="8.6" width="11" height="11" rx="2.2" />
       <path d="M15.4 5.4H6.6A2.2 2.2 0 0 0 4.4 7.6v8.8" />
-    </svg>
-  );
-}
-
-function CaretIcon() {
-  return (
-    <svg className="hero-share-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m6 9.5 6 6 6-6" />
     </svg>
   );
 }
@@ -63,66 +56,39 @@ async function copySiteUrl() {
   }
 }
 
-/** 손가락으로 누르는 기기인지(휴대폰·태블릿). PC 에서는 앱을 부르지 않는다. */
+/**
+ * 손가락으로 누르는 기기인지(휴대폰·태블릿).
+ * 맥 사파리·윈도 엣지처럼 PC 에서도 navigator.share 가 있는 경우가 있으므로
+ * 공유 창은 이 판별을 통과한 기기에서만 연다. PC 는 링크 복사만 한다.
+ */
 function isMobileDevice() {
-  if (typeof window === "undefined") return false;
-  const ua = window.navigator.userAgent || "";
-  if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
-  // 그 밖의 터치 기기(폴더블 일부 설정·윈도 태블릿 등)는 포인터 성질로 함께 잡는다.
-  return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-}
-
-function isAndroidDevice() {
-  if (typeof window === "undefined") return false;
-  return /Android/i.test(window.navigator.userAgent || "");
-}
-
-function isIOSDevice() {
   if (typeof window === "undefined") return false;
   const nav = window.navigator;
   const ua = nav.userAgent || "";
-  if (/iPhone|iPad|iPod/i.test(ua)) return true;
+  if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
   // iPadOS 13 부터는 Macintosh 로 보고한다. 터치가 되면 아이패드로 본다.
-  return /Macintosh/i.test(ua) && nav.maxTouchPoints > 1;
+  if (/Macintosh/i.test(ua) && nav.maxTouchPoints > 1) return true;
+  // 그 밖의 터치 기기(폴더블 일부 설정 등)는 포인터 성질로 함께 잡는다.
+  return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 }
 
 /**
- * 안드로이드는 인텐트로 앱을 직접 부른다.
- * browser_fallback_url 을 붙여 두면 앱이 없을 때 오류 화면 대신 대문으로 돌아온다.
+ * 대문 알약 바로 아래 버튼 하나.
+ * 휴대폰은 '홈페이지 공유하기' — 누르면 OS 공유 창(카톡·위챗·대화 상대)이 바로 뜬다.
+ * PC 는 '홈페이지 복사하기' — 누르면 주소가 클립보드로 들어간다.
  */
-const KAKAO_INTENT =
-  "intent://#Intent;scheme=kakaotalk;package=com.kakao.talk;S.browser_fallback_url=https%3A%2F%2Fbtstango.com;end";
-const WECHAT_INTENT =
-  "intent://#Intent;scheme=weixin;package=com.tencent.mm;S.browser_fallback_url=https%3A%2F%2Fbtstango.com;end";
-
-/**
- * 앱을 부른다. 숨은 iframe 은 최신 안드로이드 크롬·삼성 인터넷·iOS 사파리가 막으므로
- * 클릭 제스처가 살아 있는 동안 주소를 직접 바꾼다.
- */
-function launchApp(intentUrl, scheme) {
-  if (isAndroidDevice()) window.location.href = intentUrl;
-  else if (isIOSDevice()) window.location.href = scheme;
-}
-
-/** 대문 알약 바로 아래 '홈페이지 공유하기' → 링크복사 · 위챗 · 카톡 세 버튼. */
 export default function HeroShare() {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
+  // 서버에서는 PC 모양으로 그리고, 화면에 붙은 뒤 기기 판별로 라벨·아이콘을 바꾼다.
+  const [isMobile, setIsMobile] = useState(false);
   // 확인 문구는 언어를 바꿔도 그 언어로 다시 읽히도록 키로 들고 있는다.
   const [note, setNote] = useState("");
   const noteTimer = useRef(null);
-  const rootRef = useRef(null);
-
-  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
 
   useEffect(() => {
-    if (!open) return;
-    function onPointer(event) {
-      if (!rootRef.current?.contains(event.target)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointer);
-    return () => document.removeEventListener("pointerdown", onPointer);
-  }, [open]);
+    setIsMobile(isMobileDevice());
+    return () => window.clearTimeout(noteTimer.current);
+  }, []);
 
   function flash(key) {
     setNote(key);
@@ -130,64 +96,35 @@ export default function HeroShare() {
     noteTimer.current = window.setTimeout(() => setNote(""), 6000);
   }
 
-  function onCopy() {
+  function copyAndTell() {
     copySiteUrl().then((copied) => flash(copied ? "shareCopied" : "shareCopyFail"));
   }
 
-  /**
-   * 위챗·카톡 버튼의 공통 처리.
-   * 복사는 기다리지 않고 걸어 두기만 한다 — await 로 기다리면 클릭 제스처가 끊겨
-   * 브라우저가 앱 실행을 막는다. 앱을 부르는 일은 같은 클릭 안에서 바로 한다.
-   */
-  function shareToApp({ noteKey, intent, scheme }) {
-    copySiteUrl().then((copied) => {
-      if (!copied) flash("shareCopyFail");
-    });
-    flash(noteKey);
-    // PC 에서는 앱 대신 링크 복사 + 붙여넣기 안내만.
-    if (isMobileDevice()) launchApp(intent, scheme);
-  }
-
-  function onWechat() {
-    shareToApp({ noteKey: "sharePasteWechat", intent: WECHAT_INTENT, scheme: "weixin://" });
-  }
-
-  function onKakao() {
-    shareToApp({ noteKey: "sharePasteKakao", intent: KAKAO_INTENT, scheme: "kakaotalk://" });
+  function onPress() {
+    setNote("");
+    const share = typeof navigator !== "undefined" ? navigator.share : undefined;
+    // PC 에서는 공유 창을 열지 않는다 — 누르면 복사만.
+    if (!isMobile || typeof share !== "function") {
+      copyAndTell();
+      return;
+    }
+    // 공유 창은 클릭 제스처 안에서 바로 열어야 브라우저가 막지 않는다.
+    share
+      .call(navigator, { title: SITE_TITLE, text: SITE_TEXT, url: SITE_URL })
+      .catch((error) => {
+        // 사용자가 공유 창을 닫은 경우는 아무 말 없이 넘어간다.
+        if (error && error.name === "AbortError") return;
+        // 인앱 브라우저 등에서 공유가 막히면 링크 복사로 대신한다.
+        copyAndTell();
+      });
   }
 
   return (
-    <div className="hero-share" ref={rootRef}>
-      <button
-        type="button"
-        className="hero-share-toggle"
-        aria-expanded={open}
-        aria-controls="hero-share-actions"
-        onClick={() => {
-          setOpen((value) => !value);
-          setNote("");
-        }}
-      >
-        <ShareIcon />
-        {t("shareTitle")}
-        <CaretIcon />
+    <div className="hero-share">
+      <button type="button" className="hero-share-toggle" onClick={onPress}>
+        {isMobile ? <ShareIcon /> : <CopyIcon />}
+        {t(isMobile ? "shareTitle" : "shareCopySite")}
       </button>
-      {open ? (
-        <div className="hero-share-actions" id="hero-share-actions">
-          <button type="button" className="hero-share-btn" onClick={onCopy}>
-            <CopyIcon />
-            {t("shareCopy")}
-          </button>
-          <button type="button" className="hero-share-btn" onClick={onWechat}>
-            <BrandIcon name="wechat" />
-            {t("shareWechat")}
-          </button>
-          <button type="button" className="hero-share-btn" onClick={onKakao}>
-            <BrandIcon name="chat" />
-            {t("shareKakao")}
-          </button>
-        </div>
-      ) : null}
       {note ? (
         <p className="hero-share-note" role="status">
           {t(note)}
