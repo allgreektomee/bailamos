@@ -873,3 +873,15 @@
 - **`lib/apply.js`** — `noticeSoonCourses` 주석의 예시 목록만 정리(동작 변화 없음). **수강료는 손대지 않았다** — 두 과정 모두 아직 `00만원` 자리표시자라, 신청서에서 이 두 과정을 고르면 `일반 신청 00만원`이 그대로 보이고 시트 신청구분에도 `(00만원)`으로 남는다. 금액이 정해지면 `applyPrices`의 `advanced`·`special-intermediate` 값만 바꾸면 5개 언어에 반영된다.
 - 검증(라이브 `btstango.com`, 커밋 `1d16d4a`): 대문 `개강 수업 신청 바로가기`가 초급(4기) 1/30 · 중상급 1/3 · **중급 트레이닝 1/4** · **상급 1/7** · 대회 준비반 1/7 · 초중급 1/9 · 초급 트레이닝 1/9 · 인텐시브 순으로 모두 `모집중`, 준비중 줄 0개. `/apply` 과정 드롭다운 위(활성) 그룹에 두 과정이 들어가고 `?course=advanced`·`?course=special-intermediate`로 개강일·신청구분·일일수강 상자가 정상 표시, 상세 페이지 `개강일`과 `수업 신청` 버튼 활성.
 - 스크린샷: `browser/notice-open-1209-2026-12-09-164948.png`(개강 바로가기), `browser/apply-dropdown-open2-2026-12-09-165037.png`(드롭다운), `browser/apply-advanced-card-2026-12-09-165013.png`(상급 신청서·00만원).
+
+### 2026-12-09 17:0x · SISI (상급·중급 트레이닝 특강 수강료 확정, 중급 트레이닝 시간 수정)
+
+- 지운 님 지시(1): 상급 1회 3만5천원, 중급 트레이닝 특강 1회 2만5천원으로 확정 → 신청서 수강료 반영. 지시(2): "중급 트레이닝 시간 8시~9시 10분 / 9시30분까지 쁘락 / 중급 수업과 같게 해줘".
+- **`lib/apply.js`** — `advanced: { open: "28만원", cohort: "25만2천원", retake: "22만4천원", day: "4만원" }`(35,000×8 / 10% / 20% / 1회+5천원), `"special-intermediate": { cohort: "10만원", open: "10만원", day: "3만원" }`(25,000×4, 특강이라 기수 할인 없음).
+- **`lib/curriculum.js`** — `special-intermediate` `time` 20:00–22:00 → **20:00–21:10**, `timeNote: "수업 후 21:30까지 쁘락"` 추가, `scheduleLabel` 도 20:00–21:10 으로. 중급(`intermediate`)과 같은 표기.
+- **`lib/calendar.js`** — `special-intermediate` `time` 20:00–21:10 + `note: "practica2130"`(중급과 동일. 달력 상세에 '21:30까지 쁘락'이 붙는다).
+- **`lib/i18n.js`·`lib/en.js`** — 5개 언어 `specialSubs["special-intermediate"]` = `월 20:00–21:10 · 21:30까지 쁘락` / `Mon 20:00–21:10 · práctica until 21:30` / `周一 20:00–21:10 · 练习到 21:30` / `月 20:00–21:10 · プラク 21:30 まで` / `Lun 20:00–21:10 · práctica hasta 21:30`, `courses["special-intermediate"].timeNote` 추가(영어는 en.js 사전의 기존 문장 재사용). `milonga` 등 다른 월요일 특강은 손대지 않았다.
+- 커밋 `fd6066a`, push 완료(Vercel 프로덕션 반영). `npm run build` 통과.
+- 검증(라이브 btstango.com): `/apply?course=advanced` 일반 신청 **28만원** · B.T 기수 25만2천원 · B.T 기수 재수강 22만4천원 · 일일수강 4만원, `/apply?course=special-intermediate` 일반/기수 **10만원** · 일일수강 3만원, `00만원` 사라짐. `/classes/special-intermediate` **매주 월요일 20:00–21:10 (수업 후 21:30까지 쁘락)**, 대문 개강 바로가기 줄 `월 20:00–21:10 · 21:30까지 쁘락 · 1/4 개강`, 2027년 1월 달력 1/4 상세 `20:00–21:10 · 중급 트레이닝 특강 1주차 · 21:30까지 쁘락`. 영어 화면도 `Mon 20:00–21:10 · práctica until 21:30`, `Open enrollment 280,000 won`.
+- 스크린샷: `downloads/btstango-apply-advanced-28man.png` `downloads/btstango-apply-special-int-10man.png` `downloads/btstango-class-special-int-time.png` `downloads/btstango-home-open-list-1209.png` `downloads/btstango-cal-2027-01-04-detail.png`
+- 남은 것: `special-intermediate` 상세의 '다음 수업 미리보기'가 `nextPreview` 를 안 두어 '커리큘럼은 준비 중입니다'로 나온다(같은 4주 커리큘럼이 반복되는데도). 초중급 특강(`ocho`)처럼 `nextPreview: { key: "special-intermediate", pending: false, curriculumChanged: false, changes: [] }` 로 두면 '같은 커리큘럼'으로 바뀐다 — 이번 지시 범위 밖이라 두었다.
