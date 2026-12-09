@@ -865,3 +865,11 @@
 - 좁은 화면 2단계: `@media (max-width: 379px)` 8.6px·패딩 5px·`-0.02em`, `@media (max-width: 339px)` 는 `white-space: normal` 로 한 줄 고집을 풀어 카드 밖으로 넘치지 않게(320px 대응). 데스크톱(>799px) 알약은 그대로 12px.
 - 검증: `npm run build` 통과. 로컬 dev 측정 — 320/360/375/390/414/430/768/1280px 에서 `.topic-tag` 22개 중 특강 카드 알약 전부 1줄·`scrollWidth ≈ clientWidth`(넘침 0), 가로 문서 넘침 0. 390px 9.5px · 360px 8.6px. 320px 특강 알약만 2줄(넘침 0, 의도된 폴백).
 - 스크린샷: `downloads/specials-pills-fontsize-390.png`.
+
+### 2026-12-09 16:4x · SISI (중급 트레이닝 특강·상급 신청 오픈)
+
+- 지운 님 지시: "중급 트레이닝이랑 상급 수업도 상단 오픈".
+- **`lib/curriculum.js`** — `advanced`(상급)·`special-intermediate`(중급 트레이닝 특강) `status: "soon"` → `"open"`. 개강일은 달력에서 자동으로 잡힌다(중급 트레이닝 2027-01-04 월 20:00–22:00 4주, 상급 2027-01-07 목 20:00–21:20 8주).
+- **`lib/apply.js`** — `noticeSoonCourses` 주석의 예시 목록만 정리(동작 변화 없음). **수강료는 손대지 않았다** — 두 과정 모두 아직 `00만원` 자리표시자라, 신청서에서 이 두 과정을 고르면 `일반 신청 00만원`이 그대로 보이고 시트 신청구분에도 `(00만원)`으로 남는다. 금액이 정해지면 `applyPrices`의 `advanced`·`special-intermediate` 값만 바꾸면 5개 언어에 반영된다.
+- 검증(라이브 `btstango.com`, 커밋 `1d16d4a`): 대문 `개강 수업 신청 바로가기`가 초급(4기) 1/30 · 중상급 1/3 · **중급 트레이닝 1/4** · **상급 1/7** · 대회 준비반 1/7 · 초중급 1/9 · 초급 트레이닝 1/9 · 인텐시브 순으로 모두 `모집중`, 준비중 줄 0개. `/apply` 과정 드롭다운 위(활성) 그룹에 두 과정이 들어가고 `?course=advanced`·`?course=special-intermediate`로 개강일·신청구분·일일수강 상자가 정상 표시, 상세 페이지 `개강일`과 `수업 신청` 버튼 활성.
+- 스크린샷: `browser/notice-open-1209-2026-12-09-164948.png`(개강 바로가기), `browser/apply-dropdown-open2-2026-12-09-165037.png`(드롭다운), `browser/apply-advanced-card-2026-12-09-165013.png`(상급 신청서·00만원).
