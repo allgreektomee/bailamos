@@ -705,21 +705,54 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
   cursor: pointer;
   transition: color 0.15s ease;
 }
-/* 앞의 공유(복사) 아이콘만 은은하게 반짝인다. */
+/* 앞의 공유(복사) 아이콘만 반짝인다.
+   2026-12-10 지운 님 "공유 이모티콘 좀더 눈에 띄게 반짝이게" — 회색 아이콘은 글자에 묻혀
+   보이지 않았으므로 아이콘만 선명한 보라색으로 살리고, 3.2s 은은한 호흡을 1.7s 의
+   또렷한 두 번 박자(작게→크게→작게→한 번 더)로 바꿔 보라 빛 번짐을 얹는다.
+   글자('홈페이지 공유하기/복사하기')는 그대로 두고 아이콘에만 색을 준다. */
 .hero-share-toggle svg {
   width: 13px;
   height: 13px;
   flex: none;
+  color: #7c4dff;
   transform-origin: 50% 50%;
-  animation: heroShareSpark 3.2s ease-in-out infinite;
+  animation: heroShareSpark 1.7s ease-in-out infinite;
+  will-change: transform, opacity, filter;
 }
 @keyframes heroShareSpark {
-  0%, 100% { opacity: 0.62; transform: scale(0.94) rotate(-5deg); filter: drop-shadow(0 0 0 rgba(150, 110, 230, 0)); }
-  45% { opacity: 1; transform: scale(1.1) rotate(5deg); filter: drop-shadow(0 0 4px rgba(150, 110, 230, 0.6)); }
-  70% { opacity: 0.86; transform: scale(1.02) rotate(0deg); filter: drop-shadow(0 0 2px rgba(214, 168, 96, 0.45)); }
+  0%, 100% {
+    opacity: 0.9;
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 0 2px rgba(124, 77, 255, 0.45));
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.22) rotate(-9deg);
+    filter: drop-shadow(0 0 6px rgba(124, 77, 255, 0.72)) drop-shadow(0 0 12px rgba(217, 119, 255, 0.45));
+  }
+  34% {
+    opacity: 0.92;
+    transform: scale(1.02) rotate(4deg);
+    filter: drop-shadow(0 0 3px rgba(124, 77, 255, 0.5));
+  }
+  54% {
+    opacity: 1;
+    transform: scale(1.22) rotate(9deg);
+    filter: drop-shadow(0 0 6px rgba(124, 77, 255, 0.72)) drop-shadow(0 0 12px rgba(217, 119, 255, 0.45));
+  }
+  72% {
+    opacity: 0.93;
+    transform: scale(1.03) rotate(-2deg);
+    filter: drop-shadow(0 0 3px rgba(124, 77, 255, 0.5));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-share-toggle svg { animation: none; opacity: 1; }
+  .hero-share-toggle svg {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: drop-shadow(0 0 4px rgba(124, 77, 255, 0.5));
+  }
 }
 .hero-share-toggle:hover,
 .hero-share-toggle:focus-visible {
