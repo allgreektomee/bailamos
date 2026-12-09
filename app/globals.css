@@ -3368,6 +3368,13 @@ fieldset.apply-field { display: block; }
   max-height: 36vh;
   max-height: 36dvh;
 }
+/* 화면이 낮은 작은 폰(예: 360×640)에서는 두 장이 한 화면에 다 들어오도록 포스터를 한 단계 더 줄인다. */
+@media (max-width: 799px) and (max-height: 700px) {
+  .event-pop-stack.multi .event-pop-poster {
+    max-height: 33vh;
+    max-height: 33dvh;
+  }
+}
 @media (min-width: 800px) {
   .event-pop-stack.multi {
     flex-direction: row;
