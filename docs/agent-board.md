@@ -897,3 +897,14 @@
 - **`lib/i18n.js`·`lib/en.js`** — 5개 언어 `shareTitle`·`shareCopy`·`shareWechat`·`shareKakao`·`shareCopied`·`shareCopyFail`·`sharePasteWechat`·`sharePasteKakao` 추가(ko 홈페이지 공유하기 / en Share this site / zh 分享主页 / ja ホームページを共有 / es Compartir el sitio).
 - 검증: `npm run build` 통과. 로컬(next start)에서 대문 알약 187×36px·13.5px, 공유 버튼 165×32px, 세 버튼 순서 `링크복사·위챗·카톡` 1줄 유지(390·768·820·1024·1280·1440px, 가로 넘침 0), 링크복사 후 클립보드 `https://btstango.com`·확인 문구 정상, 위챗·카톡은 PC 안내 문구·모바일에서 스킴 iframe 호출 후 1.6초 뒤 제거 확인, 5개 언어 라벨·문구 확인.
 - 남은 것: 카카오톡 안에 **공유 카드(썸네일+제목)** 까지 띄우려면 Kakao Developers JS 앱 키 등록 + 도메인 등록이 필요하다. 지금은 앱 전환+복사 폴백 방식이라 카톡에 붙여넣어 보내는 형태다.
+
+### 2026-12-10 02:1x · SISI (제목·달력·수업명·상세 타이틀까지 고운바탕 확장 / 신청서 계좌복사·신청 버튼 축소 / 공유하기 박스 제거)
+
+- 지운 님 지시(02:12): "세부내용들 말고는 다 바꿔도 될 것 같은데 … 개강수업 신청 바로가기, 달력 오른쪽 위 년도와 날짜 … 수업 테크트리 초급 초중급 … 정규수업 특강 란도 초급 초중급 … 상세 페이지 정규수업(초급) 이런거 아래 박스 말고 위에있는 글들".
+- **`app/globals.css` 제목 글씨체 `var(--display)`(고운바탕) 확장** — `.open-notice-title`(17px), 달력 상단 `.cal-head-num`·`.cal-month-text`·`.cal-dow`·`.cal-jump-year`·`.cal-detail-head strong`, 카드 제목 `.course-name`(16.5px/700)·모바일 계단 `.stair-name`, 테크트리 `.tt-name`·`.tt-zone-title`·`.tt-pill-name`·`.tt-band-body b`, 블로그 카드 `.blog-card-body strong`(17px), 강사 이름 `.pair-list h2`, 개인레슨 `.lesson-card h3`.
+- **본문 글씨 유지**: 카드 설명(`.course-lead`·`.course-when`), 달력 칸 속 칩(`.cal-chip`·`.cal-date b`·`.cal-band` — Bebas Neue 숫자 그대로), 상세 페이지 박스 안(라벨 박스 h3·커리큘럼·준비사항·오시는 길), 제목 속 괄호 주제 알약(`.topic-tag` → Pretendard 명시).
+- **신청서(`/apply`)** — `.apply-copy` 가로 33.333%(최소 112px)·높이 64→32px·글자 13px, `justify-self: end` 로 입금자명 입력란 오른쪽 끝에 맞춤. `.apply .inquire-btn` 은 가로 66.667%·높이 32px·글자 10.5px·가운데 정렬(다른 페이지 버튼은 그대로).
+- **대문 공유하기** — `.hero-share-toggle` 배경·테두리 제거(`background: transparent; border: 0; padding: 4px 8px`), 글자색 `var(--muted)`, hover 는 밑줄+`var(--ink)`. 앞 아이콘만 `heroShareSpark`(3.2s, opacity·scale·drop-shadow) 로 반짝이고 `prefers-reduced-motion` 에서는 멈춘다. 동작(휴대폰 OS 공유창 / PC 링크 복사)은 그대로.
+- 커밋 `baf562c`(고운바탕 확장), `c465459`(신청서 버튼·공유 링크) — `main` push, Vercel 반영 확인(배포 CSS 청크에 새 규칙 존재).
+- 검증 스크린샷: `downloads/gowun-home-sections.png` `downloads/gowun-detail-top.png` `downloads/apply-buttons-resized.png` `downloads/hero-share-clean-mobile.png` `downloads/hero-share-clean-desktop.png`
+- 남은 판단: '아래 보라박스'를 계좌복사 바로 아래 연보라 안내 박스(`.apply-copy-note`)로 볼 수도 있다 — 그 경우 지금은 손대지 않았으니 `.apply-copy-note` 폭·글자만 2/3로 줄이면 된다.
