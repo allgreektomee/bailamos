@@ -786,14 +786,16 @@ html[data-text="big"] dl.meta { grid-template-columns: max-content 1fr; }
 html[lang="ko"] .hero-quote { white-space: nowrap; }
 .hero-guide {
   display: block;
-  max-width: 26em;
+  max-width: 30em;
   margin-top: 11px;
   font-size: calc(clamp(11.5px, 0.95vw, 15px) * var(--ts, 1));
   line-height: 1.8;
   letter-spacing: 0.005em;
   color: #6f655e;
   overflow-wrap: break-word;
-  text-wrap: balance;
+  /* 2026-12-10 지운 님: 줄바꿈을 문구에 넣어 3줄로 열을 맞춘다 — 자동 재분배(balance)는 끈다. */
+  white-space: pre-line;
+  text-wrap: pretty;
 }
 .hero-invite {
   position: relative;
