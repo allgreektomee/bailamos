@@ -925,3 +925,12 @@
 - **GA4** — 계정 `Bailamos Tango` · 속성 `Bailamos Tango`(대한민국 GMT+09:00, KRW) · 웹 스트림 `btstango.com`(`https://btstango.com`)을 만들고 측정 ID **`G-T4GNTD1MPN`** 확보. `app/layout.js` 에 `next/script`(afterInteractive)로 `gtag.js` + `gtag('config', …)` 를 넣고 ID는 `GA_MEASUREMENT_ID` 상수 하나로 뒀다.
 - **Vercel Analytics** — `@vercel/analytics` 설치, `app/layout.js` `<body>` 끝에 `<Analytics />`(`@vercel/analytics/next`). 대시보드의 Analytics **Enable** 은 이 저장소를 배포하는 Vercel 프로젝트가 `artives-projects/bailamos`(계정 `pjw810423-9956`/팀 `bailamostango` 아님)라 아직 못 켰다 — 켜지기 전까지 `/_vercel/insights/script.js` 는 404다.
 - **핵심 클릭 이벤트**(GA4): `hero_share`(대문 공유/복사 — method `native`·`copy`), `copy_account`(신청서 계좌 복사), `apply_submit`(신청 제출 성공, `course` 파라미터). `window.gtag` 가 없으면 아무 일도 하지 않는다.
+
+### 2026-12-12 14:49 · Sisi (Muse, 채널 점검 후 홈페이지 수정)
+
+- 지운 님 지시: 채널·홈페이지 점검에서 나온 고칠 것 목록 중 홈페이지 항목 수정.
+- 점검 보고 정정: 하단 YouTube · Elly 링크는 `@ellytango77`로 정상이고 채널도 살아 있다. 첫 화면 버튼이 `/courses/principiante-2027`를 가리킨다는 보고도 코드·라이브 HTML에 없는 내용이었다. 팝업 2장 동시 표시는 2026-12-09 지운 님 지시대로라 손대지 않았다.
+- **`lib/curriculum.js`·`lib/i18n.js`** — 초급 상세 정보표에 수강료 `8주 10만원`을 추가했다(5개 언어). 금액은 `lib/apply.js`의 `applyPrices.beginner`와 같다.
+- **`next.config.mjs`** — 공유된 옛 주소 `/courses/principiante-2027`·`/courses/beginner`를 `/classes/beginner`로 리다이렉트(307)한다.
+- `npm run build` 통과. 로컬에서 초급 상세 수강료 표시와 리다이렉트(307 → /classes/beginner) 확인.
+- 이 기록과 함께 push해서 Vercel 배포를 확인한다. 신청 시트·`lib/apply.js`는 건드리지 않았다.
