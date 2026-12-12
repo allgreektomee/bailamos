@@ -12,6 +12,8 @@ import { localizeCourse } from "@/lib/i18n";
  *    그림이 몇 픽셀로 줄어들든 칸 위치가 그림과 같이 따라간다.
  *    PC 좌표: work/techtree-v2/gen.py (2400×1275)
  *    모바일 좌표: work/techtree-v2-mobile/render.py (1080×1920)
+ *    영어·중국어·일본어·스페인어 그림은 같은 좌표로 만든 work/techtree-i18n/
+ *    (render_pc.py · render_mobile.py) 에서 뽑는다 — 칸 위치가 같아 이 좌표를 그대로 쓴다.
  *  · 각 수업을 누르면 그 수업 상세(/classes/{id})로 간다.
  */
 
@@ -106,10 +108,13 @@ function Chart({ layout, variant, dateQuery, lang, label }) {
 export default function TechTreeMap({ dateQuery = "" }) {
   const { lang, t } = useI18n();
   const alt = t("techtreeAlt");
+  // 한국어는 처음 만든 그림을 그대로 쓰고, 나머지 언어는 그 언어로 그린 그림을 쓴다(2026-12-12).
+  const pc = lang === "ko" ? PC : { ...PC, src: `/techtree-v2-${lang}.webp` };
+  const mobile = lang === "ko" ? MOBILE : { ...MOBILE, src: `/techtree-v2-mobile-${lang}.webp` };
   return (
     <div className="techtree-map">
-      <Chart layout={PC} variant="pc" dateQuery={dateQuery} lang={lang} label={alt} />
-      <Chart layout={MOBILE} variant="mobile" dateQuery={dateQuery} lang={lang} label={alt} />
+      <Chart layout={pc} variant="pc" dateQuery={dateQuery} lang={lang} label={alt} />
+      <Chart layout={mobile} variant="mobile" dateQuery={dateQuery} lang={lang} label={alt} />
       {/* 2026-12-08 지운 님 지시: 그림 아래 안내문은 없애고, 같은 문장을 위 소개글(techtreeLead) 셋째 줄로 올렸다. */}
     </div>
   );
