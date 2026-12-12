@@ -934,3 +934,11 @@
 - **`next.config.mjs`** — 공유된 옛 주소 `/courses/principiante-2027`·`/courses/beginner`를 `/classes/beginner`로 리다이렉트(307)한다.
 - `npm run build` 통과. 로컬에서 초급 상세 수강료 표시와 리다이렉트(307 → /classes/beginner) 확인.
 - 이 기록과 함께 push해서 Vercel 배포를 확인한다. 신청 시트·`lib/apply.js`는 건드리지 않았다.
+
+### 2026-12-13 02:2x · Sisi (Muse, 특강 알약·설명글 스페인어 표기 영어로)
+
+- 지운 님 지시: 레벨 이름 괄호(초급(Principiante) 등)와 선생님 프로필/이력은 건드리지 않고, 특강 괄호 보라색 알약은 영어 표기로, 설명글(커리큘럼 주제)의 스페인어 부분만 영어로 변경.
+- **알약**: (Caminata, Disociación, Marco)→(Walking, Dissociation, Frame), (Eje, Pivot, Ocho)→(Axis, Pivot, Ocho), (Sacada, Ocho, Pasos de Giro)→(Sacada, Ocho, Giro Steps), (Giro Combinación)→(Giro Combination), (Técnica de Musicalidad)→(Musicality), (Ritmo y Juego)→(Rhythm & Play), (Fluyendo con el Ritmo)→(Flowing with the Rhythm), (Campeonato)→(Championship). 한국어·영어·중국어·일본어 표기에 적용, 스페인어(es) 버전은 그대로.
+- **주제**: Eje y Balance→Axis & Balance, Caminata y Parada→Walking & Parada, Disociación/Marco/Caminata Integrada→Dissociation/Frame/Integrated Walking, Ocho Adelante/Atrás→Forward/Backward Ocho, Entrenamiento de Sacada→Sacada Training, Sacada y Ocho/Giro/Sacada→Sacada & … 등. 탱고 고유 용어(Sacada, Ocho, Giro, Parada 등)는 유지.
+- 변경 파일: `lib/curriculum.js`, `lib/i18n.js`, `lib/en.js`(이름 키 포함), `components/ApplyForm.js`(주석 예시), `app/globals.css`(가장 긴 알약 주석). `lib/apply.js` 신청 키와 `lib/adminFilter.js` 옛 신청 행 표기는 그대로 뒀다.
+- `npm run build` 통과. 커밋·push는 부모 확인 후 진행 예정이라 아직 하지 않았다.

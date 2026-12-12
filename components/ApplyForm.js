@@ -92,7 +92,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     return found ? localizeCourse(getCourse(id), lang).name : id;
   }
 
-  /** 과정 이름을 세 조각으로 나눈다. '초중급 트레이닝 특강(Eje, Pivot, Ocho)' →
+  /** 과정 이름을 세 조각으로 나눈다. '초중급 트레이닝 특강(Axis, Pivot, Ocho)' →
    *  브랜드 / 핵심 과정명 / 괄호 안 수업 내용. 박스와 펼친 목록이 같은 조각을 쓴다(5개 언어 모두). */
   function courseParts(id) {
     const { base, topic } = splitCourseName(courseName(id));
