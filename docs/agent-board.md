@@ -953,3 +953,9 @@
 - 기존 `hero_share`, `copy_account`는 그대로다.
 - `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
 - 남은 것: GA 관리자 화면에서 `generate_lead`를 주요 이벤트로 표시하는 것은 계정 작업이라 지운 님이 GA에서 해야 한다.
+
+### 2026-12-15 06:5x · Sisi (Muse, GA4 이벤트 배포 완료)
+
+- 2026-12-14 22:3x GA4 이벤트 작업의 push 승인 카드가 시간 초과돼 미배포 상태였다가, 지운 님이 다시 올리라고 승인해 2026-12-15 아침 재배포했다.
+- 커밋 `a5bca74` — `main` push 완료, Vercel 프로덕션 반영 확인. 라이브 청크에서 `apply_click`(home_card·home_notice·calendar), `outbound_click`, 신청 페이지 청크에서 `generate_lead` 존재 확인.
+- 남은 것: GA 관리자에서 `generate_lead` 주요 이벤트 표시(첫 발생 후 목록에 나타남), `course` 파라미터 맞춤 측정기준 등록은 계정 작업.
