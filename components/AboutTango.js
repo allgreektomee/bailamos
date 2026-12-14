@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/components/Language";
 import { aboutTango } from "@/lib/about";
+import { trackEvent } from "@/lib/analytics";
 
 export default function AboutTango() {
   const { lang, t } = useI18n();
@@ -52,7 +53,7 @@ export default function AboutTango() {
           <Link className="inquire-btn inquire-line" href="/#courses">
             {copy.ctaCourses}
           </Link>
-          <Link className="inquire-btn" href="/apply">
+          <Link className="inquire-btn" href="/apply" onClick={() => trackEvent("apply_click", { location: "about" })}>
             {copy.ctaApply}
           </Link>
         </div>

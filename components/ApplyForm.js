@@ -384,6 +384,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       }
       setStatus("sent");
       track("apply_submit", { course });
+      track("generate_lead", { course });
     } catch {
       setStatus("idle");
       setError(t("applyFail"));

@@ -2,6 +2,7 @@
 
 import { useI18n } from "@/components/Language";
 import { channels, contacts } from "@/lib/links";
+import { trackEvent } from "@/lib/analytics";
 
 function BrandIcon({ name }) {
   const common = { className: "brand-icon", viewBox: "0 0 24 24", "aria-hidden": "true" };
@@ -161,7 +162,7 @@ export function ContactBoards() {
         <p className="contact-label">{t("reach")}</p>
         <div className="contact-grid two">
           {contacts.map((item) => (
-            <a key={item.name} href={item.href} target="_blank" rel="noreferrer">
+            <a key={item.name} href={item.href} target="_blank" rel="noreferrer" onClick={() => trackEvent("contact_click", { channel: item.icon })}>
               <BrandIcon name={item.icon} />
               {contactLabel(item)}
               {item.note ? <span>{item.note}</span> : null}
@@ -179,7 +180,7 @@ export function ContactBoards() {
               data-phone-href={item.phoneHref}
               target="_blank"
               rel="noreferrer"
-              onClick={openOnPhone}
+              onClick={(event) => { trackEvent("outbound_click", { channel: item.icon }); openOnPhone(event); }}
             >
               <BrandIcon name={item.icon} />
               {item.labelKey ? t(item.labelKey) : item.name}

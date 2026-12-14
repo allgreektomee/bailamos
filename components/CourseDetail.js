@@ -12,6 +12,7 @@ import { dayName, localizeCourse, longDate } from "@/lib/i18n";
 import { photoAlt } from "@/lib/photoAlts";
 import { nextOpening, openingAfter } from "@/lib/calendar";
 import { privateLessons } from "@/lib/teachers";
+import { trackEvent } from "@/lib/analytics";
 
 // '수업 오실 때 준비사항' 항목별 장식 아이콘. 순서(신발 → 복장 → 준비물)로 붙이고
 // 문구는 curriculum.js 원문·i18n 번역을 그대로 쓴다(2026-12-07 지운 님 "샤방하게").
@@ -53,7 +54,7 @@ function Inquire({ courseId, boxed, mode, today }) {
       {applyLabel}
     </span>
   ) : href ? (
-    <a className="inquire-btn inquire-line" href={href}>
+    <a className="inquire-btn inquire-line" href={href} onClick={() => trackEvent("apply_click", { course: courseId, location: "course_detail" })}>
       {applyLabel}
     </a>
   ) : (

@@ -942,3 +942,14 @@
 - **주제**: Eje y Balance→Axis & Balance, Caminata y Parada→Walking & Parada, Disociación/Marco/Caminata Integrada→Dissociation/Frame/Integrated Walking, Ocho Adelante/Atrás→Forward/Backward Ocho, Entrenamiento de Sacada→Sacada Training, Sacada y Ocho/Giro/Sacada→Sacada & … 등. 탱고 고유 용어(Sacada, Ocho, Giro, Parada 등)는 유지.
 - 변경 파일: `lib/curriculum.js`, `lib/i18n.js`, `lib/en.js`(이름 키 포함), `components/ApplyForm.js`(주석 예시), `app/globals.css`(가장 긴 알약 주석). `lib/apply.js` 신청 키와 `lib/adminFilter.js` 옛 신청 행 표기는 그대로 뒀다.
 - `npm run build` 통과. 커밋·push는 부모 확인 후 진행 예정이라 아직 하지 않았다.
+
+### 2026-12-14 22:3x · Sisi (Muse, GA4 이벤트 추가)
+
+- 지운 님 지시: GA4에 신청 흐름 이벤트를 심어 달라.
+- 측정 ID는 기존 `G-T4GNTD1MPN` 그대로. 새 `lib/analytics.js`의 `trackEvent()`로 전송하며 gtag가 없으면 아무 일도 하지 않는다. 개인정보는 파라미터에 넣지 않는다.
+- `apply_click` (파라미터 `course`, `location`): 홈 수업 카드 바로신청(`home_card`), 홈 개강 공지 신청(`home_notice`), 수업 상세 신청 버튼(`course_detail`), 달력 상세 신청(`calendar`), 아르헨티나 탱고란 페이지 신청(`about`, course 없음).
+- `generate_lead` (파라미터 `course`): 신청 폼 제출이 서버에서 성공했을 때만. 기존 `apply_submit`도 그대로 함께 보낸다. 실패 시에는 둘 다 보내지 않는다.
+- `contact_click` / `outbound_click` (파라미터 `channel`): 연락처 보드(오픈채팅 등)와 채널 링크(인스타·유튜브 등) 클릭.
+- 기존 `hero_share`, `copy_account`는 그대로다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+- 남은 것: GA 관리자 화면에서 `generate_lead`를 주요 이벤트로 표시하는 것은 계정 작업이라 지운 님이 GA에서 해야 한다.

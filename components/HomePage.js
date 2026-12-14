@@ -15,6 +15,7 @@ import { photoAlt } from "@/lib/photoAlts";
 import { isApplyClosed, monthDay, noticeCourses, noticeSoonCourses } from "@/lib/apply";
 import { dayName, localizeCourse } from "@/lib/i18n";
 import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
+import { trackEvent } from "@/lib/analytics";
 
 /** 수업 박스 아래 두 칸: 왼쪽 '내용보기'는 상세 페이지, 오른쪽 '바로신청'은 신청서로 간다.
  *  신청서가 없는 과정(개인레슨)은 '바로신청'을 그리지 않는다. 모바일에서도 이 버튼으로 상세·신청을 누른다. */
@@ -34,7 +35,7 @@ function CourseActions({ detailHref, courseId, today }) {
             {t("courseApply")}
           </span>
         ) : (
-          <Link href={apply} className="course-btn course-btn-apply">
+          <Link href={apply} className="course-btn course-btn-apply" onClick={() => trackEvent("apply_click", { course: courseId, location: "home_card" })}>
             {t("courseApply")}
           </Link>
         )
@@ -387,6 +388,7 @@ function OpenNotice({ lang, today, dateQuery }) {
                 <Link
                   href={applyHref(course.id)}
                   className={`open-notice-go${featured ? " open-notice-go-featured" : ""}`}
+                  onClick={() => trackEvent("apply_click", { course: course.id, location: "home_notice" })}
                 >
                   {t("noticeApply")}
                 </Link>
