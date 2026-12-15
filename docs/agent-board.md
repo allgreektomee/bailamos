@@ -982,3 +982,10 @@
 - 변경 파일: `lib/curriculum.js`, `lib/i18n.js`, `lib/en.js`, `lib/about.js`, `components/ApplyForm.js`. 상급 홈 카드·프로필/히스토리·레벨명 괄호는 건드리지 않음.
 - `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
 - 추가 지시 반영: 상급 홈 카드 문구 `탱고 음악과 친해지기` → `동작보다 음악이 먼저`(5개 언어, 악단명 없음 — 악단이 바뀔 예정이라).
+
+### 2026-12-15 09:2x · Sisi (Muse, 메인 채널에서 엘리 유튜브 제거)
+
+- 지운 님 지시: "홈피 메인 채널에 엘리 유튜브는 빼줘".
+- `lib/links.js`의 `channels` 목록에서 `YouTube · Elly`(@ellytango77) 항목만 제거. 다른 채널 순서·문구는 그대로. 이 목록을 쓰는 푸터 채널 목록과 SEO sameAs에서 함께 빠진다.
+- 엘리 유튜브 주소가 다른 곳에 남아 있는지는 코드 전체에서 확인 — 메인 채널 목록 외에는 이 게시판의 과거 기록에만 있다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
