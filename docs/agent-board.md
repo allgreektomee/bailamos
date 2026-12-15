@@ -981,3 +981,4 @@
 - 신청 폼 리더/팔로워 선택 아래 힌트 한 줄(`applyRoleHint`) 추가, about FAQ에 "리더와 팔로워 중 뭘 고르나요?" 문답 추가. 둘 다 5개 언어.
 - 변경 파일: `lib/curriculum.js`, `lib/i18n.js`, `lib/en.js`, `lib/about.js`, `components/ApplyForm.js`. 상급 홈 카드·프로필/히스토리·레벨명 괄호는 건드리지 않음.
 - `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+- 추가 지시 반영: 상급 홈 카드 문구 `탱고 음악과 친해지기` → `동작보다 음악이 먼저`(5개 언어, 악단명 없음 — 악단이 바뀔 예정이라).
