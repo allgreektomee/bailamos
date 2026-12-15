@@ -25,6 +25,11 @@ export const metadata = {
       "application/rss+xml": "/rss.xml",
     },
   },
+  // 파비콘은 흰 바탕 로고(2026-12-16 지운 님 지시 — 보라 배경은 옛 로고).
+  icons: {
+    icon: "/logo-white.svg",
+    apple: "/logo-white.svg",
+  },
   openGraph: {
     type: "website",
     url: "/",

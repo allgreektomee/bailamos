@@ -1004,3 +1004,10 @@
 - 시트: `bailamos` `신청` 탭 B3:B9 7행, 통합 통계 `수업 매핑` 탭 A2~A7 · A13 · A16을 같은 값으로 바꿈. 두 시트 모두 export로 영어 표기가 남지 않은 것 확인(템플릿 열의 `intensive`는 출석부 템플릿 이름이라 그대로 둠).
 - `tools/apply-automation.gs`와 `apply-automation-enc.gs`의 `MAPPING_SEED`도 같은 값으로 맞춤 — 실제 분배는 `수업 매핑` 탭을 읽으므로 그 탭 A열이 기준이다. `setup()`을 다시 돌려도 어긋나지 않게.
 - 코드 커밋 `fad3323`. `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 06:5x · Sisi (Muse, 로고 흰 바탕으로 교체)
+
+- 지운 님 지시: 실제 로고는 흰 바탕 파란 글자 버전이고 보라 배경은 옛날 것이라, 홈페이지에 있으면 흰 바탕으로 바꾸고 다른 채널도 마찬가지.
+- 확인: 헤더 로고 `public/wordmark-color.png`(투명 배경 파란 글자)와 공유 이미지 `public/og-wordmark.jpg`(흰 바탕)는 이미 새 로고 계열이라 그대로 뒀다. 보라 배경이 노출되는 곳은 파비콘 `app/icon.png`와 코드에서 안 쓰는 `public/logo.jpg`뿐이었다.
+- 새 파일 `public/logo-white.svg`(흰 바탕 로고 JPEG를 base64로 품은 SVG — snapshot push가 바이너리를 못 올려서) 추가. `app/layout.js` metadata `icons`를 이 파일로 지정해 파비콘·애플 아이콘이 흰 바탕 로고로 뜨게 했고, `next.config.mjs`에서 `/logo.jpg`를 `/logo-white.svg`로 리다이렉트한다. 옛 바이너리 파일 자체는 삭제하지 않았다(snapshot push로 삭제 불가).
+- 이 기록과 함께 push해서 Vercel 배포를 확인한다.

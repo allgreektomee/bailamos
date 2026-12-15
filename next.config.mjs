@@ -20,6 +20,12 @@ const nextConfig = {
         destination: "/classes/beginner",
         permanent: false,
       },
+      // 보라 배경 옛 로고 주소는 흰 바탕 로고로 넘긴다(2026-12-16).
+      {
+        source: "/logo.jpg",
+        destination: "/logo-white.svg",
+        permanent: false,
+      },
     ];
   },
 };
