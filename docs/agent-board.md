@@ -995,3 +995,12 @@
 - 지운 님 지시: 아르헨티나 땅고란 페이지 사진을 보내준 흑백 공연 사진으로 교체.
 - 새 파일 `public/about-tango-bw.svg`(902×600, JPEG를 base64로 품은 SVG — snapshot push가 바이너리를 못 올려서) 추가, `components/AboutTango.js` 참조와 width/height만 교체. 기존 `public/about-tango.jpg`는 삭제하지 않음. alt 문구는 그대로 맞음.
 - `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 05:5x · SISO (신청과정 전부 한글 통일)
+
+- 지운 님 지시: "시트 바일라모스에 신청과정이 영어로 되어있네 한글로 바꿔줘 전부".
+- `lib/apply.js` `applyCourses` option 8개를 앞번호 그대로 한글로: `1 초급` · `2 초중급` · `3 중급` · `4 중상급` · `5 상급` · `6 인텐시브` · `13 가이드 쁘락띠까` · `16 대회 준비반`. 특강 6개(`8`·`9`·`10`·`11`·`12`·`14`·`15`)는 이미 한글이라 그대로.
+- `lib/adminFilter.js` `legacyOptions`에 옛 영어 표기 8개(`1 beginner` … `13 practica`)를 넣어, 2026-12-16 이전 신청 행도 관리자 화면에서 같은 과정 이름으로 보이고 수업 필터에 걸린다.
+- 시트: `bailamos` `신청` 탭 B3:B9 7행, 통합 통계 `수업 매핑` 탭 A2~A7 · A13 · A16을 같은 값으로 바꿈. 두 시트 모두 export로 영어 표기가 남지 않은 것 확인(템플릿 열의 `intensive`는 출석부 템플릿 이름이라 그대로 둠).
+- `tools/apply-automation.gs`와 `apply-automation-enc.gs`의 `MAPPING_SEED`도 같은 값으로 맞춤 — 실제 분배는 `수업 매핑` 탭을 읽으므로 그 탭 A열이 기준이다. `setup()`을 다시 돌려도 어긋나지 않게.
+- 코드 커밋 `fad3323`. `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
