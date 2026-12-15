@@ -17,7 +17,7 @@ export default function AboutTango() {
       <p className="hero-kicker">{copy.kicker}</p>
       <h1>{copy.title}</h1>
       <figure className="about-photo">
-        <img src="/about-tango.jpg" alt={copy.photoAlt} width="1066" height="1600" />
+        <img src="/about-tango-bw.svg" alt={copy.photoAlt} width="902" height="600" />
       </figure>
       <p className="lead about-lead">{copy.lead}</p>
       <a
