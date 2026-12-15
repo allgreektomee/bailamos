@@ -613,6 +613,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             <legend>
               {t("applyRole")} <em className="apply-req">*</em>
             </legend>
+            <p className="apply-lock-note">{t("applyRoleHint")}</p>
             <div className="apply-choices apply-split apply-split-3">
               {applyRoles.map((value) => (
                 <label key={value} className={role === value ? "apply-choice is-on" : "apply-choice"}>
