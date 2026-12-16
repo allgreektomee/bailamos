@@ -3373,6 +3373,10 @@ fieldset.apply-field { display: block; }
 .apply-optional { color: var(--muted); font-style: normal; font-weight: 400; }
 .apply-error { margin: 0; color: var(--accent); font-size: calc(14px * var(--ts, 1)); }
 .apply-sent { margin: 22px 0 0; font-size: calc(18px * var(--ts, 1)); }
+/* 신청 완료 화면의 금액·계좌 복사(2026-12-16 지운 님 지시) — 금액 아래 가운데에 복사 버튼. */
+.apply-sent-price { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 18px; }
+.apply-sent-price .apply-price-note { margin-bottom: 0; }
+.apply-copy-sent { width: auto; min-width: 160px; }
 .apply-chat { margin: 10px 0 0; }
 .apply .apply-chat-btn { width: auto; margin-top: 22px; }
 .apply-chat-note { margin: 10px 0 0; color: var(--muted); font-size: calc(14px * var(--ts, 1)); }

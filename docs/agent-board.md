@@ -1011,3 +1011,11 @@
 - 확인: 헤더 로고 `public/wordmark-color.png`(투명 배경 파란 글자)와 공유 이미지 `public/og-wordmark.jpg`(흰 바탕)는 이미 새 로고 계열이라 그대로 뒀다. 보라 배경이 노출되는 곳은 파비콘 `app/icon.png`와 코드에서 안 쓰는 `public/logo.jpg`뿐이었다.
 - 새 파일 `public/logo-white.svg`(흰 바탕 로고 JPEG를 base64로 품은 SVG — snapshot push가 바이너리를 못 올려서) 추가. `app/layout.js` metadata `icons`를 이 파일로 지정해 파비콘·애플 아이콘이 흰 바탕 로고로 뜨게 했고, `next.config.mjs`에서 `/logo.jpg`를 `/logo-white.svg`로 리다이렉트한다. 옛 바이너리 파일 자체는 삭제하지 않았다(snapshot push로 삭제 불가).
 - 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 12:5x · Sisi (Muse, 신청서 수업료를 신청 버튼 바로 위로 · 완료 화면에 금액·계좌 복사)
+
+- 지운 님 지시: "모든 신청서 페이지 수업료 금액을 수업신청버튼 바로 위로 옮겨주고 신청버튼을 누르면 나오는 창에 금액내용과 계좌 복사하기를 한번더 추가해줘".
+- 신청 폼은 `components/ApplyForm.js` 한 곳에서 과정 전부를 받으므로 여기만 고쳤다. 기존 수업료 블록(과정 프리뷰 아래)을 `priceBlock`으로 빼서 폼 맨 아래 제출 버튼(`수업 신청`/`패키지 신청`) 바로 위에 그린다. 금액 계산·표기(신청구분·커플 2배·쁘락 패키지 합계·대회 준비반 두 금액·안내문)는 기존 그대로고, 금액 데이터는 `lib/apply.js`에서 그대로 가져온다.
+- 신청 완료 화면(`status === "sent"`)에도 같은 `priceBlock`과 `계좌 복사` 버튼을 한 번 더 넣었다. 복사 동작·`copy_account` 이벤트는 기존 `copyAccount` 그대로. 인텐시브는 단톡방 개설 후 입금 안내라 원래 계좌 복사가 없는 폼이라, 완료 화면에도 금액만 보이고 계좌 복사는 두지 않았다.
+- `app/globals.css`에 완료 화면용 `.apply-sent-price`·`.apply-copy-sent`만 추가. 문구는 기존 i18n 키(`applyCopy` 등)를 재사용해 5개 언어 그대로 동작한다.
+- `npm run build` 통과. 로컬에서 `/apply?course=beginner` 수업료가 제출 버튼 바로 앞에 오는 것 확인. 이 기록과 함께 push해서 Vercel 배포를 확인한다.

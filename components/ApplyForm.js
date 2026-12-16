@@ -391,25 +391,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     }
   }
 
-  if (status === "sent") {
-    return (
-      <article className="detail apply">
-        <Link href="/" className="back">
-          ← {t("backHome")}
-        </Link>
-        <h1>{t("applyDone")}</h1>
-        <p className="apply-sent">{t("applySent")}</p>
-        <p className="apply-chat">{t("applyChat")}</p>
-        <a className="inquire-btn apply-chat-btn" href={contacts.find((item) => item.icon === "chat").href} target="_blank" rel="noreferrer">
-          {t("applyChatBtn")}
-        </a>
-        <p className="apply-chat-note">
-          {t("applyChatCode")} {contacts.find((item) => item.icon === "chat").note}
-        </p>
-      </article>
-    );
-  }
-
   const preview = coursePreview(course);
   // 커플 전용 과정: 포지션 대신 리더·팔로워 닉네임을 둘 다 받는다.
   const couple = isCoupleOnly(course);
@@ -433,6 +414,102 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const packageOn = hasPackage(course) && withPackage;
   const packagePriceView = coupleTotal(course, practicaPackagePrice, twoPeople);
   const packageTotal = packageOn && batchPrice ? coupleTotal(course, addWon(batchPrice, practicaPackagePrice), twoPeople) : "";
+
+  // 수업료 금액: 신청 버튼 바로 위와 신청 완료 화면에서 같은 블록을 쓴다(2026-12-16 지운 님 지시).
+  const priceBlock = applyPrices[course] ? (
+  <>
+    <p className="apply-price">
+      {course === "competition" ? (
+        // 대회 준비반은 커플 신청(8주)과 일일수강 신청(1회) 두 금액을 나란히 두고, 고른 쪽만 진하게 보여 준다.
+        <>
+          <span className={!batch || batch === "커플 신청" ? "is-on" : "is-dim"}>
+            {t("applyCoupleLabel")} {price(applyPrices.competition.once)}
+          </span>
+          <span className="apply-price-mark" aria-hidden="true" />
+          <span className={!batch || batch === applyDayBatch ? "is-on" : "is-dim"}>
+            {t("batchDay")} {price(dayWeeksTotal("competition", Math.max(dayCount, 1)))}
+            {t("applyDayTimes")(Math.max(dayCount, 1))}
+          </span>
+        </>
+      ) : applyPrices[course].once ? (
+        // 초급은 금액 앞에 '수업료'를 붙인다.
+        <span className="is-on">
+          {course === "beginner" ? `${t("applyPriceTuition")} ` : null}
+          {price(coupleTotal(course, applyPrices[course].once, twoPeople))}
+        </span>
+      ) : applyPrices[course].term ? (
+        <span className="is-on">
+          {t("applyPriceTerm")} {price(coupleTotal(course, applyPrices[course].term, twoPeople))}
+        </span>
+      ) : batchPrice || course === "practica" ? (
+        // 신청구분이 있는 모든 과정: 고르기 전에는 '수업료'만, 고르면 그 구분의 라벨과 금액만 보여 준다.
+        batch ? (
+          <>
+            <span className="is-on">
+              {batchLabel(batch)} {price(batchPriceView)}
+            </span>
+            {packageOn ? (
+              <>
+                <span className="apply-price-op">+</span>
+                <span className="is-on">
+                  {t("batchPracticaPack")} {price(packagePriceView)}
+                </span>
+              </>
+            ) : null}
+          </>
+        ) : (
+          <span className="is-on">{t("applyPriceTuition")}</span>
+        )
+      ) : (
+        <>
+          <span className={batch === "B.T 기수 신청" || batch === "재수강" ? "is-on" : batch ? "is-dim" : ""}>
+            {t("applyPriceCohort")} · {t("applyPriceRetake")} {price(coupleTotal(course, applyPrices[course].cohort, twoPeople))}
+          </span>
+          <span className="apply-price-mark" aria-hidden="true" />
+          <span className={batch === "일반 신청" ? "is-on" : batch ? "is-dim" : ""}>
+            {t("applyPriceOpen")} {price(coupleTotal(course, applyPrices[course].open, twoPeople))}
+          </span>
+        </>
+      )}
+    </p>
+    {packageOn && packageTotal ? (
+      // 쁘락띠까 패키지까지 함께 고른 수업료 합계.
+      <p className="apply-price-total">
+        {t("applyTotal")} {price(packageTotal)}
+      </p>
+    ) : null}
+    {course === "practica" ? <p className="apply-price-note">{t("applyPracticaNote")}</p> : null}
+    {course === "competition" ? <p className="apply-price-note">{t("applyCoupleNote")}</p> : null}
+  </>
+) : null;
+
+  if (status === "sent") {
+    return (
+      <article className="detail apply">
+        <Link href="/" className="back">
+          ← {t("backHome")}
+        </Link>
+        <h1>{t("applyDone")}</h1>
+        <p className="apply-sent">{t("applySent")}</p>
+        {/* 신청 완료 화면에도 금액과 계좌 복사를 한 번 더 보여 준다(인텐시브는 단톡방 안내 후 입금이라 계좌 복사는 두지 않는다). */}
+        <div className="apply-sent-price">
+          {priceBlock}
+          {course === "intensive" ? null : (
+            <button type="button" className="apply-copy apply-copy-sent" onClick={copyAccount}>
+              {copied ? t("applyCopied") : t("applyCopy")}
+            </button>
+          )}
+        </div>
+        <p className="apply-chat">{t("applyChat")}</p>
+        <a className="inquire-btn apply-chat-btn" href={contacts.find((item) => item.icon === "chat").href} target="_blank" rel="noreferrer">
+          {t("applyChatBtn")}
+        </a>
+        <p className="apply-chat-note">
+          {t("applyChatCode")} {contacts.find((item) => item.icon === "chat").note}
+        </p>
+      </article>
+    );
+  }
 
   return (
     <article className="detail apply">
@@ -467,72 +544,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               {preview.when ? <p className="course-when">{preview.when}</p> : null}
               <p className="course-lead">{preview.lead}</p>
             </div>
-          ) : null}
-          {applyPrices[course] ? (
-            <>
-              <p className="apply-price">
-                {course === "competition" ? (
-                  // 대회 준비반은 커플 신청(8주)과 일일수강 신청(1회) 두 금액을 나란히 두고, 고른 쪽만 진하게 보여 준다.
-                  <>
-                    <span className={!batch || batch === "커플 신청" ? "is-on" : "is-dim"}>
-                      {t("applyCoupleLabel")} {price(applyPrices.competition.once)}
-                    </span>
-                    <span className="apply-price-mark" aria-hidden="true" />
-                    <span className={!batch || batch === applyDayBatch ? "is-on" : "is-dim"}>
-                      {t("batchDay")} {price(dayWeeksTotal("competition", Math.max(dayCount, 1)))}
-                      {t("applyDayTimes")(Math.max(dayCount, 1))}
-                    </span>
-                  </>
-                ) : applyPrices[course].once ? (
-                  // 초급은 금액 앞에 '수업료'를 붙인다.
-                  <span className="is-on">
-                    {course === "beginner" ? `${t("applyPriceTuition")} ` : null}
-                    {price(coupleTotal(course, applyPrices[course].once, twoPeople))}
-                  </span>
-                ) : applyPrices[course].term ? (
-                  <span className="is-on">
-                    {t("applyPriceTerm")} {price(coupleTotal(course, applyPrices[course].term, twoPeople))}
-                  </span>
-                ) : batchPrice || course === "practica" ? (
-                  // 신청구분이 있는 모든 과정: 고르기 전에는 '수업료'만, 고르면 그 구분의 라벨과 금액만 보여 준다.
-                  batch ? (
-                    <>
-                      <span className="is-on">
-                        {batchLabel(batch)} {price(batchPriceView)}
-                      </span>
-                      {packageOn ? (
-                        <>
-                          <span className="apply-price-op">+</span>
-                          <span className="is-on">
-                            {t("batchPracticaPack")} {price(packagePriceView)}
-                          </span>
-                        </>
-                      ) : null}
-                    </>
-                  ) : (
-                    <span className="is-on">{t("applyPriceTuition")}</span>
-                  )
-                ) : (
-                  <>
-                    <span className={batch === "B.T 기수 신청" || batch === "재수강" ? "is-on" : batch ? "is-dim" : ""}>
-                      {t("applyPriceCohort")} · {t("applyPriceRetake")} {price(coupleTotal(course, applyPrices[course].cohort, twoPeople))}
-                    </span>
-                    <span className="apply-price-mark" aria-hidden="true" />
-                    <span className={batch === "일반 신청" ? "is-on" : batch ? "is-dim" : ""}>
-                      {t("applyPriceOpen")} {price(coupleTotal(course, applyPrices[course].open, twoPeople))}
-                    </span>
-                  </>
-                )}
-              </p>
-              {packageOn && packageTotal ? (
-                // 쁘락띠까 패키지까지 함께 고른 수업료 합계.
-                <p className="apply-price-total">
-                  {t("applyTotal")} {price(packageTotal)}
-                </p>
-              ) : null}
-              {course === "practica" ? <p className="apply-price-note">{t("applyPracticaNote")}</p> : null}
-              {course === "competition" ? <p className="apply-price-note">{t("applyCoupleNote")}</p> : null}
-            </>
           ) : null}
           {/* 신청과정: 네이티브 <select> 대신 커스텀 드롭다운. 박스를 누르면 바로 아래로 흰 카드형 목록(role="listbox")이 펼쳐진다.
               박스·목록 모두 'BAILAMOS TANGO'는 작은 회색, 과정명만 보라·굵게, 괄호 안 수업 내용은 다시 작은 회색. */}
@@ -899,6 +910,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
 
         {error ? <p className="apply-error">{error}</p> : null}
         {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
+        {priceBlock}
         <button type="submit" className={applyClosed ? "inquire-btn is-off" : "inquire-btn"} disabled={status === "sending" || applyClosed}>
           {status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}
         </button>
