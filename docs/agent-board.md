@@ -1055,3 +1055,11 @@
 - 그대로 넓혔다: RSS에서 `Bailamos 이야기` 글을 전부 읽어(`getNaverPosts`) 아직 옮기지 않은 글을 홈 최신 카드와 `/blog` 목록·`/api/blog`에 사진(피드 본문 첫 이미지)·제목·요약 카드로 합친다(`getAllPosts`/`getAllPostsPage`). 누르면 네이버 원문으로 간다. 공연·음악·밀롱가 이야기는 기존대로 제외한다.
 - 피드 캐시를 600초 → 120초로 줄여 새 글을 올리면 약 2분 안에 홈·목록에 뜬다. `/blog` 목록 사진에도 홈 카드와 같은 `referrerPolicy="no-referrer"`를 넣어 네이버 썸네일 403을 막았다.
 - `npm run build` 통과(`/blog` revalidate 2m). 로컬에서 홈 수업 이야기 카드와 `/api/blog` 목록(현재 최신은 2026-12-09 인텐시브 6주차, 이미 옮긴 글이라 중복 없음) 확인. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 19:4x · Sisi (Muse, Una vez más en O nada 팝업 추가)
+
+- 지운 님 지시: 보내준 `Una vez más, contigo, en O nada` 포스터(2026-12-30 PM 8–AM 1, Taeyang & Elly, IN THE MOOD FOR TANGO)를 홈페이지 메인 팝업으로 올려 달라. 원래 있던 팝업과 겹치지 않게 아래로 배치.
+- `components/EventPopup.js` 행사 배열 맨 뒤에 `una-vez-mas-onada-2026`을 추가했다. 기존 LOCA(2026-12-27 만료)·싱가포르(2026-12-14 만료) 팝업은 건드리지 않았다. 새 팝업은 행사가 끝난 뒤인 2026-12-31 02:00(서울)까지 보이고, 닫기·오늘 하루 안 보기 동작과 저장 키는 기존 방식 그대로다. 날짜·장소 한 줄은 5개 언어로 넣었다.
+- 포스터는 snapshot push가 바이너리를 못 올려 `public/images/una-vez-mas-onada-2026.svg`(1065×1020 JPEG를 base64로 품은 SVG)로 추가했고, `lib/photoAlts.js`에 5개 언어 대체 문구를 넣었다.
+- 아래 배치: `app/globals.css`에서 팝업이 둘 이상일 때 PC 좌우 배치를 위아래 배치로 바꿨다(모바일은 원래 위아래). 포스터 높이는 두 장이 한 화면에 들어오도록 화면 높이의 36%까지로 맞췄다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.

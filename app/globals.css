@@ -3468,7 +3468,8 @@ fieldset.apply-field { display: block; }
 /* 2026-12-08 지운 님 지시: 포스터 한 장이 한눈에 들어오도록 카드를 줄인다.
    PC 는 최대 380px, 모바일은 min(84vw, 340px), 포스터는 화면 높이의 68%까지만. */
 /* 2026-12-09 지운 님 지시: 기간이 겹치는 두 행사는 한 장씩 넘기지 않고 함께 보여 준다.
-   PC 는 카드 두 장을 좌우로, 모바일은 위아래로 놓고 포스터만 조금 줄여 두 장이 한 화면에 들어온다. */
+   2026-12-16 지운 님 지시: 새 포스터는 기존 팝업과 겹치지 않게 아래로 배치한다.
+   그래서 PC·모바일 모두 카드를 위아래로 놓고 포스터만 조금 줄여 한 화면에 들어오게 한다. */
 .event-pop-stack {
   display: flex;
   flex-direction: column;
@@ -3497,15 +3498,14 @@ fieldset.apply-field { display: block; }
 }
 @media (min-width: 800px) {
   .event-pop-stack.multi {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 16px;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
   }
-  .event-pop-stack.multi .event-pop-card { width: min(380px, 45vw); }
+  .event-pop-stack.multi .event-pop-card { width: min(380px, 92vw); }
   .event-pop-stack.multi .event-pop-poster {
-    max-height: 60vh;
-    max-height: 60dvh;
+    max-height: 36vh;
+    max-height: 36dvh;
   }
 }
 .event-pop-card {

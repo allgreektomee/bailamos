@@ -8,7 +8,8 @@ import { photoAlt } from "@/lib/photoAlts";
  *  기간이 겹치는 행사는 한 장씩 넘기지 않고 처음부터 나란히(모바일은 위아래로) 함께 보여 준다.
  *  '오늘 하루 안 보이기'를 누르면 그 포스터만 오늘 감추고 나머지는 그대로 둔다.
  *  2026-12-09 지운 님 지시: 새해 LOCA 공연 포스터를 싱가포르와 함께 두 장 동시에 띄우고,
- *  LOCA 카드에 날짜·장소와 페이스북 안내 게시물 링크를 붙였다. */
+ *  LOCA 카드에 날짜·장소와 페이스북 안내 게시물 링크를 붙였다.
+ *  2026-12-16 지운 님 지시: Una vez más, contigo, en O nada 포스터를 기존 팝업 아래에 겹치지 않게 추가. */
 const events = [
   {
     id: "loca-2027",
@@ -39,6 +40,23 @@ const events = [
     until: "2026-12-14T00:00:00+09:00",
     storage: "btstango_sg_popup_hide",
     bg: "#10231c",
+  },
+  {
+    id: "una-vez-mas-onada-2026",
+    // snapshot push가 바이너리를 못 올려 JPEG를 base64로 품은 SVG로 둔다.
+    poster: "/images/una-vez-mas-onada-2026.svg",
+    title: "Una vez más, contigo, en O nada · Taeyang & Elly",
+    // 행사가 12/31 새벽 1시에 끝나므로 그 뒤인 12/31 새벽 2시까지 보인다.
+    until: "2026-12-31T02:00:00+09:00",
+    storage: "btstango_una_vez_mas_onada_popup_hide",
+    bg: "#4a1028",
+    info: {
+      ko: "2026년 12월 30일(수) 밤 8시–새벽 1시 · Tango O nada · Taeyang & Elly",
+      en: "Wed, 30 Dec 2026, 8pm–1am · Tango O nada · Taeyang & Elly",
+      zh: "2026年12月30日(周三) 晚上8点–凌晨1点 · Tango O nada · Taeyang & Elly",
+      ja: "2026年12月30日(水) 20:00–25:00 · Tango O nada · Taeyang & Elly",
+      es: "Miércoles 30 de diciembre de 2026, 20:00–1:00 · Tango O nada · Taeyang & Elly",
+    },
   },
 ];
 
