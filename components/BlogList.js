@@ -35,15 +35,17 @@ export default function BlogList({ initialPosts, total }) {
   return (
     <>
       <ul className="blog-list">
-        {posts.map((post) => (
-          <li key={post.slug}>
-            <Link href={`/blog/${post.slug}`} className="blog-card">
+        {posts.map((post) => {
+          const card = (
+            <>
               {post.cover ? (
+                // 네이버 RSS 썸네일(blogthumb.pstatic.net)은 referer를 보내면 403이라 보내지 않는다(홈 카드와 같음).
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={post.cover}
                   alt={photoAlt(post.cover, lang, post.title)}
                   loading="lazy"
+                  referrerPolicy="no-referrer"
                   style={post.coverPos ? { objectPosition: post.coverPos } : undefined}
                 />
               ) : null}
@@ -52,9 +54,23 @@ export default function BlogList({ initialPosts, total }) {
                 <strong>{post.title}</strong>
                 {post.summary ? <span>{post.summary}</span> : null}
               </span>
-            </Link>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={post.slug}>
+              {post.href ? (
+                // 아직 홈페이지로 옮기지 않은 네이버 새 글은 사진 카드에서 원문으로 보낸다.
+                <a href={post.href} className="blog-card" target="_blank" rel="noreferrer">
+                  {card}
+                </a>
+              ) : (
+                <Link href={`/blog/${post.slug}`} className="blog-card">
+                  {card}
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {posts.length < total ? (
         <p className="blog-more">

@@ -1,6 +1,6 @@
 import BlogList from "@/components/BlogList";
 import Tx from "@/components/Tx";
-import { getPostsPage } from "@/lib/blog";
+import { getAllPostsPage } from "@/lib/blog";
 
 export const metadata = {
   title: "블로그 · BAILAMOS TANGO",
@@ -9,8 +9,9 @@ export const metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export default function Page() {
-  const { posts, total } = getPostsPage(0, 10);
+export default async function Page() {
+  // 홈페이지 글 + 아직 옮기지 않은 네이버 `Bailamos 이야기` 새 글(사진 카드, 누르면 원문)
+  const { posts, total } = await getAllPostsPage(0, 10);
   return (
     <section className="blog">
       <div className="section-head">
