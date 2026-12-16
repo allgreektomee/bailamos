@@ -415,7 +415,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const packagePriceView = coupleTotal(course, practicaPackagePrice, twoPeople);
   const packageTotal = packageOn && batchPrice ? coupleTotal(course, addWon(batchPrice, practicaPackagePrice), twoPeople) : "";
 
-  // 수업료 금액: 신청 버튼 바로 위와 신청 완료 화면에서 같은 블록을 쓴다(2026-12-16 지운 님 지시).
+  // 수업료 금액: 닉네임·이름 입력칸 위와 신청 완료 화면에서 같은 블록을 쓴다(2026-12-16 지운 님 지시).
   const priceBlock = applyPrices[course] ? (
   <>
     <p className="apply-price">
@@ -794,6 +794,9 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           </fieldset>
         ) : null}
 
+        {/* 수업료 금액은 닉네임·이름 입력칸 바로 위에 보여 준다(2026-12-16 지운 님 지시). */}
+        {priceBlock}
+
         {couple ? (
           // 대회 준비반: 포지션 대신 두 사람 닉네임을 한 줄에 나란히 받고, 휴대폰은 아래에 둔다.
           <>
@@ -910,7 +913,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
 
         {error ? <p className="apply-error">{error}</p> : null}
         {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
-        {priceBlock}
         <button type="submit" className={applyClosed ? "inquire-btn is-off" : "inquire-btn"} disabled={status === "sending" || applyClosed}>
           {status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}
         </button>
