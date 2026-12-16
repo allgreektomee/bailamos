@@ -1,4 +1,4 @@
-import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasDayOption, hasPackage, hasMultiDay, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasDayOption, hasPackage, hasMultiDay, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, applyBatchesFor, applyPrices, dayWeeksTotal } from "@/lib/apply";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -23,6 +23,11 @@ export async function POST(request) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   if (hasBatch(course.id) && !applyBatchOptions(course.id).includes(batch)) {
+    return Response.json({ ok: false, error: "invalid" }, { status: 400 });
+  }
+  // 복수신청 추가 과정(2026-12-16): 중상급·인텐시브·커플 전용은 별도 신청이라 함께 받지 않는다.
+  const extras = readExtras(body.extras, course.id);
+  if (!extras.ok) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   // 커플 전용 과정은 포지션 대신 두 사람 이름을 받아 포지션 '커플', 이름 '리더 & 팔로워'로 적는다.
@@ -69,44 +74,68 @@ export async function POST(request) {
     }
   }
   // 중상급에서 쁘락띠까 패키지를 함께 신청하면 수업료에 더해 합계를 서버에서 다시 계산한다.
-  const withPackage = hasPackage(course.id) && body.package === true;
+  const withPackage = hasPackage(course.id) && body.package === true && !extras.rows.length;
   const basePrice = withPackage ? applyBatchPrice(course.id, batch) : "";
-  const total = basePrice ? coupleTotal(course.id, addWon(basePrice, practicaPackagePrice), coupleRole) : "";
+  const packageTotal = basePrice ? coupleTotal(course.id, addWon(basePrice, practicaPackagePrice), coupleRole) : "";
+  // 복수신청 합계는 서버에서 다시 계산한다. 포지션 '커플'이면 과정마다 두 배다.
+  const primaryAmount = primaryPrice(course.id, batch, withPackage, coupleRole, dayCount);
+  const extraAmounts = extras.rows.map((row) => coupleTotal(row.course.id, applyExtraPrice(row.course.id, row.batch), coupleRole));
+  const amounts = [primaryAmount, ...extraAmounts];
+  const multiTotal =
+    extras.rows.length && amounts.every((amount) => amount && !/^0+만원$/.test(amount)) ? addWon(...amounts) : "";
+  const total = multiTotal || packageTotal;
 
-  const payload = {
-    course: course.option,
+  // 시트 자동분배는 신청과정 칸의 과정 문자열 하나로 갈라지므로, 복수신청은 과정마다 한 줄씩 나눠 보낸다.
+  const multiLine = extras.rows.length
+    ? `[복수신청 ${extras.rows.length + 1}개 수업 · ${[course, ...extras.rows.map((row) => row.course)].map((item) => item.option).join(" + ")}${multiTotal ? ` · 합계 ${multiTotal}` : ""}]`
+    : "";
+  const noteLines = [
+    multiLine,
+    withPackage ? `[쁘락띠까 패키지 함께 신청 · 합계 ${packageTotal}]` : "",
+    weekLine,
+    note,
+  ].filter(Boolean);
+  const shared = {
     role,
-    // 시트의 신청구분 칸에는 입금 금액까지 '일반 신청 + 쁘락 (29만6천원)'처럼 적는다. 금액은 lib/apply.js 에서 읽는다.
-    batch: applyBatchLabel(course.id, batch, withPackage, coupleRole, dayCount),
     package: withPackage ? "쁘락띠까 패키지 함께 신청" : "",
     total,
     name,
     depositor,
     phone,
     source: body.source === "기타" ? `기타: ${sourceOther}` : body.source,
-    // 시트는 정해진 9칸으로만 적는다. 패키지 선택은 놓치지 않도록 합계와 함께 이 줄로 남긴다.
-    note: withPackage
-      ? `[쁘락띠까 패키지 함께 신청 · 합계 ${total}]${weekLine ? `\n${weekLine}` : ""}${note ? `\n${note}` : ""}`
-      : weekLine
-        ? `${weekLine}${note ? `\n${note}` : ""}`
-        : note,
+    note: noteLines.join("\n"),
   };
+  const payloads = [
+    {
+      ...shared,
+      course: course.option,
+      batch: applyBatchLabel(course.id, batch, withPackage, coupleRole, dayCount),
+    },
+    ...extras.rows.map((row) => ({
+      ...shared,
+      package: "",
+      course: row.course.option,
+      batch: applyBatchLabel(row.course.id, row.batch, false, coupleRole),
+    })),
+  ];
 
   try {
-    const posted = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload),
-      redirect: "manual",
-    });
-    const location = posted.headers.get("location");
-    if (posted.status !== 302 || !location) {
-      return Response.json({ ok: false, error: "upstream" }, { status: 502 });
-    }
-    const result = await fetch(location);
-    const data = await result.json().catch(() => ({}));
-    if (!result.ok || !data.ok) {
-      return Response.json({ ok: false, error: "upstream" }, { status: 502 });
+    for (const payload of payloads) {
+      const posted = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        redirect: "manual",
+      });
+      const location = posted.headers.get("location");
+      if (posted.status !== 302 || !location) {
+        return Response.json({ ok: false, error: "upstream" }, { status: 502 });
+      }
+      const result = await fetch(location);
+      const data = await result.json().catch(() => ({}));
+      if (!result.ok || !data.ok) {
+        return Response.json({ ok: false, error: "upstream" }, { status: 502 });
+      }
     }
     return Response.json({ ok: true });
   } catch {
@@ -139,4 +168,34 @@ function readWeeks(value) {
     if (!labels.includes(week.label)) labels.push(week.label);
   }
   return { ok: true, count: labels.length, label: labels.join(", ") };
+}
+
+/** 복수신청 추가 과정 목록을 검사한다. 제외 과정·중복·기본 과정과 같은 과정은 받지 않는다. */
+function readExtras(value, primaryId) {
+  if (value == null) return { ok: true, rows: [] };
+  if (!Array.isArray(value) || value.length > 10) return { ok: false };
+  if (value.length && isMultiExcluded(primaryId)) return { ok: false };
+  const seen = new Set([primaryId]);
+  const rows = [];
+  for (const item of value) {
+    const course = applyCourseById(item?.course);
+    if (!course || seen.has(course.id) || isMultiExcluded(course.id)) return { ok: false };
+    seen.add(course.id);
+    const batch = hasBatch(course.id) ? String(item.batch || "") : "";
+    // 추가 과정은 일일수강(주차 선택 필요)을 받지 않고 정규 신청구분만 받는다.
+    if (hasBatch(course.id) && !applyBatchesFor(course.id).includes(batch)) return { ok: false };
+    rows.push({ course, batch });
+  }
+  return { ok: true, rows };
+}
+
+/** 기본 과정 금액(합계 계산용). 화면 표시와 같은 규칙이다. */
+function primaryPrice(id, batch, withPackage, coupleRole, dayCount) {
+  if (isCoupleOnly(id)) {
+    return batch === applyDayBatch ? dayWeeksTotal(id, Math.max(dayCount, 1)) : applyPrices[id]?.once || "";
+  }
+  if (applyPrices[id]?.once) return coupleTotal(id, applyPrices[id].once, coupleRole);
+  const base = applyBatchPrice(id, batch);
+  if (!base) return "";
+  return coupleTotal(id, withPackage ? addWon(base, practicaPackagePrice) : base, coupleRole);
 }

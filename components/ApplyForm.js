@@ -7,7 +7,7 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse, openingFor, resolveCourse, seoulToday, showsWhen } from "@/lib/curriculum";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
-import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasMultiDay, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasMultiDay, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 import { photoAlt } from "@/lib/photoAlts";
 
@@ -49,6 +49,9 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   // 기본은 '과정을 선택하세요'. 수업 상세에서 ?course=... 로 들어올 때만 그 과정이 미리 선택된다.
   const preset = applyCourseById(initialCourse) ? initialCourse : "";
   const [course, setCourse] = useState(preset);
+  // 복수신청으로 함께 고른 추가 과정들(기본 과정은 course). 중상급·인텐시브·커플 전용은 여기 들어오지 않는다.
+  const [extraCourses, setExtraCourses] = useState([]);
+  const [extraBatches, setExtraBatches] = useState({});
   const [role, setRole] = useState("");
   const [batch, setBatch] = useState("");
   // 일일수강 전용 모드: 진행 중인 수업 전용 페이지에서 /apply?course=[id]&mode=oneday 로 들어온다.
@@ -111,8 +114,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   }
 
   /** 신청구분 라벨. 쁘락띠까는 신청 구분을 '패키지 신청 · 연속 신청'으로 보여 준다(시트에 적히는 값은 그대로). */
-  function batchLabel(value) {
-    if (course === "practica") {
+  function batchLabel(value, forCourse = course) {
+    if (forCourse === "practica") {
       return value === "쁘락띠까 패키지" ? t("applyPackage") : t("batchPracticaRenewal");
     }
     return t(batchKey[value]);
@@ -191,12 +194,10 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     setDayWeeks((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
   }
 
-  /** 과정을 고른다. 그 과정에 없는 신청구분(인텐시브의 '일반 재수강', 일일수강)이나
-   *  패키지·커플 이름이 남지 않게 함께 정리하고, 열려 있던 목록을 닫는다. */
-  function pickCourse(next) {
+  /** 기본 과정을 바꾼다. 그 과정에 없는 신청구분이나 패키지·커플 이름이 남지 않게 정리한다. */
+  function setPrimaryCourse(next) {
     setCourse(next);
-    if (!applyBatchOptions(next).includes(batch)) setBatch("");
-    // 과정을 바꾸면 신청 주차도 다시 고른다.
+    if (!next || !applyBatchOptions(next).includes(batch)) setBatch("");
     setWeek("");
     setDayWeeks([]);
     if (!hasPackage(next)) setWithPackage(false);
@@ -204,9 +205,39 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       setLeader("");
       setFollower("");
     }
-    setOpenMenu("");
-    // 목록이 닫힌 뒤 초점을 다시 박스로 돌려 키보드·스크린리더로 이어 고를 수 있게 한다(마우스로 골라도 같다).
-    courseBtnRef.current?.focus?.();
+  }
+
+  function defaultExtraBatch(id) {
+    if (!hasBatch(id)) return "";
+    if (id === "practica") return "쁘락띠까 패키지";
+    return applyBatchesFor(id).includes(batch) ? batch : "일반 신청";
+  }
+
+  /** 과정 목록에서 누른 과정을 켜고/끈다(복수신청, 2026-12-16 지운 님 지시).
+   *  처음 고른 과정이 기본 과정으로 설정되고, 이후 고른 과정은 추가 과정으로 함께 신청된다.
+   *  중상급·인텐시브·커플 전용 과정은 별도 신청이라 복수로 함께 고를 수 없다. 목록은 열어 둔다. */
+  function toggleCourse(next) {
+    if (next === course) {
+      // 기본 과정을 끄면 추가 과정 중 첫 번째가 기본 과정이 된다. 하나만 골랐으면 그대로 둔다.
+      if (extraCourses.length) {
+        const [promoted, ...rest] = extraCourses;
+        setExtraCourses(rest);
+        setPrimaryCourse(promoted);
+        setBatch(extraBatches[promoted] || "");
+      }
+      return;
+    }
+    if (extraCourses.includes(next)) {
+      setExtraCourses(extraCourses.filter((id) => id !== next));
+      return;
+    }
+    if (!course) {
+      setPrimaryCourse(next);
+      return;
+    }
+    if (oneDay || isMultiExcluded(course) || isMultiExcluded(next)) return;
+    setExtraCourses([...extraCourses, next]);
+    setExtraBatches((prev) => ({ ...prev, [next]: prev[next] || defaultExtraBatch(next) }));
   }
 
   // 목록이 펼쳐진 동안: 바깥을 누르거나 Escape 를 치면 닫는다.
@@ -353,6 +384,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       setError(t("applyRequired"));
       return;
     }
+    // 복수신청 추가 과정도 신청이 열려 있고 신청구분이 골라져 있어야 한다.
+    if (extraCourses.some((id) => !applyWindow(id, today).open || (hasBatch(id) && !extraBatches[id]))) {
+      setError(t("applyRequired"));
+      return;
+    }
     setStatus("sending");
     setError("");
     try {
@@ -368,6 +404,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           week: weekPayload(),
           weeks: weeksPayload(),
           package: hasPackage(course) && withPackage,
+          extras: extraCourses.map((id) => ({ course: id, batch: hasBatch(id) ? extraBatches[id] || "" : "" })),
           name: couple ? coupleName(leader.trim(), follower.trim()) : name,
           depositor,
           phone,
@@ -385,6 +422,10 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       setStatus("sent");
       track("apply_submit", { course });
       track("generate_lead", { course });
+      for (const id of extraCourses) {
+        track("apply_submit", { course: id });
+        track("generate_lead", { course: id });
+      }
     } catch {
       setStatus("idle");
       setError(t("applyFail"));
@@ -414,6 +455,30 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const packageOn = hasPackage(course) && withPackage;
   const packagePriceView = coupleTotal(course, practicaPackagePrice, twoPeople);
   const packageTotal = packageOn && batchPrice ? coupleTotal(course, addWon(batchPrice, practicaPackagePrice), twoPeople) : "";
+
+  // 복수신청 금액 합산: 기본 과정 금액 + 추가 과정 금액. 포지션 '커플'이면 각 금액을 두 배로 본다.
+  const primaryAmount = !course
+    ? ""
+    : course === "competition"
+      ? batch === applyDayBatch
+        ? dayWeeksTotal("competition", Math.max(dayCount, 1))
+        : applyPrices.competition.once
+      : applyPrices[course]?.once
+        ? coupleTotal(course, applyPrices[course].once, twoPeople)
+        : packageOn && packageTotal
+          ? packageTotal
+          : batchPrice
+            ? batchPriceView
+            : "";
+  const extraRows = extraCourses.map((id) => ({
+    id,
+    batch: extraBatches[id] || "",
+    amount: coupleTotal(id, applyExtraPrice(id, extraBatches[id] || ""), twoPeople),
+  }));
+  const multiTotal =
+    extraRows.length && primaryAmount && extraRows.every((row) => row.amount && !/^0+만원$/.test(row.amount)) && !/^0+만원$/.test(primaryAmount)
+      ? addWon(primaryAmount, ...extraRows.map((row) => row.amount))
+      : "";
 
   // 수업료 금액: 닉네임·이름 입력칸 위와 신청 완료 화면에서 같은 블록을 쓴다(2026-12-16 지운 님 지시).
   const priceBlock = applyPrices[course] ? (
@@ -477,6 +542,29 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       <p className="apply-price-total">
         {t("applyTotal")} {price(packageTotal)}
       </p>
+    ) : null}
+    {extraRows.length ? (
+      // 복수신청: 과정별 금액과 전체 합계를 함께 보여 준다.
+      <div className="apply-price-lines">
+        <p>
+          <span>{courseParts(course).name}</span>
+          <b>{primaryAmount ? price(primaryAmount) : t("applyBatchPick")}</b>
+        </p>
+        {extraRows.map((row) => (
+          <p key={row.id}>
+            <span>
+              {courseParts(row.id).name}
+              {row.batch ? ` · ${batchLabel(row.batch, row.id)}` : ""}
+            </span>
+            <b>{row.amount ? price(row.amount) : ""}</b>
+          </p>
+        ))}
+        {multiTotal ? (
+          <p className="apply-price-total">
+            {t("applyTotal")} {price(multiTotal)}
+          </p>
+        ) : null}
+      </div>
     ) : null}
     {course === "practica" ? <p className="apply-price-note">{t("applyPracticaNote")}</p> : null}
     {course === "competition" ? <p className="apply-price-note">{t("applyCoupleNote")}</p> : null}
@@ -547,6 +635,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           ) : null}
           {/* 신청과정: 네이티브 <select> 대신 커스텀 드롭다운. 박스를 누르면 바로 아래로 흰 카드형 목록(role="listbox")이 펼쳐진다.
               박스·목록 모두 'BAILAMOS TANGO'는 작은 회색, 과정명만 보라·굵게, 괄호 안 수업 내용은 다시 작은 회색. */}
+          <p className="apply-multi-note">{t("applyMultiNote")}</p>
           <div className="apply-course-wrap" ref={courseWrapRef}>
             <button
               type="button"
@@ -565,7 +654,19 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               }}
             >
               <span className={course ? "apply-course-view" : "apply-course-view is-empty"}>
-                {course ? courseTextView(courseParts(course)) : t("applyPick")}
+                {course ? (
+                  <>
+                    {courseTextView(courseParts(course))}
+                    {extraCourses.map((id) => (
+                      <span key={id} className="apply-course-extra">
+                        {" + "}
+                        {courseParts(id).name}
+                      </span>
+                    ))}
+                  </>
+                ) : (
+                  t("applyPick")
+                )}
                 {applyClosed ? <span className="apply-course-tag"> ({closedTag(applyState.reason)})</span> : null}
               </span>
               <span className="apply-course-arrow" aria-hidden="true" />
@@ -575,12 +676,19 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                 id="apply-course-menu"
                 className="apply-course-menu"
                 role="listbox"
+                aria-multiselectable="true"
                 aria-label={t("applyCourse")}
                 onKeyDown={(event) => moveOptionFocus(courseWrapRef, event)}
               >
                 {courseRows.map((item, index) => {
-                  const picked = item.id === course;
+                  const picked = item.id === course || extraCourses.includes(item.id);
                   const closed = !item.open;
+                  // 복수신청 제외 과정은 이미 다른 과정이 골라져 있으면 눌러지지 않고, 제외 과정이 기본이면 나머지도 눌러지지 않는다.
+                  const multiBlocked =
+                    !picked &&
+                    Boolean(course) &&
+                    (oneDay || isMultiExcluded(course) || isMultiExcluded(item.id));
+                  const disabled = closed || multiBlocked;
                   return (
                     <Fragment key={item.id}>
                       {/* 열린 과정과 닫힌 과정 사이에 옅은 구분선 하나(2026-12-07 지운 님 지시). */}
@@ -591,21 +699,24 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                         role="option"
                         tabIndex={-1}
                         aria-selected={picked}
-                        aria-disabled={closed ? "true" : undefined}
-                        className={`apply-course-option${picked ? " is-on" : ""}${closed ? " is-off" : ""}`}
+                        aria-disabled={disabled ? "true" : undefined}
+                        className={`apply-course-option${picked ? " is-on" : ""}${disabled ? " is-off" : ""}`}
                         onClick={() => {
-                          // 준비중·신청 마감 과정은 목록에만 보이고 골라지지 않는다.
-                          if (!closed) pickCourse(item.id);
+                          if (!disabled) toggleCourse(item.id);
                         }}
                         onKeyDown={(event) => {
                           if (event.key !== "Enter" && event.key !== " ") return;
                           event.preventDefault();
-                          if (!closed) pickCourse(item.id);
+                          if (!disabled) toggleCourse(item.id);
                         }}
                       >
                         <span className="apply-course-option-text">
                           {courseTextView(courseParts(item.id))}
-                          {closed ? <span className="apply-course-tag"> ({closedTag(item.reason)})</span> : null}
+                          {closed ? (
+                            <span className="apply-course-tag"> ({closedTag(item.reason)})</span>
+                          ) : multiBlocked ? (
+                            <span className="apply-course-tag"> ({t("applyMultiSeparate")})</span>
+                          ) : null}
                         </span>
                         <span className="apply-course-check" aria-hidden="true">
                           {picked ? "✓" : ""}
@@ -617,6 +728,32 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               </ul>
             ) : null}
           </div>
+          {extraCourses.filter((id) => hasBatch(id)).length ? (
+            <div className="apply-extra-batches">
+              <p className="apply-extra-head">{t("applyMultiBatch")}</p>
+              {extraCourses
+                .filter((id) => hasBatch(id))
+                .map((id) => (
+                  <div key={id} className="apply-extra-row">
+                    <span className="apply-extra-name">{courseParts(id).name}</span>
+                    <div className="apply-choices apply-split apply-split-3">
+                      {applyBatchesFor(id).map((value) => (
+                        <label key={value} className={extraBatches[id] === value ? "apply-choice is-on" : "apply-choice"}>
+                          <input
+                            type="radio"
+                            name={`extra-batch-${id}`}
+                            value={value}
+                            checked={extraBatches[id] === value}
+                            onChange={() => setExtraBatches((prev) => ({ ...prev, [id]: value }))}
+                          />
+                          {batchLabel(value, id)}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          ) : null}
         </div>
 
         {couple ? null : (
