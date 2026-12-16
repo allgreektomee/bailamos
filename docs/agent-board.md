@@ -1036,3 +1036,9 @@
 - `app/api/apply/route.js`: 복수신청은 시트 자동분배가 과정 문자열 하나로 갈라지므로 과정마다 한 줄씩 나눠 보낸다. 각 줄 신청구분 칸에 그 과정 금액이 들어가고, 하고싶은말 맨 앞에 `[복수신청 N개 수업 · 과정들 · 합계 …]`를 남긴다. 합계는 서버에서 다시 계산하며 커플 포지션은 과정마다 두 배다. 제외 과정·중복은 서버에서도 거절한다.
 - `lib/apply.js`: `isMultiExcluded`, `applyExtraPrice` 추가. `lib/i18n.js`·`lib/en.js` 문구 3종 5개 언어, `app/globals.css` 안내·추가 신청구분·금액 줄 스타일.
 - `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다. 실제 신청 제출 테스트는 시트에 줄이 들어가므로 하지 않았다.
+
+### 2026-12-16 14:0x · Sisi (Muse, 신청서 복수신청 안내 문구 가운데 정렬)
+
+- 지운 님 지시: "작은 글 설명글 박스 센터에 맞춰서 오른쪽으로 좀 이동하자".
+- `app/globals.css` `.apply-multi-note`에 `text-align: center` 추가해 신청과정 박스 위 작은 안내 문구를 박스 중앙에 맞췄다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
