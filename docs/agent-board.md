@@ -1042,3 +1042,9 @@
 - 지운 님 지시: "작은 글 설명글 박스 센터에 맞춰서 오른쪽으로 좀 이동하자".
 - `app/globals.css` `.apply-multi-note`에 `text-align: center` 추가해 신청과정 박스 위 작은 안내 문구를 박스 중앙에 맞췄다.
 - `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 14:1x · Sisi (Muse, 신청서 복수신청 안내 문구 수정)
+
+- 지운 님 지시: "커플신청 수업을 이거 커플신청만 가능수업 이렇게 수정".
+- `lib/i18n.js` 한국어 안내 문구를 "복수신청 가능. 단, 중상급•인텐시브반•커플신청만 가능 수업은 별도 입니다."로 바꿨다. 다른 언어(en/zh/ja/es)는 이미 couple-only/仅限情侣/カップル専用/solo para parejas로 같은 뜻이라 그대로 뒀다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
