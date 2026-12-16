@@ -21,11 +21,13 @@ const sourceKey = {
   유튜브: "sourceYoutube",
   인스타그램: "sourceInstagram",
   "스레드": "sourceThreads",
+  X: "sourceX",
   페이스북: "sourceFacebook",
   "네이버 카페": "sourceNaver",
   "다음 카페": "sourceDaum",
   "네이버 클립": "sourceClip",
   "네이버 지도": "sourceNaverMap",
+  "카카오맵": "sourceKakaoMap",
   "구글 지도": "sourceGoogleMap",
   "네이버 검색": "sourceNaverSearch",
   "구글 검색": "sourceGoogleSearch",
@@ -1050,7 +1052,14 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
 
         {error ? <p className="apply-error">{error}</p> : null}
         {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
-        <button type="submit" className={applyClosed ? "inquire-btn is-off" : "inquire-btn"} disabled={status === "sending" || applyClosed}>
+        <button type="submit" className={applyClosed ? "inquire-btn apply-submit-btn is-off" : "inquire-btn apply-submit-btn"} disabled={status === "sending" || applyClosed}>
+          {/* 양쪽 화살표 3개씩이 번갈아 안쪽으로 반짝이며 신청 버튼으로 모인다(2026-12-17 지운 님 지시). */}
+          {status !== "sending" && !applyClosed ? (
+            <>
+              <span className="apply-arrows apply-arrows-left" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span>
+              <span className="apply-arrows apply-arrows-right" aria-hidden="true"><i>‹</i><i>‹</i><i>‹</i></span>
+            </>
+          ) : null}
           {status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}
         </button>
       </form>
