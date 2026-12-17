@@ -1070,3 +1070,10 @@
 - 확인: 홈 하단 채널 목록에는 X(@btstango_seoul), 찾아오는 길 지도 버튼에는 카카오맵(스튜디오엘리 장소)이 이미 라이브에 있다. 둘 다 없던 곳은 신청서 '수업 정보는 어디에서 알게 되셨나요?' 선택지라 거기에 추가했다 — `lib/apply.js` `applySources` SNS 묶음에 `X`(스레드 다음), 검색·지도 묶음에 `카카오맵`(네이버 지도 다음). 시트 유입경로 칸에는 이 문자열이 그대로 들어간다. 표시 문구는 `sourceX`·`sourceKakaoMap` 5개 언어(`lib/i18n.js`, `lib/en.js`), `components/ApplyForm.js` `sourceKey` 연결. 서버 검증(`app/api/apply/route.js`)은 같은 목록을 읽으므로 자동 반영된다.
 - 신청 버튼: 제출 버튼 양쪽에 화살표 3개씩(`›››` / `‹‹‹`)을 넣고, 왼쪽 바깥→안쪽, 오른쪽 바깥→안쪽 순으로 번갈아 반짝이는 애니메이션(`app/globals.css` `.apply-arrows`, 1.8초 주기)을 걸었다. 전송 중·마감 상태에서는 화살표를 감추고, `prefers-reduced-motion`에서는 애니메이션을 끈다. 다른 `inquire-btn`에는 영향 없다.
 - `npm run build` 통과. 로컬 `/apply?course=beginner`에서 카카오맵·X 선택지와 양쪽 화살표 렌더 확인. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-17 12:3x · Sisi (Muse, 신청 버튼 화살표 더 크게·글자 가까이·더 반짝이게)
+
+- 지운 님 지시: "홈페이지 수업신청 보튼 방식은 맞는데 눈에 띄게 하려고 하는거니까 더 크게 하고 시글자에 조금 가깝게 그리고 더 반짝이게" (신청 버튼 화살표 후속).
+- `components/ApplyForm.js`: 화살표를 버튼 양끝 절대배치에서 글자 양옆 인라인으로 옮겼다(왼쪽 화살표 → 글자 → 오른쪽 화살표 순서). 언어마다 글자 길이가 달라도 화살표가 글자에 붙어 다닌다.
+- `app/globals.css` `.apply-arrows`: 글자 크기 20px → 34px, 굵기 900, 금색(#ffd75e), 버튼 간격 8px로 글자에 바짝. 반짝임은 1.8초 → 1.2초 주기로 빠르게, 켜질 때 1.3배로 커지고 금색 글로우(text-shadow)가 번진다. 전송 중·마감 상태 숨김과 `prefers-reduced-motion` 처리는 그대로다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.

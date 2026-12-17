@@ -1055,12 +1055,12 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         <button type="submit" className={applyClosed ? "inquire-btn apply-submit-btn is-off" : "inquire-btn apply-submit-btn"} disabled={status === "sending" || applyClosed}>
           {/* 양쪽 화살표 3개씩이 번갈아 안쪽으로 반짝이며 신청 버튼으로 모인다(2026-12-17 지운 님 지시). */}
           {status !== "sending" && !applyClosed ? (
-            <>
-              <span className="apply-arrows apply-arrows-left" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span>
-              <span className="apply-arrows apply-arrows-right" aria-hidden="true"><i>‹</i><i>‹</i><i>‹</i></span>
-            </>
+            <span className="apply-arrows apply-arrows-left" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span>
           ) : null}
-          {status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}
+          <span>{status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}</span>
+          {status !== "sending" && !applyClosed ? (
+            <span className="apply-arrows apply-arrows-right" aria-hidden="true"><i>‹</i><i>‹</i><i>‹</i></span>
+          ) : null}
         </button>
       </form>
       <StudioLocation />

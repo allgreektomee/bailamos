@@ -3383,35 +3383,33 @@ fieldset.apply-field { display: block; }
 /* 신청서 맨 아래 보라 제출 버튼 — 2026-12-10 지운 님 지시로 원래 크기(가로 100%)로 복구. */
 .apply .inquire-btn { width: 100%; }
 .apply .inquire-btn:disabled { opacity: 0.55; cursor: default; }
-/* 신청 버튼 양쪽 화살표 — 3개씩 번갈아 안쪽으로 반짝이며 모인다(2026-12-17 지운 님 지시). */
-.apply-submit-btn { position: relative; }
+/* 신청 버튼 글자 양쪽 화살표 — 크게, 글자에 바짝 붙여 3개씩 번갈아 안쪽으로 반짝이며 모인다
+   (2026-12-17 지운 님 지시: 방식은 맞는데 눈에 띄게 더 크게·글자에 가깝게·더 반짝이게). */
+.apply-submit-btn { gap: 8px; }
 .apply-arrows {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
   display: inline-flex;
   pointer-events: none;
   font-style: normal;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 0.7;
+  letter-spacing: -5px;
+  color: #ffd75e;
 }
-.apply-arrows-left { left: 16px; }
-.apply-arrows-right { right: 16px; }
-.apply-arrows i { font-style: normal; opacity: 0.25; animation: apply-arrow-in 1.8s ease-in-out infinite; }
+.apply-arrows i { font-style: normal; opacity: 0.15; animation: apply-arrow-in 1.2s ease-in-out infinite; }
 /* 왼쪽은 바깥→안쪽, 오른쪽은 반 박자 뒤 바깥→안쪽으로 번갈아 반짝인다. */
 .apply-arrows-left i:nth-child(1) { animation-delay: 0s; }
-.apply-arrows-left i:nth-child(2) { animation-delay: 0.15s; }
-.apply-arrows-left i:nth-child(3) { animation-delay: 0.3s; }
-.apply-arrows-right i:nth-child(1) { animation-delay: 1.2s; }
-.apply-arrows-right i:nth-child(2) { animation-delay: 1.05s; }
-.apply-arrows-right i:nth-child(3) { animation-delay: 0.9s; }
+.apply-arrows-left i:nth-child(2) { animation-delay: 0.12s; }
+.apply-arrows-left i:nth-child(3) { animation-delay: 0.24s; }
+.apply-arrows-right i:nth-child(1) { animation-delay: 0.84s; }
+.apply-arrows-right i:nth-child(2) { animation-delay: 0.72s; }
+.apply-arrows-right i:nth-child(3) { animation-delay: 0.6s; }
 @keyframes apply-arrow-in {
-  0%, 45%, 100% { opacity: 0.25; }
-  15% { opacity: 1; }
+  0%, 45%, 100% { opacity: 0.15; transform: scale(0.85); text-shadow: none; }
+  15% { opacity: 1; transform: scale(1.3); text-shadow: 0 0 10px rgba(255, 215, 94, 0.95), 0 0 22px rgba(255, 215, 94, 0.65); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .apply-arrows i { animation: none; opacity: 0.6; }
+  .apply-arrows i { animation: none; opacity: 0.9; }
 }
 @media (min-width: 640px) {
   .apply-pair { grid-template-columns: 1fr 1fr; }
