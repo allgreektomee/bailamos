@@ -7,7 +7,7 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse, openingFor, resolveCourse, seoulToday, showsWhen } from "@/lib/curriculum";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
-import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasMultiDay, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 import { photoAlt } from "@/lib/photoAlts";
 
@@ -60,9 +60,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   // 일일수강이 있는 과정일 때만 위 3개 신청구분을 잠그고 일일수강 주차만 고르게 한다.
   const oneDayMode = initialMode === "oneday";
   const oneDay = oneDayMode && Boolean(course) && hasDayOption(course);
-  // 일일수강 신청에서만 쓰는 '신청 주차'. 값은 '6|2026-12-07' 처럼 주차와 날짜를 한 문자열로 담는다.
-  const [week, setWeek] = useState("");
-  // 대회 준비반처럼 일일수강을 여러 주차로 받는 과정의 고른 주차들(같은 '주차|날짜' 문자열 목록).
+  // 일일수강에서 고른 회차는 "주차|날짜" 형태로 저장한다.
   const [dayWeeks, setDayWeeks] = useState([]);
   // 커스텀 드롭다운 두 개(신청과정·일일수강 주차) 가운데 지금 펼쳐진 것. 값은 "" | "course" | "week".
   // 하나로 상태를 같이 쓰므로 하나를 열면 다른 하나는 저절로 닫힌다.
@@ -75,7 +73,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const dayBtnRef = useRef(null);
   // 박스에서 화살표 키로 목록을 열었을 때, 목록이 그려진 뒤 어느 항목으로 초점을 옮길지(첫/마지막).
   const courseFocusPending = useRef("");
-  const dayFocusPending = useRef("");
   // 중상급에서만 쓰는 '쁘락띠까 패키지 함께 신청' 선택.
   const [withPackage, setWithPackage] = useState(false);
   const [name, setName] = useState("");
@@ -128,22 +125,9 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     return value && !/^0+만원$/.test(value) ? won(lang, value) : value;
   }
 
-  /** 일일수강 신청에서 고를 수 있는 남은 주차. 지난 회차는 달력에서 자동으로 빠진다. */
-  const weekRows = course ? remainingWeeks(course, now) : [];
-  // 일일수강을 여러 주차로 받는 과정(대회 준비반)인지. 이때는 드롭다운 대신 체크 목록을 연다.
-  const multiDay = Boolean(course) && hasMultiDay(course);
-  // 다중 선택에서 고른 주차 수. 주차를 하나도 고르지 않으면 0이다.
-  const dayCount = multiDay ? dayWeeks.length : week ? 1 : 0;
-  // 다중 선택 목록은 일일수강을 골랐을 때(일일수강 전용 모드에서는 처음부터) 펼쳐 둔다.
-  const dayListOpen = multiDay && (batch === applyDayBatch || oneDay);
-  // 일일수강으로 고른 주차. 박스 안에 그 주차 글자를 다시 그리려고 목록에서 찾는다.
-  const pickedWeek = week ? weekRows.find((row) => `${row.weekNo}|${row.date}` === week) : null;
-  const pickedParts = pickedWeek ? weekParts(pickedWeek) : null;
-  // 다중 선택에서 고른 주차들의 글자('1주차 (1/7), 3주차 (1/21)'). 고른 순서대로 보여 준다.
-  const pickedMultiParts = dayWeeks
-    .map((value) => weekRows.find((row) => `${row.weekNo}|${row.date}` === value))
-    .filter(Boolean)
-    .map((row) => weekParts(row).label);
+  const weekRows = course ? remainingWeeks(course, now, oneDay) : [];
+  const dayCount = dayWeeks.length;
+  const dayListOpen = openMenu === "week";
 
   /** 주차를 두 조각으로 나눈다. 박스·목록 안에서 'N주차 (M/D)'만 보라·굵게, 수업 내용은 더 작고 연하게 보여 준다. */
   function weekParts(row) {
@@ -154,42 +138,32 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     };
   }
 
-  /** 고른 주차를 서버로 보낼 꼴({ weekNo, date })로 바꾼다. 일일수강이 아니면 보내지 않는다. */
-  function weekPayload() {
-    if (batch !== applyDayBatch || !week || multiDay) return null;
-    const [weekNo, date] = week.split("|");
-    return { weekNo: Number(weekNo), date: date || "" };
-  }
-
-  /** 대회 준비반 다중 선택에서 고른 주차들을 서버로 보낼 목록으로 바꾼다. */
   function weeksPayload() {
-    if (batch !== applyDayBatch || !multiDay || !dayWeeks.length) return null;
-    return dayWeeks.map((value) => {
-      const [weekNo, date] = value.split("|");
-      return { weekNo: Number(weekNo), date: date || "" };
-    });
+    if (batch !== applyDayBatch) return null;
+    return weekRows
+      .filter((row) => dayWeeks.includes(`${row.weekNo}|${row.date}`))
+      .map(({ weekNo, date }) => ({ weekNo, date }));
   }
 
   /** 신청구분을 바꿔 신청 주차가 남지 않게 한다. */
   function pickBatch(value) {
     setBatch(value);
     if (value !== applyDayBatch) {
-      setWeek("");
       setDayWeeks([]);
     }
     setOpenMenu("");
   }
 
-  /** 주차 목록에서 한 주차를 고른다. 신청구분도 함께 '일일수강 신청'이 된다. */
-  function pickWeek(value) {
-    pickBatch(applyDayBatch);
-    setWeek(value || "");
-    // 일일수강에는 8주짜리 쁘락띠까 패키지를 함께 고를 수 없다.
+  function toggleDayPicker() {
+    if (dayListOpen) {
+      setOpenMenu("");
+      return;
+    }
+    setBatch(applyDayBatch);
     setWithPackage(false);
-    setOpenMenu("");
+    setOpenMenu("week");
   }
 
-  /** 대회 준비반 일일수강: 누른 주차를 고르고/풀고, 신청구분을 '일일수강 신청'으로 맞춘다. */
   function toggleDayWeek(value) {
     if (batch !== applyDayBatch) setBatch(applyDayBatch);
     setWithPackage(false);
@@ -200,7 +174,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   function setPrimaryCourse(next) {
     setCourse(next);
     if (!next || !applyBatchOptions(next).includes(batch)) setBatch("");
-    setWeek("");
     setDayWeeks([]);
     if (!hasPackage(next)) setWithPackage(false);
     if (!isCoupleOnly(next)) {
@@ -272,14 +245,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     courseFocusPending.current = "";
     target?.focus?.();
   }, [openMenu, course]);
-
-  useEffect(() => {
-    if (openMenu !== "week" || !dayFocusPending.current) return;
-    const items = Array.from(dayWrapRef.current?.querySelectorAll('[role="option"]') || []);
-    const target = dayFocusPending.current === "last" ? items[items.length - 1] : items[0];
-    dayFocusPending.current = "";
-    target?.focus?.();
-  }, [openMenu, week]);
 
   /** 목록 안에서 위·아래 화살표·Home·End 로 항목을 옮겨 다닌다(초점은 항목에 둔다). */
   function moveOptionFocus(wrapRef, event) {
@@ -403,8 +368,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           leader: couple ? leader.trim() : "",
           follower: couple ? follower.trim() : "",
           batch: hasBatch(course) ? batch : "",
-          week: weekPayload(),
           weeks: weeksPayload(),
+          mode: oneDay ? "oneday" : undefined,
           package: hasPackage(course) && withPackage,
           extras: extraCourses.map((id) => ({ course: id, batch: hasBatch(id) ? extraBatches[id] || "" : "" })),
           name: couple ? coupleName(leader.trim(), follower.trim()) : name,
@@ -449,7 +414,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
 
   // 재수강 금액이 따로 있는 과정(초중급·중급·인텐시브)은 그 금액을, 없는 과정은 기수 금액을 재수강에 쓴다.
   // 인텐시브는 일반 재수강 금액(openRetake)까지 따로 있다.
-  const batchPrice = applyBatchPrice(course, batch);
+  const batchPrice = batch === applyDayBatch ? dayWeeksTotal(course, dayCount) : applyBatchPrice(course, batch);
   // 포지션 '커플'은 두 사람이 함께 듣는 신청이라 금액을 두 배로 보여 준다(대회 준비반은 이미 커플 금액).
   const twoPeople = role === "커플" && !couple;
   const batchPriceView = coupleTotal(course, batchPrice, twoPeople);
@@ -799,32 +764,21 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               ))}
             </div>
             {hasDayOption(course) && !(oneDay && !weekRows.length) ? (
-              multiDay ? (
-                // 대회 준비반 일일수강(2026-12-08 지운 님 지시): 드롭다운 하나 대신 1~8주차를 여러 개 골라 체크하는 목록을 연다.
-                // 박스를 누르면 신청구분이 '일일수강 신청'이 되고, 아래 목록에서 원하는 주차를 모두 고를 수 있다.
-                // 고른 주차는 보라로 켜지고, 금액은 위 수료 줄에서 1회 금액 × 주차 수로 자동 합산된다.
-                <div className="apply-day-wrap" ref={dayWrapRef}>
-                  <button
-                    type="button"
-                    ref={dayBtnRef}
-                    className={`apply-day-box is-multi${batch === applyDayBatch ? " is-on" : oneDay ? " is-focus" : ""}`}
-                    aria-pressed={batch === applyDayBatch}
-                    onClick={() => pickBatch(applyDayBatch)}
-                  >
-                    <span className="apply-day-view">
-                      {dayCount ? (
-                        <>
-                          <span className="apply-day-kicker">{t("applyDayShort")} · </span>
-                          <b className="apply-day-week">{t("applyDayPicked")(dayCount)}</b>
-                          <span className="apply-day-picked-list">{pickedMultiParts.join(", ")}</span>
-                        </>
-                      ) : (
-                        t("applyDayMulti")
-                      )}
-                    </span>
-                  </button>
-                  {dayListOpen && weekRows.length ? (
-                    <div className="apply-day-multi-wrap">
+              <div className="apply-day-wrap" ref={dayWrapRef}>
+                <button
+                  type="button"
+                  ref={dayBtnRef}
+                  className={batch === applyDayBatch ? "apply-day-box is-multi is-on" : oneDay ? "apply-day-box is-multi is-focus" : "apply-day-box is-multi"}
+                  aria-expanded={dayListOpen}
+                  aria-controls="apply-day-dates"
+                  onClick={toggleDayPicker}
+                >
+                  <span className="apply-day-view">{t("applyDayMulti")}</span>
+                  <span className="apply-day-arrow" aria-hidden="true" />
+                </button>
+                <div className="apply-day-multi-wrap" id="apply-day-dates" hidden={!dayListOpen}>
+                  {weekRows.length ? (
+                    <>
                       <p className="apply-day-multi-hint">{t("applyDayPickHint")}</p>
                       <ul className="apply-day-multi" aria-label={t("applyDayMulti")}>
                         {weekRows.map((row) => {
@@ -835,88 +789,19 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                             <li key={value}>
                               <label className={picked ? "apply-day-pick is-on" : "apply-day-pick"}>
                                 <input type="checkbox" checked={picked} onChange={() => toggleDayWeek(value)} />
-                                <b className="apply-day-week">{parts.label}</b>
+                                <span className="apply-day-option-text">
+                                  <b className="apply-day-week">{parts.label}</b>
+                                  {parts.topic ? <span className="apply-day-topic">{parts.topic}</span> : null}
+                                </span>
                               </label>
                             </li>
                           );
                         })}
                       </ul>
-                    </div>
-                  ) : null}
+                    </>
+                  ) : <p className="apply-lock-note">{t("applyNoWeeks")}</p>}
                 </div>
-              ) : (
-              // 일일수강 신청: 3개 상자 아래에 붙는 얇은 박스가 주차 목록을 여는 버튼이다(네이티브 <select> 대신 커스텀 드롭다운).
-              // 박스를 누르면 바로 아래로 흰 카드형 목록(role="listbox")이 펼쳐지고, 주차를 고르면 신청구분이 '일일수강 신청'이 된다.
-              // 반대로 위 3개 상자 중 하나를 고르면 pickBatch 가 주차를 비워 이 칸은 기본값으로 돌아간다.
-              // 항목 안에서도 'N주차 (M/D)'는 보라·굵게, 수업 내용은 더 작고 연하게 보여 준다. 금액은 위 수업료 줄에만 보인다.
-              <div className="apply-day-wrap" ref={dayWrapRef}>
-                <button
-                  type="button"
-                  ref={dayBtnRef}
-                  className={
-                    batch === applyDayBatch ? "apply-day-box is-on" : oneDay ? "apply-day-box is-focus" : "apply-day-box"
-                  }
-                  aria-haspopup="listbox"
-                  aria-expanded={openMenu === "week"}
-                  aria-controls={openMenu === "week" ? "apply-day-menu" : undefined}
-                  onClick={() => setOpenMenu(openMenu === "week" ? "" : "week")}
-                  onKeyDown={(event) => {
-                    // 박스에서 위·아래 화살표를 누르면 목록을 열고 그 끝 항목으로 초점을 옮긴다.
-                    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-                    event.preventDefault();
-                    dayFocusPending.current = event.key === "ArrowUp" ? "last" : "first";
-                    setOpenMenu("week");
-                  }}
-                >
-                  <span className="apply-day-view">
-                    {pickedParts ? (
-                      <>
-                        <span className="apply-day-kicker">{t("applyDayShort")} · </span>
-                        <b className="apply-day-week">{pickedParts.label}</b>
-                        <span className="apply-day-topic">{pickedParts.topic}</span>
-                      </>
-                    ) : (
-                      t("batchDay")
-                    )}
-                  </span>
-                  <span className="apply-day-arrow" aria-hidden="true" />
-                </button>
-                {openMenu === "week" && weekRows.length ? (
-                  <ul id="apply-day-menu" className="apply-day-menu" role="listbox" aria-label={t("batchDay")} onKeyDown={(event) => moveOptionFocus(dayWrapRef, event)}>
-                    {weekRows.map((row) => {
-                      const value = `${row.weekNo}|${row.date}`;
-                      const parts = weekParts(row);
-                      const picked = value === week;
-                      return (
-                        <li
-                          key={value}
-                          role="option"
-                          tabIndex={-1}
-                          aria-selected={picked}
-                          className={picked ? "apply-day-option is-on" : "apply-day-option"}
-                          onClick={() => pickWeek(value)}
-                          onKeyDown={(event) => {
-                            if (event.key !== "Enter" && event.key !== " ") return;
-                            event.preventDefault();
-                            pickWeek(value);
-                            // 목록이 닫히면 초점을 다시 박스로 돌린다.
-                            dayBtnRef.current?.focus?.();
-                          }}
-                        >
-                          <span className="apply-day-option-text">
-                            <b className="apply-day-week">{parts.label}</b>
-                            {parts.topic ? <span className="apply-day-topic">{parts.topic}</span> : null}
-                          </span>
-                          <span className="apply-day-check" aria-hidden="true">
-                            {picked ? "✓" : ""}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : null}
               </div>
-              )
             ) : null}
             {oneDay && !weekRows.length ? <p className="apply-lock-note">{t("applyNoWeeks")}</p> : null}
             {hasPackage(course) && batch !== applyDayBatch ? (

@@ -824,14 +824,15 @@ html[lang="ko"] .hero-invite { word-break: keep-all; }
 :lang(zh) .hero-invite { word-break: auto-phrase; line-break: strict; }
 /* 입문 안내는 초대 문구와 작은 가로줄 사이에 둔다. */
 .hero-beginner-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-height: 44px;
+  min-height: 22px;
   max-width: 100%;
-  margin-top: 16px;
-  padding: 8px 13px;
+  margin-top: 10px;
+  padding: 1px 13px;
   border: 1px solid #a27bb4;
   border-inline-start: 3px solid #70488a;
   border-radius: 7px;
@@ -844,6 +845,7 @@ html[lang="ko"] .hero-invite { word-break: keep-all; }
   text-decoration: none;
   text-wrap: balance;
 }
+.hero-beginner-link::before { content: ""; position: absolute; inset: -8px 0 -14px; }
 .hero-beginner-link svg { flex: 0 0 auto; width: 14px; height: 14px; color: #70488a; }
 .hero-beginner-link:hover { background: #edddf4; color: #412054; }
 .hero-beginner-link:focus-visible { outline: 2px solid #70488a; outline-offset: 3px; }
@@ -3164,16 +3166,14 @@ fieldset.apply-field { display: block; }
 }
 /* 목록이 열려 있을 때는 화살표를 위로 뒤집는다. */
 .apply-day-box[aria-expanded="true"] .apply-day-arrow { transform: rotate(180deg); }
-/* 대회 준비반 일일수강: 여러 주차를 클릭해 고르는 체크 목록(2026-12-08 지운 님 지시).
-   드롭다운 대신 바로 아래에 펼쳐 두고, 고른 주차는 보라 알약으로 켜진다. */
-.apply-day-box.is-multi { align-items: flex-start; width: 100%; padding: 8px 11px; cursor: pointer; }
+/* 날짜를 고르는 버튼은 기존 크기 규칙을 그대로 사용한다. 목록만 한 날짜씩 펼친다. */
 .apply-day-box.is-multi .apply-day-view { white-space: normal; overflow: visible; text-overflow: clip; }
 .apply-day-picked-list { display: block; margin: 3px 0 0; font-size: calc(11.5px * var(--ts, 1)); font-weight: 400; color: #9a918a; line-height: 1.4; }
-.apply-day-multi-wrap { margin: 8px 0 0; }
+.apply-day-multi-wrap { width: min(400px, 100%); margin: 8px 0 0; }
 .apply-day-multi-hint { margin: 0 0 7px; font-size: calc(12.5px * var(--ts, 1)); font-weight: 400; color: var(--muted); line-height: 1.45; }
 .apply-day-multi {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -3193,7 +3193,9 @@ fieldset.apply-field { display: block; }
 }
 .apply-day-pick:hover { border-color: #d6c8f5; }
 .apply-day-pick input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.apply-day-pick .apply-day-week { margin: 0; white-space: normal; word-break: keep-all; }
+.apply-field .apply-day-pick .apply-day-option-text { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.apply-field .apply-day-pick .apply-day-week { display: inline; margin: 0; color: var(--accent); font-size: calc(13px * var(--ts, 1)); white-space: normal; word-break: keep-all; }
+.apply-field .apply-day-pick .apply-day-topic { display: inline; margin: 0; color: var(--muted); font-size: calc(11px * var(--ts, 1)); }
 .apply-day-pick.is-on { border-color: var(--accent); background: var(--accent-soft); }
 .apply-day-pick:focus-within { outline: 1px solid var(--ink); outline-offset: 2px; }
 /* 신청과정 드롭다운(2026-12-06, 지운 님 지시): 일일수강 주차 드롭다운과 같은 결의 커스텀 목록.

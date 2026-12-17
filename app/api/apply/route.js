@@ -1,4 +1,4 @@
-import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasDayOption, hasPackage, hasMultiDay, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, applyBatchesFor, applyPrices, dayWeeksTotal } from "@/lib/apply";
+import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasDayOption, hasPackage, remainingWeeks, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, applyBatchesFor, applyPrices, dayWeeksTotal } from "@/lib/apply";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -53,28 +53,21 @@ export async function POST(request) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
 
-  // 일일수강 신청은 신청 주차를 함께 받는다. 시트 '수업료' 칸은 그대로 두고 하고싶은말 앞에 주차를 적는다.
-  // 대회 준비반은 여러 주차를 한 번에 신청할 수 있어 주차 목록과 합산 금액을 함께 검사·기록한다(2026-12-08).
+  // 일일수강의 모든 선택 날짜를 확인하고, 해당 회차의 정해진 요금으로 다시 계산한다.
   let weekLine = "";
   let dayCount = 1;
   if (batch === applyDayBatch && hasDayOption(course.id)) {
-    if (hasMultiDay(course.id)) {
-      const weeks = readWeeks(body.weeks);
-      if (!weeks.ok) {
-        return Response.json({ ok: false, error: "invalid" }, { status: 400 });
-      }
-      weekLine = `[신청 주차: ${weeks.label}]`;
-      dayCount = weeks.count;
-    } else {
-      const week = readWeek(body.week);
-      if (week && !week.ok) {
-        return Response.json({ ok: false, error: "invalid" }, { status: 400 });
-      }
-      weekLine = week && week.ok ? `[신청 주차: ${week.label}]` : "";
+    const now = new Date();
+    const allowed = remainingWeeks(course.id, now, body.mode === "oneday");
+    const weeks = readWeeks(body.weeks ?? (body.week ? [body.week] : null), allowed);
+    if (!weeks.ok) {
+      return Response.json({ ok: false, error: "invalid" }, { status: 400 });
     }
+    weekLine = `[신청 주차: ${weeks.label}]`;
+    dayCount = weeks.count;
   }
   // 중상급에서 쁘락띠까 패키지를 함께 신청하면 수업료에 더해 합계를 서버에서 다시 계산한다.
-  const withPackage = hasPackage(course.id) && body.package === true && !extras.rows.length;
+  const withPackage = hasPackage(course.id) && batch !== applyDayBatch && body.package === true && !extras.rows.length;
   const basePrice = withPackage ? applyBatchPrice(course.id, batch) : "";
   const packageTotal = basePrice ? coupleTotal(course.id, addWon(basePrice, practicaPackagePrice), coupleRole) : "";
   // 복수신청 합계는 서버에서 다시 계산한다. 포지션 '커플'이면 과정마다 두 배다.
@@ -147,26 +140,17 @@ function clip(value, max) {
   return String(value || "").trim().slice(0, max);
 }
 
-/** 화면이 보낸 신청 주차({ weekNo, date })를 검사해 시트에 적을 글자로 바꾼다. */
-function readWeek(value) {
-  if (!value || typeof value !== "object") return { ok: false };
-  const weekNo = Number(value.weekNo);
-  const date = String(value.date || "");
-  if (!Number.isInteger(weekNo) || weekNo < 1 || weekNo > 30) return { ok: false };
-  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false };
-  const md = monthDay(date);
-  return { ok: true, label: `${weekNo}주차${md ? ` (${md})` : ""}` };
-}
-
-/** 대회 준비반 일일수강의 여러 주차를 검사해 시트에 적을 글자('1주차 (1/7), 3주차 (1/21)')로 바꾼다. */
-function readWeeks(value) {
+/** 선택한 회차는 현재 신청할 수 있는 날짜와 일치해야 한다. */
+function readWeeks(value, allowed) {
   if (!Array.isArray(value) || !value.length || value.length > 30) return { ok: false };
-  const labels = [];
+  const found = new Set();
   for (const item of value) {
-    const week = readWeek(item);
-    if (!week.ok) return { ok: false };
-    if (!labels.includes(week.label)) labels.push(week.label);
+    const row = allowed.find(({ weekNo, date }) => weekNo === Number(item?.weekNo) && date === item?.date);
+    if (!row) return { ok: false };
+    found.add(row);
   }
+  const labels = allowed.filter((row) => found.has(row))
+    .map(({ weekNo, date }) => `${weekNo}주차 (${monthDay(date)})`);
   return { ok: true, count: labels.length, label: labels.join(", ") };
 }
 
@@ -195,7 +179,7 @@ function primaryPrice(id, batch, withPackage, coupleRole, dayCount) {
     return batch === applyDayBatch ? dayWeeksTotal(id, Math.max(dayCount, 1)) : applyPrices[id]?.once || "";
   }
   if (applyPrices[id]?.once) return coupleTotal(id, applyPrices[id].once, coupleRole);
-  const base = applyBatchPrice(id, batch);
+  const base = batch === applyDayBatch ? dayWeeksTotal(id, dayCount) : applyBatchPrice(id, batch);
   if (!base) return "";
   return coupleTotal(id, withPackage ? addWon(base, practicaPackagePrice) : base, coupleRole);
 }
