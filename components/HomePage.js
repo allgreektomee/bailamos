@@ -5,7 +5,7 @@ import { BrandIcon, ContactBoards, openOnPhone } from "@/components/ContactLinks
 import { useContactDialog } from "@/components/ContactDialog";
 import EventPopup from "@/components/EventPopup";
 import HeroShare from "@/components/HeroShare";
-import CourseName from "@/components/CourseName";
+import CourseName, { splitCourseName } from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
 import ScheduleCalendar from "@/components/ScheduleCalendar";
 import NaverMapCard from "@/components/NaverMapCard";
@@ -112,6 +112,26 @@ function StepMark({ id, level }) {
   );
 }
 const STAIRS = ["beginner", "beginner-intermediate", "intermediate", "upper-intermediate", "advanced"];
+const regularBadgeLabels = {
+  beginner: "Beginner",
+  "beginner-intermediate": "Pre-Intermediate",
+  intermediate: "Intermediate",
+  "upper-intermediate": "Upper Intermediate",
+  advanced: "Advanced",
+  intensive: "Intensive",
+};
+
+function RegularCardName({ course }) {
+  const { base, topic } = splitCourseName(course.name);
+  const badge = regularBadgeLabels[course.id];
+  if (!topic || !badge) return <CourseName name={course.name} />;
+  return (
+    <>
+      <span className="course-name-base">{base}</span>
+      <span className="topic-tag" lang="en">{badge}</span>
+    </>
+  );
+}
 
 function Stairs({ items, dateQuery, lang, today }) {
   const { t } = useI18n();
@@ -149,7 +169,7 @@ function Stairs({ items, dateQuery, lang, today }) {
                     <StatusTag status={course.status} openingSoon={course.openingSoon} />
                   </span>
                   <span className="stair-name">
-                    <CourseName name={course.name} />
+                    <RegularCardName course={course} />
                   </span>
                   {sub ? <span className="stair-sub">{sub}</span> : null}
                   <span className="stair-lead">{t("stairLeads")[id]}</span>
@@ -168,7 +188,7 @@ function Stairs({ items, dateQuery, lang, today }) {
                   <StatusTag status={intensive.status} openingSoon={intensive.openingSoon} />
                 </span>
                 <span className="stair-name">
-                  <CourseName name={intensive.name} />
+                  <RegularCardName course={intensive} />
                 </span>
                 <span className="stair-sub">
                   {when(intensive)} · {t("weeksOf")(24)}
@@ -269,7 +289,7 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes, tod
                 <span className="course-kind"> · {kicker}</span>
               </p>
               <p className="course-name">
-                <CourseName name={course.name} />
+                {columns === 3 ? <RegularCardName course={course} /> : <CourseName name={course.name} />}
               </p>
               {course.track === "special" || !course.day ? null : (
                 <p className="course-when">
