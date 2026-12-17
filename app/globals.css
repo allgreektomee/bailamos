@@ -3391,10 +3391,11 @@ fieldset.apply-field { display: block; }
   flex: none;
   pointer-events: none;
   font-style: normal;
-  font-size: 38px;
-  font-weight: 900;
+  gap: 4px;
+  font-size: 26px;
+  font-weight: 700;
   line-height: 0.7;
-  letter-spacing: -5px;
+  letter-spacing: 0;
   color: #ffd75e;
 }
 .apply-arrows i { font-style: normal; opacity: 0.55; animation: apply-arrow-in 1.4s ease-in-out infinite; }
@@ -3421,9 +3422,9 @@ fieldset.apply-field { display: block; }
 .apply-arrows-right i:nth-child(10) { animation-delay: 0.55s; }
 @media (max-width: 799px) {
   /* 모바일에서도 긴 언어 문구(영어·스페인어)가 화살표 10개씩과 함께 한 줄에 들어가게
-     크기는 유지하고 자간만 더 바짝 붙인다. */
+     크기를 줄이되 화살표 사이 간격은 유지한다. */
   .apply-submit-btn { gap: 14px; padding-inline: 8px; }
-  .apply-arrows { font-size: 34px; letter-spacing: -6px; }
+  .apply-arrows { gap: 3px; font-size: 20px; letter-spacing: 0; }
 }
 @keyframes apply-arrow-in {
   0%, 45%, 100% { opacity: 0.55; transform: scale(0.95); text-shadow: none; }
