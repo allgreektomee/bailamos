@@ -3392,7 +3392,7 @@ fieldset.apply-field { display: block; }
   pointer-events: none;
   font-style: normal;
   gap: 4px;
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 0.7;
   letter-spacing: 0;
@@ -3424,7 +3424,7 @@ fieldset.apply-field { display: block; }
   /* 모바일에서도 긴 언어 문구(영어·스페인어)가 화살표 10개씩과 함께 한 줄에 들어가게
      크기를 줄이되 화살표 사이 간격은 유지한다. */
   .apply-submit-btn { gap: 14px; padding-inline: 8px; }
-  .apply-arrows { gap: 3px; font-size: 20px; letter-spacing: 0; }
+  .apply-arrows { gap: 3px; font-size: 23px; letter-spacing: 0; }
 }
 @keyframes apply-arrow-in {
   0%, 45%, 100% { opacity: 0.55; transform: scale(0.95); text-shadow: none; }
