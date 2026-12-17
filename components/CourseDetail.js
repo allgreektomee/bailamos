@@ -7,7 +7,7 @@ import { useContactDialog } from "@/components/ContactDialog";
 import PrivateLessons from "@/components/PrivateLessons";
 import { useI18n } from "@/components/Language";
 import { hasClassFrame, openingFor, resolveCourse, showsWhen } from "@/lib/curriculum";
-import { applyHref, applyWindow } from "@/lib/apply";
+import { applyHref, applyWindow, noticeCourses } from "@/lib/apply";
 import { dayName, localizeCourse, longDate } from "@/lib/i18n";
 import { photoAlt } from "@/lib/photoAlts";
 import { nextOpening, openingAfter } from "@/lib/calendar";
@@ -17,6 +17,23 @@ import { trackEvent } from "@/lib/analytics";
 // '수업 오실 때 준비사항' 항목별 장식 아이콘. 순서(신발 → 복장 → 준비물)로 붙이고
 // 문구는 curriculum.js 원문·i18n 번역을 그대로 쓴다(2026-12-07 지운 님 "샤방하게").
 const PREP_ICONS = ["👠", "👗", "💧"];
+
+// 공지 승인 기록은 과정과 개강일을 함께 저장한다.
+// 다음 기수는 기존 기수의 공지 여부를 물려받지 않는다.
+const announcedOpeningDates = Object.freeze({
+  beginner: "2027-01-30",
+  "beginner-intermediate": "2027-01-09",
+  "upper-intermediate": "2027-01-03",
+  "special-intermediate": "2027-01-04",
+  advanced: "2027-01-07",
+  walk: "2027-01-09",
+  competition: "2027-01-07",
+});
+
+function isAnnouncedOpening(courseId, opening, today) {
+  return announcedOpeningDates[courseId] === opening &&
+    noticeCourses(today).some((row) => row.id === courseId && row.opening === opening);
+}
 
 function periodText(course, t) {
   if (course.duration) return course.duration;
@@ -266,6 +283,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
   // 진행 중인 수업 페이지에서는 바뀌기 전 기수의 개강일을 그대로 보여 준다(auto=false).
   const openingShown = !source.private;
   const opening = openingShown ? openingFor(source, today, !ongoing) : null;
+  const openingIsAnnounced = Boolean(opening && (ongoing || isAnnouncedOpening(courseId, opening, today)));
   // 두 버튼 틀은 인텐시브·대회 준비반·개인레슨을 뺀 모든 과정에 깔린다(2026-12-06 지운 님 지시).
   // 미리보기 데이터를 아직 적지 않은 과정은 달력의 다음 개강일 + '커리큘럼은 준비 중입니다'로 그린다.
   const framed = hasClassFrame(course.id);
@@ -294,7 +312,9 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
             {opening
               ? course.id === "practica"
                 ? t("practicaOpenOn")(longDate(lang, opening))
-                : t("openingOn")(longDate(lang, opening))
+                : openingIsAnnounced
+                  ? t("openingOn")(longDate(lang, opening))
+                  : `${longDate(lang, opening)}${lang === "ko" ? " " : " · "}${t("openingSoon")}`
               : t(course.openingSoon ? "openingSoon" : "openingTbd")}
           </dd>
         </>
