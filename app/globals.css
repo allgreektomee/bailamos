@@ -827,25 +827,26 @@ html[lang="ko"] .hero-invite { word-break: keep-all; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 46px;
+  gap: 9px;
+  min-height: 44px;
   max-width: 100%;
   margin-top: 16px;
-  padding: 10px 21px;
-  border: 1px solid #4a2a63;
-  border-radius: 999px;
-  background: linear-gradient(120deg, #503068, #6c4885);
-  box-shadow: 0 4px 12px rgba(75, 42, 98, .16);
-  color: #fffaf5;
-  font-size: calc(15px * var(--ts, 1));
+  padding: 8px 13px;
+  border: 1px solid #a27bb4;
+  border-inline-start: 3px solid #70488a;
+  border-radius: 7px;
+  background: #f6ebfa;
+  box-shadow: 0 2px 6px rgba(75, 42, 98, .10);
+  color: #512867;
+  font-size: calc(12px * var(--ts, 1));
   font-weight: 700;
   line-height: 1.3;
   text-decoration: none;
   text-wrap: balance;
 }
-.hero-beginner-link svg { flex: 0 0 auto; color: #f6d8b2; }
-.hero-beginner-link:hover { background: #4a2a63; color: #fff; }
-.hero-beginner-link:focus-visible { outline: 2px solid #4a2a63; outline-offset: 3px; }
+.hero-beginner-link svg { flex: 0 0 auto; width: 14px; height: 14px; color: #70488a; }
+.hero-beginner-link:hover { background: #edddf4; color: #412054; }
+.hero-beginner-link:focus-visible { outline: 2px solid #70488a; outline-offset: 3px; }
 .hero-invite-rule {
   display: block;
   width: 34px;
