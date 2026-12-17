@@ -3385,19 +3385,19 @@ fieldset.apply-field { display: block; }
 .apply .inquire-btn:disabled { opacity: 0.55; cursor: default; }
 /* 신청 버튼 글자 양쪽 화살표 — 크게, 글자에서 조금 띄워 한쪽 10개씩 번갈아 안쪽으로 반짝이며 모인다
    (2026-12-17 지운 님 지시: 한쪽에 10개씩, 글자에서 조금만 멀게). */
-.apply-submit-btn { gap: 14px; padding-inline: 12px; white-space: nowrap; overflow: hidden; }
+.apply-submit-btn { gap: 18px; padding-inline: 12px; white-space: nowrap; overflow: hidden; }
 .apply-arrows {
   display: inline-flex;
   flex: none;
   pointer-events: none;
   font-style: normal;
-  font-size: 44px;
+  font-size: 38px;
   font-weight: 900;
   line-height: 0.7;
-  letter-spacing: -12px;
+  letter-spacing: -5px;
   color: #ffd75e;
 }
-.apply-arrows i { font-style: normal; opacity: 0.15; animation: apply-arrow-in 1.4s ease-in-out infinite; }
+.apply-arrows i { font-style: normal; opacity: 0.55; animation: apply-arrow-in 1.4s ease-in-out infinite; }
 /* 왼쪽은 바깥→안쪽, 오른쪽은 반 박자 뒤 바깥→안쪽으로 번갈아 반짝인다. */
 .apply-arrows-left i:nth-child(1) { animation-delay: 0.00s; }
 .apply-arrows-left i:nth-child(2) { animation-delay: 0.05s; }
@@ -3422,12 +3422,12 @@ fieldset.apply-field { display: block; }
 @media (max-width: 799px) {
   /* 모바일에서도 긴 언어 문구(영어·스페인어)가 화살표 10개씩과 함께 한 줄에 들어가게
      크기는 유지하고 자간만 더 바짝 붙인다. */
-  .apply-submit-btn { gap: 10px; padding-inline: 8px; }
-  .apply-arrows { font-size: 40px; letter-spacing: -13px; }
+  .apply-submit-btn { gap: 14px; padding-inline: 8px; }
+  .apply-arrows { font-size: 34px; letter-spacing: -6px; }
 }
 @keyframes apply-arrow-in {
-  0%, 45%, 100% { opacity: 0.15; transform: scale(0.85); text-shadow: none; }
-  15% { opacity: 1; transform: scale(1.3); text-shadow: 0 0 10px rgba(255, 215, 94, 0.95), 0 0 22px rgba(255, 215, 94, 0.65); }
+  0%, 45%, 100% { opacity: 0.55; transform: scale(0.95); text-shadow: none; }
+  15% { opacity: 1; transform: scale(1.15); text-shadow: 0 0 10px rgba(255, 215, 94, 0.95), 0 0 22px rgba(255, 215, 94, 0.65); }
 }
 @media (prefers-reduced-motion: reduce) {
   .apply-arrows i { animation: none; opacity: 0.9; }
