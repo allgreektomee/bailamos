@@ -175,7 +175,7 @@ function WeekList({ course, weekUnit }) {
 //   · preview.opening : 진행 중 기수 페이지에서 '공지된 다음 기수'의 개강일
 //   · preview.after   : 메인 상세가 다음 기수로 바뀐 뒤, 그 뒤 첫 개강(= 다다음 기수)
 //   · preview.pending : 다다음 기수 커리큘럼이 아직 없음 → '커리큘럼은 준비 중입니다'
-function NextPreview({ preview, today, action, openingSoon }) {
+function NextPreview({ preview, today, action, openingSoon, sameWeeks = [] }) {
   const { lang, t } = useI18n();
   const [open, setOpen] = useState(false);
   const opening = preview.opening
@@ -186,6 +186,8 @@ function NextPreview({ preview, today, action, openingSoon }) {
   const pending = Boolean(preview.pending);
   const changed = !pending && Boolean(preview.curriculumChanged);
   const changes = preview.changes || [];
+  const sameTopics = pending || changed ? [] : sameWeeks.map((week, index) => ({ week: index + 1, topic: week.topic })).filter((week) => week.topic);
+  const visibleTopics = changed ? changes : sameTopics;
   return (
     <div className="next-preview">
       <div className="next-preview-row">
@@ -222,15 +224,15 @@ function NextPreview({ preview, today, action, openingSoon }) {
               <dt>📋 {t("curriculum")}</dt>
               <dd>{pending ? t("nextPending") : changed ? t("nextChanged") : t("nextSame")}</dd>
             </dl>
-            {changed && changes.length ? (
+            {visibleTopics.length ? (
               <>
                 {/* 다음 회차 커리큘럼을 통째로 아는 과정(초급 트레이닝 특강)은 '변경 내역' 대신
                     '다음 기수 커리큘럼'으로 이름을 붙인다(nextPreview.fullCurriculum). */}
                 <p className="next-preview-changes-label">
-                  {t(preview.fullCurriculum ? "nextCurriculum" : "nextChanges")}
+                  {t(!changed || preview.fullCurriculum ? "nextCurriculum" : "nextChanges")}
                 </p>
                 <ul className="next-preview-changes">
-                  {changes.map((change, index) => (
+                  {visibleTopics.map((change, index) => (
                     <li key={`${change.week ?? ""}-${index}`}>
                       {change.week ? `${t("weekUnit")(change.week)} — ` : ""}
                       {change.topic}
@@ -390,6 +392,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
             preview={preview}
             today={today}
             openingSoon={Boolean(course.openingSoon)}
+            sameWeeks={ongoing && view.announced ? course.weeks : undefined}
             action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable} /> : null}
           />
         ) : null}
