@@ -6,7 +6,7 @@ import CourseName from "@/components/CourseName";
 import { useContactDialog } from "@/components/ContactDialog";
 import PrivateLessons from "@/components/PrivateLessons";
 import { useI18n } from "@/components/Language";
-import { hasClassFrame, openingFor, resolveCourse, showsWhen } from "@/lib/curriculum";
+import { classState, hasClassFrame, openingFor, resolveCourse, showsWhen } from "@/lib/curriculum";
 import { applyHref, applyWindow, noticeCourses } from "@/lib/apply";
 import { dayName, localizeCourse, longDate } from "@/lib/i18n";
 import { photoAlt } from "@/lib/photoAlts";
@@ -285,7 +285,8 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
   // 진행 중인 수업 페이지에서는 바뀌기 전 기수의 개강일을 그대로 보여 준다(auto=false).
   const openingShown = !source.private;
   const opening = openingShown ? openingFor(source, today, !ongoing) : null;
-  const openingIsAnnounced = Boolean(opening && (ongoing || isAnnouncedOpening(courseId, opening, today)));
+  const intensiveInProgress = courseId === "intensive" && classState(source, today) === "ongoing";
+  const openingIsAnnounced = Boolean(opening && (ongoing || intensiveInProgress || isAnnouncedOpening(courseId, opening, today)));
   // 두 버튼 틀은 인텐시브·대회 준비반·개인레슨을 뺀 모든 과정에 깔린다(2026-12-06 지운 님 지시).
   // 미리보기 데이터를 아직 적지 않은 과정은 달력의 다음 개강일 + '커리큘럼은 준비 중입니다'로 그린다.
   const framed = hasClassFrame(course.id);
@@ -315,7 +316,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
               ? course.id === "practica"
                 ? t("practicaOpenOn")(longDate(lang, opening))
                 : openingIsAnnounced
-                  ? t("openingOn")(longDate(lang, opening))
+                  ? `${t("openingOn")(longDate(lang, opening))}${intensiveInProgress ? ` · ${t("statusLabels").ongoing}` : ""}`
                   : `${longDate(lang, opening)}${lang === "ko" ? " " : " · "}${t("openingSoon")}`
               : t(course.openingSoon ? "openingSoon" : "openingTbd")}
           </dd>

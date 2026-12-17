@@ -208,7 +208,7 @@ export default function InmuDetail({ dates = [] }) {
               return (
                 <li key={item.date} className={item.party ? "inmu-date-featured" : undefined}>
                   <b>{longDate(lang, item.date)}</b>
-                  <span className="inmu-date-time">20:00–00:00</span>
+                  <span className="inmu-date-time">{(item.time || "20:00–24:00").replace(/24:00$/, "00:00")}</span>
                   {dj ? <span className="inmu-date-dj">DJ {dj}</span> : null}
                   {item.party ? <span className="inmu-party">{t("inmuPartyTag")}</span> : null}
                 </li>

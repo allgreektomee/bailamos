@@ -455,6 +455,14 @@ function PostCard({ post }) {
   );
 }
 
+const heroBeginnerLabels = {
+  ko: "탱고가 처음이라면",
+  en: "New to tango?",
+  zh: "第一次跳探戈？",
+  ja: "タンゴが初めての方へ",
+  es: "¿Nuevo en el tango?",
+};
+
 export default function HomePage({ dateQuery, latestPost, today }) {
   const { lang, t } = useI18n();
   const regular = classes.filter((course) => course.track !== "special");
@@ -489,6 +497,13 @@ export default function HomePage({ dateQuery, latestPost, today }) {
             <span className="hero-guide">{t("heroGuide")}</span>
             <span className="hero-invite">{t("heroInvite")}</span>
           </h1>
+          <Link href={`/classes/beginner${dateQuery || ""}`} className="hero-beginner-link">
+            <span>{heroBeginnerLabels[lang] || heroBeginnerLabels.ko}</span>
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" focusable="false">
+              <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+          <span className="hero-invite-rule" aria-hidden="true" />
           {/* 대문 맨 아래: "아르헨티나 탱고란?" 글자 자체가 누르는 버튼 하나, 그 아래 홈페이지 공유하기. */}
           <div className="hero-about-row">
             <Link href="/argentine-tango" className="hero-about-link">
