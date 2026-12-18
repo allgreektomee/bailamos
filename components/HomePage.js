@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BrandIcon, ContactBoards, openOnPhone } from "@/components/ContactLinks";
 import { useContactDialog } from "@/components/ContactDialog";
 import EventPopup from "@/components/EventPopup";
+import ComicTeaser from "@/components/ComicTeaser";
 import HeroShare from "@/components/HeroShare";
 import CourseName, { splitCourseName } from "@/components/CourseName";
 import { useI18n } from "@/components/Language";
@@ -711,6 +712,8 @@ export default function HomePage({ dateQuery, latestPost, today }) {
           </p>
         </section>
       ) : null}
+
+      <ComicTeaser />
 
       <section className="section" id="contact">
         <div className="section-head">

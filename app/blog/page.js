@@ -1,3 +1,4 @@
+import Link from "next/link";
 import BlogList from "@/components/BlogList";
 import Tx from "@/components/Tx";
 import { getAllPostsPage } from "@/lib/blog";
@@ -21,6 +22,7 @@ export default async function Page() {
       <p className="section-lead">
         <Tx k="blogLead" />
       </p>
+      <p className="comic-blog-link"><Link href="/comics">땅고 명랑만화 모아보기 <span aria-hidden="true">→</span></Link></p>
       <BlogList initialPosts={posts} total={total} />
     </section>
   );

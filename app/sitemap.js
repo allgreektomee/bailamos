@@ -1,6 +1,7 @@
 import { classes } from "@/lib/curriculum";
 import { getPosts } from "@/lib/blog";
 import { teachers } from "@/lib/teachers";
+import { comicEpisodes, comicPath } from "@/lib/comics";
 
 const site = "https://btstango.com";
 
@@ -18,5 +19,6 @@ export default function sitemap() {
     ...(post.date ? { lastModified: post.date } : {}),
   }));
 
-  return [...pages, ...courses, ...people, ...posts];
+  const comics = ["/comics", ...comicEpisodes.map(comicPath)].map((path) => ({ url: `${site}${path}` }));
+  return [...pages, ...courses, ...people, ...posts, ...comics];
 }

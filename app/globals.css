@@ -4641,3 +4641,57 @@ html[lang="es"] .section-techtree .section-head h2 {
 .apply-price-lines { margin-top: 10px; }
 .apply-price-lines p { display: flex; justify-content: space-between; gap: 12px; margin: 4px auto; max-width: 420px; font-size: calc(14.5px * var(--ts, 1)); }
 .apply-price-lines .apply-price-total { justify-content: center; margin-top: 10px; }
+
+/* 땅고 명랑만화: 홈과 수업 블로그는 진입점, 스크롤 만화는 전용 페이지. */
+.topbar nav a.nav-comics-mobile { display: none; }
+@media (max-width: 799px) {
+  .topbar nav.open a.nav-comics-mobile {
+    display: flex; grid-column: 1 / -1;
+    color: var(--accent); background: var(--accent-soft);
+  }
+}
+.comic-home { --comic-paper: #fff8eb; }
+.comic-series, .comic-reader { --comic-paper: #fff8eb; max-width: 760px; }
+.comic-card {
+  display: grid; grid-template-columns: minmax(0, 178px) minmax(0, 1fr);
+  overflow: hidden; color: var(--ink); background: var(--comic-paper, #fff8eb);
+  border: 1px solid #e8d7ba; border-radius: 18px; text-decoration: none;
+}
+.comic-home .comic-card { max-width: 650px; margin-inline: auto; }
+.comic-card:hover { border-color: var(--accent); text-decoration: none; }
+.comic-card > img { display: block; width: 100%; height: 100%; max-height: 225px; object-fit: cover; object-position: center 45%; }
+.comic-card-copy { align-self: center; padding: clamp(14px, 3vw, 28px); overflow-wrap: anywhere; }
+.comic-kicker { display: block; color: #6d4728; font-size: .78em; font-weight: 800; letter-spacing: .07em; }
+.comic-card-copy strong { display: block; margin-top: 5px; font: 700 clamp(18px, 3vw, 27px)/1.3 var(--display); }
+.comic-card-copy p { margin: 8px 0; color: #625043; font-size: .91em; }
+.comic-card-action, .comic-more a, .comic-back { color: var(--accent); font-weight: 700; }
+.comic-more { text-align: center; margin: 12px 0 0; }
+.comic-blog-link a {
+  display: inline-flex; gap: 12px; align-items: center; min-height: 44px;
+  padding: 8px 15px; color: var(--accent); background: var(--accent-soft);
+  border-radius: 10px; font-weight: 700; text-decoration: none;
+}
+.comic-series, .comic-reader { padding-top: clamp(20px, 4vw, 44px); }
+.comic-intro { padding: clamp(20px, 5vw, 44px); margin: 0 0 24px; background: var(--comic-paper); border: 1px solid #e8d7ba; border-radius: 18px; }
+.comic-intro h1 { margin: 7px 0; font: 700 clamp(26px, 5vw, 50px)/1.22 var(--display); word-break: keep-all; }
+.comic-intro p { margin: 10px 0 0; color: #625043; }
+.comic-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-block: 16px 0; }
+.comic-button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px;
+  border: 1px solid var(--accent); border-radius: 9px; color: var(--accent); font-weight: 700;
+  text-decoration: none;
+}
+.comic-button-primary { background: var(--accent); color: #fff; }
+.comic-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; }
+.comic-list { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; }
+.comic-strips { margin-inline: auto; max-width: 720px; }
+.comic-strips img { display: block; width: 100%; height: auto; }
+.comic-episode-foot { margin-top: 24px; padding: 16px 0; border-top: 1px solid var(--line); }
+.comic-preview { margin: 0; padding: 12px 16px; background: var(--comic-paper); border-radius: 10px; }
+.comic-preview strong { display: block; margin-top: 3px; }
+@media (max-width: 540px) {
+  .comic-card { grid-template-columns: minmax(0, 31%) minmax(0, 1fr); }
+  .comic-card > img { max-height: 190px; }
+  .comic-card-copy { padding: 12px 13px; }
+  .comic-reader { padding-inline: 10px; }
+}
