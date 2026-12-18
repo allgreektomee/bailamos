@@ -281,9 +281,15 @@ export default function InmuDetail({ dates = [] }) {
         </div>
       </section>
 
-      {/* 마무리: 포스터 한 장과 페이스북 그룹 버튼 */}
-      <section className="inmu-cta">
-        <img src="/images/inmudang/poster-square.webp" alt={t("inmuPosterAlt")} loading="lazy" />
+      {/* 마무리: 인무땅 단체 사진과 예약·페이스북 버튼 */}
+      <section className="inmu-cta" id="inmudang-group-photo">
+        <img
+          src="/images/inmudang/o-nada-group-four.webp"
+          alt={photoAlt("/images/inmudang/o-nada-group-four.webp", lang)}
+          width={1440}
+          height={1080}
+          loading="lazy"
+        />
         <div className="inmu-cta-body">
           <b>{t("inmuCtaTitle")}</b>
           <p>{t("inmuCtaText")}</p>
