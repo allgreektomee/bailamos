@@ -247,8 +247,8 @@ export default function InmuDetail({ dates = [] }) {
               </li>
             ))}
           </ol>
-          <figure className="inmu-figure" id="inmudang-group-photo">
-            <img src="/images/inmudang/o-nada-group-four.webp" alt={photoAlt("/images/inmudang/o-nada-group-four.webp", lang)} width={1440} height={1080} loading="lazy" />
+          <figure className="inmu-figure">
+            <img src="/images/inmudang/noodle-portrait.webp" alt={photoAlt("/images/inmudang/noodle-portrait.webp", lang)} loading="lazy" />
           </figure>
         </div>
         <p className="inmu-guide-note">{t("inmuGuideNote")}</p>
@@ -281,9 +281,15 @@ export default function InmuDetail({ dates = [] }) {
         </div>
       </section>
 
-      {/* 마무리: 인무땅 포스터와 예약·페이스북 버튼 */}
-      <section className="inmu-cta">
-        <img src="/images/inmudang/poster-square.webp" alt={t("inmuPosterAlt")} loading="lazy" />
+      {/* 마무리: 인무땅 단체 사진과 예약·페이스북 버튼 */}
+      <section className="inmu-cta" id="inmudang-group-photo">
+        <img
+          src="/images/inmudang/o-nada-group-four.webp"
+          alt={photoAlt("/images/inmudang/o-nada-group-four.webp", lang)}
+          width={1440}
+          height={1080}
+          loading="lazy"
+        />
         <div className="inmu-cta-body">
           <b>{t("inmuCtaTitle")}</b>
           <p>{t("inmuCtaText")}</p>
