@@ -39,6 +39,7 @@ function periodText(course, t) {
   if (course.duration) return course.duration;
   if (course.weeks?.length) return t("weeksOf")(course.weeks.length);
   if (course.groups) return t("weeksOf")(24);
+  if (course.curriculumPending && course.sessions?.length) return t("weeksOf")(course.sessions.length);
   return t("openBatch");
 }
 
@@ -252,9 +253,11 @@ function NextPreview({ preview, today, action, openingSoon, sameWeeks = [] }) {
 // 다음 기수 모집 공지가 올라오기 전에는 연하게 잠그고(disabled), 공지로 커리큘럼이 바뀐
 // 과정만 resolveCourse 의 ongoingAvailable 이 true 가 되어 전용 페이지(/classes/[id]/ongoing)로 연결한다.
 // 2026-12-06 지운 님 정정 — 개강일이 달력으로 자동 전환된 것만으로는 열지 않는다(autoCohort).
-function OngoingLink({ courseId, enabled }) {
-  const { t } = useI18n();
-  const label = t("ongoingApply");
+const pastCohortLabels = { ko: "이전 기수 수업 보기", en: "View previous course", zh: "查看上一期课程", ja: "前の期の講座を見る", es: "Ver el curso anterior" };
+
+function OngoingLink({ courseId, enabled, ended }) {
+  const { lang, t } = useI18n();
+  const label = ended ? (pastCohortLabels[lang] || pastCohortLabels.en) : t("ongoingApply");
   if (!enabled) {
     return (
       <button type="button" className="ongoing-btn" disabled title={t("ongoingLocked")}>
@@ -278,6 +281,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
   const view = resolveCourse(courseId, today);
   if (!view) return null;
   const ongoing = mode === "ongoing";
+  const previousEnded = Boolean(view.ongoingAvailable && view.ongoingCourse?.end && today > view.ongoingCourse.end);
   const source = ongoing ? view.ongoingCourse || view.course : view.course;
   const course = localizeCourse(source, lang, Boolean(source.ownCurriculum));
   // 정보표 맨 윗줄 '개강일'(2026-12-06 지운 님 지시): 요일·시간 위에 보라색 굵게로 강조한다.
@@ -362,7 +366,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
       {/* 진행 중인 수업 전용 페이지: 맨 위에 배지와 공지된 다음 기수로 돌아가는 링크 */}
       {ongoing ? (
         <div className="ongoing-bar">
-          <span className="ongoing-badge">{t("ongoingBadge")}</span>
+          <span className="ongoing-badge">{previousEnded ? (pastCohortLabels[lang] || pastCohortLabels.en) : t("ongoingBadge")}</span>
           <Link className="ongoing-back-link" href={`/classes/${course.id}`}>
             {view.announced ? t("ongoingNextCourse") : t("ongoingDetail")} →
           </Link>
@@ -394,11 +398,11 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
             today={today}
             openingSoon={Boolean(course.openingSoon)}
             sameWeeks={ongoing && view.announced ? course.weeks : undefined}
-            action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable} /> : null}
+            action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable} ended={previousEnded} /> : null}
           />
         ) : null}
         {course.warn ? <div className="warn">{course.warn}</div> : null}
-        <Inquire courseId={course.id} boxed mode={ongoing ? "oneday" : undefined} today={today} />
+        {!(ongoing && previousEnded) ? <Inquire courseId={course.id} boxed mode={ongoing ? "oneday" : undefined} today={today} /> : null}
       </div>
       {course.story?.length ? (
         <section className="card detail-story">
@@ -465,10 +469,14 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           </div>
         </section>
       ) : null}
-      <section className="card detail-curriculum">
-        {course.private ? null : <h3>{t("curriculum")}</h3>}
-        {curriculum}
-      </section>
+      {course.curriculumPending ? (
+        <p className="note detail-curriculum">{t("statusLabels").soon}</p>
+      ) : (
+        <section className="card detail-curriculum">
+          {course.private ? null : <h3>{t("curriculum")}</h3>}
+          {curriculum}
+        </section>
+      )}
     </article>
   );
 }
