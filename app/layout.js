@@ -27,8 +27,8 @@ export const metadata = {
   },
   // 파비콘은 흰 바탕 로고(2026-12-16 지운 님 지시 — 보라 배경은 옛 로고).
   icons: {
-    icon: "/logo-white.svg",
-    apple: "/logo-white.svg",
+    icon: { url: "/icon.png?v=20261219", type: "image/png", sizes: "192x192" },
+    apple: { url: "/icon.png?v=20261219", type: "image/png", sizes: "192x192" },
   },
   openGraph: {
     type: "website",
@@ -50,6 +50,7 @@ export const metadata = {
 /** 어두운 화면 모드에서도 항상 밝은 화면으로 보이게 한다. */
 export const viewport = {
   colorScheme: "only light",
+  themeColor: "#ffffff",
 };
 
 /** 모든 화면에 공통으로 넣는 구조화 데이터 — 댄스 스쿨 정보와 사이트 정보.
