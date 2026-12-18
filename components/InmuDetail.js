@@ -195,6 +195,16 @@ export default function InmuDetail({ dates = [] }) {
         </dl>
       </section>
 
+      <figure className="inmu-feature-poster" id="silver-star">
+        <img
+          src="/images/inmudang/silver-star-2026-12.jpg"
+          alt={photoAlt("/images/inmudang/silver-star-2026-12.jpg", lang)}
+          width={1554}
+          height={2048}
+          loading="lazy"
+        />
+      </figure>
+
       {/* 다음 인무땅 — 달력 데이터에서 그대로 가져오므로 달을 옮겨도 따라간다. */}
       {dates.length ? (
         <section className="inmu-next">

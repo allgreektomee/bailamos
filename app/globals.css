@@ -2445,6 +2445,10 @@ a.inquire-btn { text-decoration: none; }
 .inmu-sec-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid rgba(126, 17, 25, 0.16); }
 .inmu-sec-head span { color: #b08a44; font-size: calc(10.5px * var(--ts, 1)); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
 .inmu-sec-head h2 { margin: 0; color: #2c0709; font-family: var(--display); font-size: calc(21px * var(--ts, 1)); font-weight: 400; }
+/* 행사 포스터는 모바일에서도 날짜와 DJ 라인업 전체가 보이도록 자르지 않는다. */
+.inmu-feature-poster { max-width: 560px; margin: 32px auto 0; }
+.inmu-feature-poster img { display: block; width: 100%; height: auto; border-radius: 2px; }
+
 .inmu-next, .inmu-guide, .inmu-place { margin: 34px 0 0; }
 .inmu-dates { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
 .inmu-dates li { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; border: 1px solid rgba(126, 17, 25, 0.16); background: #fff; font-size: calc(14px * var(--ts, 1)); }
