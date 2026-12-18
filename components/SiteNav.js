@@ -30,7 +30,6 @@ export default function SiteNav() {
         <button type="button" className="nav-backdrop" aria-label={t("menuClose")} onClick={() => setOpen(false)} />
       ) : null}
       <nav id="site-nav" aria-label={t("navLabel")} className={open ? "open" : ""}>
-        <a className="nav-comics-mobile" href="/comics" onClick={() => setOpen(false)}>{t("navComics")}</a>
         {links.map((link) =>
           link.href === "/#contact" ? (
             <button
@@ -64,6 +63,7 @@ export default function SiteNav() {
             </a>
           ),
         )}
+        <a className="nav-comics-mobile" href="/comics" onClick={() => setOpen(false)}>{t("navComics")}</a>
         <LangSwitch variant="menu" />
         <TextSize />
       </nav>
