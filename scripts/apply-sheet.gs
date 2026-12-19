@@ -54,7 +54,7 @@ function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
     if (data.action === "verifiedBeginnerIntake") return verifiedBeginnerIntake_(data);
-    if (data.course === "1 초급" && PropertiesService.getScriptProperties().getProperty("RETAKE_WRITE_ENABLED") === "true") {
+    if (data.course === "1 초급" && PropertiesService.getScriptProperties().getProperty("RETAKE_REQUIRE_VERIFIED_BEGINNER") === "true") {
       return json_({ ok: false, error: "verified_intake_required" });
     }
     const sheet = sheet_();
@@ -95,6 +95,7 @@ function json_(body) {
 /**
  * Do not enable until private sheets are configured and distribution, deposits, and review are verified.
  * Script properties (not public): RETAKE_WRITE_ENABLED, RETAKE_ROSTER_ID, RETAKE_MASTER_ID.
+ * Set RETAKE_REQUIRE_VERIFIED_BEGINNER only after the new website path is healthy.
  * K is server-owned verification only; J blocks every row of a held application.
  */
 function verifiedBeginnerIntake_(data) {

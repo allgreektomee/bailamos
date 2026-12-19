@@ -7,7 +7,7 @@ const source = readFileSync(new URL("../scripts/apply-sheet.gs", import.meta.url
 const previous = ["1기", "ALUM", "리더", "010-0000-0000"];
 const current = ["4기", "CURRENT", "리더", "010-9999-9999"];
 
-function setup({ enabled = true, roster = [previous, current], mapping, noRoster = false } = {}) {
+function setup({ enabled = true, requireVerified = false, roster = [previous, current], mapping, noRoster = false } = {}) {
   const writes = [], appends = [];
   let intakeReads = 0, privateReads = 0;
   const intake = {
@@ -16,7 +16,7 @@ function setup({ enabled = true, roster = [previous, current], mapping, noRoster
     appendRow: (row) => appends.push(row),
   };
   const mappings = mapping || [["1 초급", "", "", "", "", "", "4기", "Y"]];
-  const props = { READ_KEY: "synthetic-test-key", RETAKE_WRITE_ENABLED: String(enabled), RETAKE_ROSTER_ID: "synthetic-roster", RETAKE_MASTER_ID: "synthetic-master" };
+  const props = { READ_KEY: "synthetic-test-key", RETAKE_WRITE_ENABLED: String(enabled), RETAKE_REQUIRE_VERIFIED_BEGINNER: String(requireVerified), RETAKE_ROSTER_ID: "synthetic-roster", RETAKE_MASTER_ID: "synthetic-master" };
   const ctx = vm.createContext({
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     Utilities: { formatDate: () => "synthetic-date" },
@@ -117,7 +117,7 @@ test("feature is closed without authorization, refuses stale mapping, and dry ru
 });
 
 test("legacy intake cannot add J and K controls or insert cell formulas", () => {
-  const run = setup();
+  const run = setup({ requireVerified: true });
   assert.equal(run.post(student).error, "verified_intake_required");
   const output = run.post({ ...other, name: "=spill()", status: "FREE", J: "review", K: "FREE" });
   assert.equal(output.ok, true);
@@ -180,4 +180,16 @@ test("disabling the feature retains the previous required depositor and POST sha
   const payload = JSON.parse(api.actualCalls[0].opts.body);
   assert.equal(payload.action, undefined);
   assert.equal(payload.key, undefined);
+});
+
+test("verified writes can be enabled without cutting off legacy beginner registrations", () => {
+  const staging = setup({ enabled: true, requireVerified: false });
+  assert.equal(staging.post(student).ok, true);
+  assert.equal(staging.appends.length, 1);
+  assert.equal(staging.post(request([student])).status, "FREE");
+  assert.equal(staging.writes.length, 1);
+  const enforced = setup({ enabled: true, requireVerified: true });
+  assert.equal(enforced.post(student).error, "verified_intake_required");
+  assert.equal(enforced.post(request([student])).status, "FREE");
+  assert.equal(enforced.appends.length, 0);
 });
