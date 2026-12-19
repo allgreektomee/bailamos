@@ -42,7 +42,21 @@ function track(name, params) {
   }
 }
 
-export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
+const beginnerIntakeCopy = {
+  ko: {
+    pre: "먼저 신청해 주세요. 닉네임과 휴대폰으로 초급 재수강 여부를 확인한 뒤 입금 여부를 안내합니다.",
+    review: "초급 재수강 여부를 확인 중이에요. 안내가 올 때까지 입금하지 마세요.",
+    free: "초급 무료 재수강으로 접수됐어요. 입금하지 않으셔도 됩니다.",
+    pay: "입금하실 금액",
+    depositor: "입금할 때 사용할 이름 (선택, 비우면 신청 닉네임)",
+  },
+  en: { pre: "Submit first. We will check whether your beginner retake is free before showing payment instructions.", review: "We are checking your eligibility. Please do not pay yet.", free: "Your free beginner retake was received. No payment is needed.", pay: "Amount due", depositor: "Bank transfer name (optional; defaults to your nickname)" },
+  zh: { pre: "请先提交报名。核实初级班重修资格后，我们会提示是否需要付款。", review: "正在核实重修资格，请先不要付款。", free: "已收到免费重修报名，无需付款。", pay: "应付金额", depositor: "转账人姓名（选填，默认使用报名昵称）" },
+  ja: { pre: "先にお申し込みください。初級クラスの再受講資格を確認してから、お支払いについてご案内します。", review: "再受講資格を確認中です。まだ振り込まないでください。", free: "初級クラスの無料再受講を受け付けました。お支払いは不要です。", pay: "お支払い金額", depositor: "振込人名（任意。空欄の場合はニックネーム）" },
+  es: { pre: "Envía primero la solicitud. Verificaremos si puedes repetir el curso inicial gratis antes de indicarte el pago.", review: "Estamos comprobando tu solicitud. No hagas el pago todavía.", free: "Recibimos tu solicitud para repetir gratis el curso inicial. No tienes que pagar.", pay: "Importe a pagar", depositor: "Nombre para la transferencia (opcional; se usará tu apodo si se deja en blanco)" },
+};
+
+export default function ApplyForm({ initialCourse, initialMode, nowIso, beginnerRetakeEnabled = false }) {
   const { lang, t } = useI18n();
   // 신청 주차 목록은 화면을 만든 서버의 시각으로 한 번에 계산한다(서버·화면이 다른 주차를 그리지 않도록).
   const now = new Date(nowIso || Date.now());
@@ -86,6 +100,9 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const [note, setNote] = useState("");
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("idle");
+  const [verifiedPayment, setVerifiedPayment] = useState(null);
+  const retakeIntake = beginnerRetakeEnabled && (course === "beginner" || extraCourses.includes("beginner"));
+  const retakeCopy = beginnerIntakeCopy[lang] || beginnerIntakeCopy.en;
   const [error, setError] = useState("");
 
   function courseName(id) {
@@ -386,6 +403,15 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         setError(data.error === "unconfigured" ? t("applyUnconfigured") : t("applyFail"));
         return;
       }
+      if (retakeIntake) {
+        const payment = data.payment;
+        if (!payment || (payment.review ? payment.payable !== null : !Number.isSafeInteger(payment.payable) || payment.payable < 0)) {
+          setStatus("idle");
+          setError(t("applyFail"));
+          return;
+        }
+        setVerifiedPayment(payment);
+      }
       setStatus("sent");
       track("apply_submit", { course });
       track("generate_lead", { course });
@@ -548,11 +574,25 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         <p className="apply-sent">{t("applySent")}</p>
         {/* 신청 완료 화면에도 금액과 계좌 복사를 한 번 더 보여 준다(인텐시브는 단톡방 안내 후 입금이라 계좌 복사는 두지 않는다). */}
         <div className="apply-sent-price">
-          {priceBlock}
-          {course === "intensive" ? null : (
-            <button type="button" className="apply-copy apply-copy-sent" onClick={copyAccount}>
-              {copied ? t("applyCopied") : t("applyCopy")}
-            </button>
+          {verifiedPayment ? (
+            verifiedPayment.review ? <p>{retakeCopy.review}</p> : verifiedPayment.payable === 0 ? <p>{retakeCopy.free}</p> : (
+              <>
+                <p>{retakeCopy.pay}: <strong>{new Intl.NumberFormat(lang, { style: "currency", currency: "KRW" }).format(verifiedPayment.payable)}</strong></p>
+                {verifiedPayment.depositor ? <p>{t("applyDepositor")}: {verifiedPayment.depositor}</p> : null}
+                <button type="button" className="apply-copy apply-copy-sent" onClick={copyAccount}>
+                  {copied ? t("applyCopied") : t("applyCopy")}
+                </button>
+              </>
+            )
+          ) : (
+            <>
+              {priceBlock}
+              {course === "intensive" ? null : (
+                <button type="button" className="apply-copy apply-copy-sent" onClick={copyAccount}>
+                  {copied ? t("applyCopied") : t("applyCopy")}
+                </button>
+              )}
+            </>
           )}
         </div>
         <p className="apply-chat">{t("applyChat")}</p>
@@ -819,7 +859,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         ) : null}
 
         {/* 수업료 금액은 닉네임·이름 입력칸 바로 위에 보여 준다(2026-12-16 지운 님 지시). */}
-        {priceBlock}
+        {retakeIntake ? <p className="apply-price">{retakeCopy.pre}</p> : priceBlock}
 
         {couple ? (
           // 대회 준비반: 포지션 대신 두 사람 닉네임을 한 줄에 나란히 받고, 휴대폰은 아래에 둔다.
@@ -886,6 +926,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               <p className="apply-fee-note">{t("feeGuideNote2")}</p>
             </div>
           </div>
+        ) : retakeIntake ? (
+          <label className="apply-field">
+            <span>{retakeCopy.depositor}</span>
+            <input name="depositor" value={depositor} maxLength={80} onChange={(event) => setDepositor(event.target.value)} />
+          </label>
         ) : (
           <div className="apply-field">
             <span>

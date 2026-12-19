@@ -1,4 +1,5 @@
-import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, applyWindow, hasBatch, hasDayOption, hasPackage, remainingWeeks, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, applyBatchesFor, applyPrices, dayWeeksTotal } from "@/lib/apply";
+import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, applyWindow, hasBatch, hasDayOption, hasPackage, remainingWeeks, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, applyBatchesFor, applyPrices, dayWeeksTotal, wonValue } from "@/lib/apply";
+import { resolveCourse } from "@/lib/curriculum";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -34,6 +35,8 @@ export async function POST(request) {
   if (!extras.ok || !applyWindow(course.id, undefined, oneDayMode ? "oneday" : "").open || extras.rows.some(({ course: extra }) => !applyWindow(extra.id).open)) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
+  const retakeIntake = process.env.APPLY_BEGINNER_RETAKE_ENABLED === "true" &&
+    (course.id === "beginner" || extras.rows.some((row) => row.course.id === "beginner"));
   // 커플 전용 과정은 포지션 대신 두 사람 이름을 받아 포지션 '커플', 이름 '리더 & 팔로워'로 적는다.
   // 그 밖의 과정은 기존처럼 리더/팔로워 중 하나를 받는다.
   const couple = isCoupleOnly(course.id);
@@ -50,7 +53,7 @@ export async function POST(request) {
   // 포지션 '커플'은 두 사람 수업료라 시트 금액도 두 배로 적는다(커플 전용 과정은 금액이 이미 커플 금액).
   const coupleRole = role === "커플" && !couple;
   // 인텐시브는 입금자명 칸 대신 수업료 안내가 있어 비워 두고 보낸다.
-  if (!name || (!depositor && course.id !== "intensive") || !phone) {
+  if (!name || (!depositor && course.id !== "intensive" && !retakeIntake) || !phone) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   if (body.source === "기타" && !sourceOther) {
@@ -117,6 +120,43 @@ export async function POST(request) {
   ];
 
   try {
+    if (retakeIntake) {
+      const key = process.env.APPLY_READ_KEY;
+      const currentGrade = Number(resolveCourse("beginner")?.course.cohortId?.match(/^beginner-([1-9]\d{0,3})$/)?.[1] || 0);
+      const prices = amounts.map(wonValue);
+      if (!key || !currentGrade || prices.some((value) => !Number.isSafeInteger(value) || value <= 0)) {
+        return Response.json({ ok: false, error: "unconfigured" }, { status: 503 });
+      }
+      const lines = payloads.map((payload, index) => ({
+        ...payload,
+        note: [weekLine, note].filter(Boolean).join("\n"),
+        won: prices[index],
+      }));
+      const posted = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "verifiedBeginnerIntake", key, currentGrade, lines }),
+        redirect: "manual",
+        cache: "no-store",
+      });
+      const location = posted.headers.get("location");
+      if (posted.status !== 302 || !location) return Response.json({ ok: false, error: "upstream" }, { status: 502 });
+      const destination = new URL(location);
+      if (destination.protocol !== "https:" || destination.hostname !== "script.googleusercontent.com") {
+        return Response.json({ ok: false, error: "upstream" }, { status: 502 });
+      }
+      const response = await fetch(destination, { cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      const review = result.status === "REVIEW";
+      if (!response.ok || !result.ok || !["PAID", "FREE", "REVIEW"].includes(result.status) ||
+          (review ? result.payable !== null : !Number.isSafeInteger(result.payable) || result.payable < 0)) {
+        return Response.json({ ok: false, error: "upstream" }, { status: 502 });
+      }
+      return Response.json({
+        ok: true,
+        payment: { review, payable: result.payable, depositor: result.payable ? clip(result.depositor, 80) : "" },
+      }, { headers: { "Cache-Control": "no-store" } });
+    }
     for (const payload of payloads) {
       const posted = await fetch(url, {
         method: "POST",
