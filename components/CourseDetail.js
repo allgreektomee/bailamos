@@ -177,7 +177,21 @@ function WeekList({ course, weekUnit }) {
 //   · preview.opening : 진행 중 기수 페이지에서 '공지된 다음 기수'의 개강일
 //   · preview.after   : 메인 상세가 다음 기수로 바뀐 뒤, 그 뒤 첫 개강(= 다다음 기수)
 //   · preview.pending : 다다음 기수 커리큘럼이 아직 없음 → '커리큘럼은 준비 중입니다'
-function NextPreview({ preview, today, action, openingSoon, sameWeeks = [] }) {
+const nonBeginnerCourseTerms = {
+  nextSame: "현재 수업과 동일한 커리큘럼으로 진행됩니다.",
+  nextChanged: "다음 수업부터 커리큘럼이 변경됩니다.",
+  nextCurriculum: "다음 수업 커리큘럼",
+  ongoingLocked: "다음 수업 모집 공지가 올라오면 열립니다.",
+  ongoingNextCourse: "공지된 다음 수업 보기",
+};
+
+function courseTerm(t, lang, courseId, key) {
+  return lang === "ko" && courseId !== "beginner" && nonBeginnerCourseTerms[key]
+    ? nonBeginnerCourseTerms[key]
+    : t(key);
+}
+
+function NextPreview({ courseId, preview, today, action, openingSoon, sameWeeks = [] }) {
   const { lang, t } = useI18n();
   const [open, setOpen] = useState(false);
   const opening = preview.opening
@@ -224,14 +238,14 @@ function NextPreview({ preview, today, action, openingSoon, sameWeeks = [] }) {
                   : t(openingSoon ? "openingSoon" : "nextTbd")}
               </dd>
               <dt>📋 {t("curriculum")}</dt>
-              <dd>{pending ? t("nextPending") : changed ? t("nextChanged") : t("nextSame")}</dd>
+              <dd>{pending ? t("nextPending") : courseTerm(t, lang, courseId, changed ? "nextChanged" : "nextSame")}</dd>
             </dl>
             {visibleTopics.length ? (
               <>
                 {/* 다음 회차 커리큘럼을 통째로 아는 과정(초급 트레이닝 특강)은 '변경 내역' 대신
                     '다음 기수 커리큘럼'으로 이름을 붙인다(nextPreview.fullCurriculum). */}
                 <p className="next-preview-changes-label">
-                  {t(!changed || preview.fullCurriculum ? "nextCurriculum" : "nextChanges")}
+                  {courseTerm(t, lang, courseId, !changed || preview.fullCurriculum ? "nextCurriculum" : "nextChanges")}
                 </p>
                 <ul className="next-preview-changes">
                   {visibleTopics.map((change, index) => (
@@ -254,14 +268,14 @@ function NextPreview({ preview, today, action, openingSoon, sameWeeks = [] }) {
 // 다음 기수 모집 공지가 올라오기 전에는 연하게 잠그고(disabled), 공지로 커리큘럼이 바뀐
 // 과정만 resolveCourse 의 ongoingAvailable 이 true 가 되어 전용 페이지(/classes/[id]/ongoing)로 연결한다.
 // 2026-12-06 지운 님 정정 — 개강일이 달력으로 자동 전환된 것만으로는 열지 않는다(autoCohort).
-const pastCohortLabels = { ko: "이전 기수 수업 보기", en: "View previous course", zh: "查看上一期课程", ja: "前の期の講座を見る", es: "Ver el curso anterior" };
+const pastCohortLabels = { ko: "이전 수업", en: "View previous course", zh: "查看上一期课程", ja: "前の期の講座を見る", es: "Ver el curso anterior" };
 
 function OngoingLink({ courseId, enabled }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const label = t("ongoingApply");
   if (!enabled) {
     return (
-      <button type="button" className="ongoing-btn" disabled title={t("ongoingLocked")}>
+      <button type="button" className="ongoing-btn" disabled title={courseTerm(t, lang, courseId, "ongoingLocked")}>
         <span className="ongoing-btn-dot" aria-hidden="true" />
         {label}
       </button>
@@ -367,9 +381,9 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
       {/* 진행 중인 수업 전용 페이지: 맨 위에 배지와 공지된 다음 기수로 돌아가는 링크 */}
       {ongoing ? (
         <div className="ongoing-bar">
-          <span className="ongoing-badge">{previousEnded ? (pastCohortLabels[lang] || pastCohortLabels.en) : t("ongoingBadge")}</span>
+          <span className="ongoing-badge">{previousEnded ? (courseId === "beginner" && lang === "ko" ? "이전 기수 수업" : (pastCohortLabels[lang] || pastCohortLabels.en)) : t("ongoingBadge")}</span>
           <Link className="ongoing-back-link" href={`/classes/${course.id}`}>
-            {view.announced ? t("ongoingNextCourse") : t("ongoingDetail")} →
+            {view.announced ? courseTerm(t, lang, courseId, "ongoingNextCourse") : t("ongoingDetail")} →
           </Link>
         </div>
       ) : null}
@@ -395,19 +409,13 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
         {meta}
         {framed ? (
           <NextPreview
+            courseId={course.id}
             preview={preview}
             today={today}
             openingSoon={Boolean(course.openingSoon)}
             sameWeeks={ongoing && view.announced ? course.weeks : undefined}
             action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable && !previousEnded} /> : null}
           />
-        ) : null}
-        {!ongoing && course.id === "upper-intermediate" && previousEnded && (source.curriculumPending || source.cohortId === "upper-intermediate-2027-1") && view.ongoingCourse?.weeks?.length > 0 ? (
-          <p className="note">
-            <Link className="ongoing-back-link" href="/classes/upper-intermediate/ongoing">
-              {pastCohortLabels[lang] || pastCohortLabels.en}
-            </Link>
-          </p>
         ) : null}
         {course.warn ? <div className="warn">{course.warn}</div> : null}
         {!(ongoing && previousEnded) ? <Inquire courseId={course.id} boxed mode={ongoing ? "oneday" : undefined} today={today} /> : null}
