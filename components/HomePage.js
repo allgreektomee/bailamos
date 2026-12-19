@@ -20,7 +20,7 @@ import { trackEvent } from "@/lib/analytics";
 
 /** 수업 박스 아래 두 칸: 왼쪽 '내용보기'는 상세 페이지, 오른쪽 '바로신청'은 신청서로 간다.
  *  신청서가 없는 과정(개인레슨)은 '바로신청'을 그리지 않는다. 모바일에서도 이 버튼으로 상세·신청을 누른다. */
-function CourseActions({ detailHref, courseId, today }) {
+function CourseActions({ detailHref, courseId, today, preparingSpecial = false }) {
   const { t } = useI18n();
   const apply = applyHref(courseId);
   // 준비중 과정이나 신청 기간이 지난 과정은 '바로신청'을 잠근다(2026-12-07 지운 님 지시).
@@ -33,7 +33,7 @@ function CourseActions({ detailHref, courseId, today }) {
       {apply ? (
         closed ? (
           <span className="course-btn course-btn-apply is-off" aria-disabled="true">
-            {t("courseApply")}
+            {preparingSpecial ? t("statusLabels").soon : t("courseApply")}
           </span>
         ) : (
           <Link href={apply} className="course-btn course-btn-apply" onClick={() => trackEvent("apply_click", { course: courseId, location: "home_card" })}>
@@ -236,7 +236,7 @@ function SpecialBoxes({ items, dateQuery, lang, today }) {
                     <span className="stair-marks">
                       <StepMark level={course.level} />
                     </span>
-                    <StatusTag status={course.status} openingSoon={course.openingSoon} />
+                    <StatusTag status={course.status} />
                   </span>
                   <span className="stair-name">
                     <CourseName name={course.name} />
@@ -244,7 +244,7 @@ function SpecialBoxes({ items, dateQuery, lang, today }) {
                   <span className="stair-sub">{t("specialSubs")[course.id]}</span>
                   <span className="stair-lead">{t("specialLeads")[course.id]}</span>
                 </Link>
-                <CourseActions detailHref={`/classes/${course.id}${dateQuery}`} courseId={course.id} today={today} />
+                <CourseActions detailHref={`/classes/${course.id}${dateQuery}`} courseId={course.id} today={today} preparingSpecial={course.status === "soon"} />
               </div>
             </li>
           );
@@ -314,7 +314,7 @@ function CourseList({ items, kicker, dateQuery, lang, columns, cover, boxes, tod
                 <Link href={detailHref} className="course-card-main">
                   {body}
                 </Link>
-                <CourseActions detailHref={detailHref} courseId={course.id} today={today} />
+                <CourseActions detailHref={detailHref} courseId={course.id} today={today} preparingSpecial={course.track === "special" && course.status === "soon"} />
               </article>
             )}
           </li>
