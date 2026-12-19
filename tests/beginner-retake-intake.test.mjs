@@ -193,3 +193,11 @@ test("verified writes can be enabled without cutting off legacy beginner registr
   assert.equal(enforced.post(request([student])).status, "FREE");
   assert.equal(enforced.appends.length, 0);
 });
+
+test("dot-separated phones match, a placeholder is not a phone, and nickname punctuation is identity", () => {
+  const run = setup({ roster: [["1기", "A.LUM", "리더", "010.0000.0000"]] });
+  assert.equal(run.post(request([{ ...student, name: "A.LUM", phone: "010.0000.0000" }])).status, "FREE");
+  assert.equal(run.post(request([{ ...student, name: "A.LUM", phone: "." }])).status, "REVIEW");
+  assert.equal(run.post(request([{ ...student, name: "A.LUM", phone: "010..0000.0000" }])).status, "REVIEW");
+  assert.equal(run.post(request([{ ...student, name: "ALUM", phone: "010.0000.0000" }])).status, "REVIEW");
+});

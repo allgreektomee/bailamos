@@ -159,7 +159,7 @@ function gradeNumber_(value) {
 
 function retakePhone_(value) {
   const raw = String(value || "").trim();
-  if (!/^[+\d ()-]+$/.test(raw)) return "";
+  if (!/^[+\d ().-]+$/.test(raw) || /(^|[^\d])\.|\.(?!\d)/.test(raw)) return "";
   let digits = raw.replace(/\D/g, "");
   if (/^82(?:0)?10\d{8}$/.test(digits)) digits = "0" + digits.replace(/^82(?:0)?/, "");
   if (/^10\d{8}$/.test(digits)) digits = "0" + digits;
