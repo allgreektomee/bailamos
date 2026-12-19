@@ -71,6 +71,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   // 일일수강이 있는 과정일 때만 위 3개 신청구분을 잠그고 일일수강 주차만 고르게 한다.
   const oneDayMode = initialMode === "oneday";
   const oneDay = oneDayMode && Boolean(course) && hasDayOption(course);
+  const includesBeginnerRegular = (course === "beginner" && !oneDay) || extraCourses.includes("beginner");
   // 일일수강에서 고른 회차는 "주차|날짜" 형태로 저장한다.
   const [dayWeeks, setDayWeeks] = useState([]);
   // 커스텀 드롭다운 두 개(신청과정·일일수강 주차) 가운데 지금 펼쳐진 것. 값은 "" | "course" | "week".
@@ -209,6 +210,9 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   /** 기본 과정을 바꾼다. 그 과정에 없는 신청구분이나 패키지·커플 이름이 남지 않게 정리한다. */
   function setPrimaryCourse(next) {
     setCourse(next);
+    if (next === "beginner" && !(oneDayMode && hasDayOption(next))) {
+      setRole((previous) => previous === "커플" ? "" : previous);
+    }
     if (!next || !applyBatchOptions(next).includes(batch)) setBatch("");
     setDayWeeks([]);
     if (!hasPackage(next)) setWithPackage(false);
@@ -247,6 +251,9 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       return;
     }
     if (oneDay || isMultiExcluded(course) || isMultiExcluded(next)) return;
+    if (next === "beginner") {
+      setRole((previous) => previous === "커플" ? "" : previous);
+    }
     setExtraCourses([...extraCourses, next]);
     setExtraBatches((prev) => ({ ...prev, [next]: prev[next] || defaultExtraBatch(next) }));
   }
@@ -368,7 +375,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       return;
     }
     // 신청과정은 커스텀 드롭다운이라 네이티브 required 검증이 없으므로 여기서 먼저 확인한다.
-    if (!course) {
+    if (!course || (includesBeginnerRegular && role === "커플")) {
       setError(t("applyRequired"));
       return;
     }
@@ -776,8 +783,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               {t("applyRole")} <em className="apply-req">*</em>
             </legend>
             <p className="apply-lock-note">{t("applyRoleHint")}</p>
-            <div className="apply-choices apply-split apply-split-3">
-              {applyRoles.map((value) => (
+            <div className={includesBeginnerRegular ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
+              {applyRoles.filter((value) => !includesBeginnerRegular || value !== "커플").map((value) => (
                 <label key={value} className={role === value ? "apply-choice is-on" : "apply-choice"}>
                   <input type="radio" name="role" {...markField(!role, false)} value={value} required checked={role === value} onChange={() => setRole(value)} />
                   {t(roleKey[value])}
@@ -905,7 +912,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               <span>
                 {t("applyName")} <em className="apply-req">*</em>
                 {/* 커플 신청은 한 칸에 두 이름을 적으므로 구분자·순서를 이름 라벨 바로 옆에 알린다. */}
-                {couple ? null : <em className="apply-couple-hint">{t("applyCoupleNameHint")}</em>}
+                {couple || includesBeginnerRegular ? null : <em className="apply-couple-hint">{t("applyCoupleNameHint")}</em>}
               </span>
               <input name="name" {...markField(!name.trim())} autoComplete="name" value={name} required maxLength={80} onChange={(event) => setName(event.target.value)} />
             </label>
@@ -946,7 +953,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               {t("applyDepositor")} <em className="apply-req">*</em> <em className="apply-hint">{t("applyDepositHint")}</em>
             </span>
             {/* 커플 각자 입금 안내는 입금자명 라벨 바로 밑줄(입력칸 위)에 둔다. */}
-            <p className="apply-depositor-hint">{t("applyDepositorHint")}</p>
+            {includesBeginnerRegular ? null : <p className="apply-depositor-hint">{t("applyDepositorHint")}</p>}
             <input name="depositor" {...markField(!depositor.trim())} aria-label={t("applyDepositor")} value={depositor} required maxLength={80} onChange={(event) => setDepositor(event.target.value)} />
             <button type="button" className="apply-copy" onClick={copyAccount}>
               {copied ? t("applyCopied") : t("applyCopy")}
