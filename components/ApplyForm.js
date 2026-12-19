@@ -12,6 +12,8 @@ import { contacts } from "@/lib/links";
 import { photoAlt } from "@/lib/photoAlts";
 import { trackSignupEvent } from "@/lib/analytics";
 
+const missingRing = { outline: "2px solid #c52b3e", outlineOffset: "-2px" };
+
 const roleHelpLabels = {
   ko: "역할이 고민되면 신청 전 문의하기",
   en: "Not sure which role to choose? Ask us before applying",
@@ -97,6 +99,30 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
+  const [validationAttempt, setValidationAttempt] = useState(0);
+  const formRef = useRef(null);
+
+  function markValidationAttempt() {
+    setValidationAttempt((count) => count + 1);
+  }
+
+  function missingField(missing) {
+    return validationAttempt > 0 && missing;
+  }
+
+  function markField(missing, showRing = true) {
+    return missingField(missing)
+      ? { "aria-invalid": true, ...(showRing ? { style: missingRing } : {}) }
+      : {};
+  }
+
+  useEffect(() => {
+    if (!validationAttempt) return;
+    const field = formRef.current?.querySelector('[aria-invalid="true"]:not(:disabled)');
+    if (!field) return;
+    field.focus({ preventScroll: true });
+    (field.closest("label") || field).scrollIntoView({ block: "center" });
+  }, [validationAttempt]);
 
   function courseName(id) {
     if (id === "practica") return t("applyPractica");
@@ -335,6 +361,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
 
   async function onSubmit(event) {
     event.preventDefault();
+    markValidationAttempt();
     trackSignupStart();
     if (source === "기타" && !sourceOther.trim()) {
       setError(t("applyRequired"));
@@ -595,7 +622,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       {/* 일일수강 신청은 성비를 맞추기 위해 거절될 수 있다는 점을 첫 소개글 바로 아래에 강조한다.
           대회 준비반은 커플로만 받으므로 이 안내를 두지 않는다(2026-12-08 지운 님 지시). */}
       {course !== "competition" && (oneDay || batch === applyDayBatch) ? <p className="apply-warn">{t("applyDayWarn")}</p> : null}
-      <form className="apply-form" onSubmit={onSubmit} onChangeCapture={trackSignupStart}>
+      <form ref={formRef} className="apply-form" onSubmit={onSubmit} onInvalidCapture={markValidationAttempt} onChangeCapture={trackSignupStart}>
         <div className="apply-field">
           <span>
             {t("applyCourse")} <em className="apply-req">*</em>
@@ -625,6 +652,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             <button
               type="button"
               ref={courseBtnRef}
+              {...markField(!course)}
               className={course ? "apply-course-box is-on" : "apply-course-box"}
               aria-haspopup="listbox"
               aria-expanded={openMenu === "course"}
@@ -719,7 +747,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               {extraCourses
                 .filter((id) => hasBatch(id))
                 .map((id) => (
-                  <div key={id} className="apply-extra-row">
+                  <div key={id} className="apply-extra-row" style={missingField(!extraBatches[id]) ? missingRing : undefined}>
                     <span className="apply-extra-name">{courseParts(id).name}</span>
                     <div className="apply-choices apply-split apply-split-3">
                       {applyBatchesFor(id).map((value) => (
@@ -727,6 +755,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                           <input
                             type="radio"
                             name={`extra-batch-${id}`}
+                            {...markField(!extraBatches[id], false)}
                             value={value}
                             checked={extraBatches[id] === value}
                             onChange={() => setExtraBatches((prev) => ({ ...prev, [id]: value }))}
@@ -742,7 +771,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         </div>
 
         {couple ? null : (
-          <fieldset className="apply-field">
+          <fieldset className="apply-field" style={missingField(!role) ? missingRing : undefined}>
             <legend>
               {t("applyRole")} <em className="apply-req">*</em>
             </legend>
@@ -750,7 +779,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             <div className="apply-choices apply-split apply-split-3">
               {applyRoles.map((value) => (
                 <label key={value} className={role === value ? "apply-choice is-on" : "apply-choice"}>
-                  <input type="radio" name="role" value={value} required checked={role === value} onChange={() => setRole(value)} />
+                  <input type="radio" name="role" {...markField(!role, false)} value={value} required checked={role === value} onChange={() => setRole(value)} />
                   {t(roleKey[value])}
                 </label>
               ))}
@@ -764,7 +793,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         )}
 
         {course && hasBatch(course) ? (
-          <fieldset className="apply-field">
+          <fieldset className="apply-field" style={missingField(!batch && !oneDay) ? missingRing : undefined}>
             <legend>
               {course === "intensive" || course === "practica" || couple ? t("applyBatchPick") : t("applyBatch")} <em className="apply-req">*</em>
             </legend>
@@ -776,6 +805,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                   <input
                     type="radio"
                     name="batch"
+                    {...markField(!batch && !oneDay, false)}
                     value={value}
                     required={!hasDayOption(course)}
                     disabled={oneDay}
@@ -791,6 +821,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                 <button
                   type="button"
                   ref={dayBtnRef}
+                  {...markField(!batch || (batch === applyDayBatch && !dayCount), Boolean(batch) || oneDay)}
                   className={batch === applyDayBatch ? "apply-day-box is-multi is-on" : oneDay ? "apply-day-box is-multi is-focus" : "apply-day-box is-multi"}
                   aria-expanded={dayListOpen}
                   aria-controls="apply-day-dates"
@@ -852,20 +883,20 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                 <span>
                   {t("applyLeaderName")} <em className="apply-req">*</em>
                 </span>
-                <input name="leader" autoComplete="name" value={leader} required maxLength={37} onChange={(event) => setLeader(event.target.value)} />
+                <input name="leader" {...markField(!leader.trim())} autoComplete="name" value={leader} required maxLength={37} onChange={(event) => setLeader(event.target.value)} />
               </label>
               <label className="apply-field">
                 <span>
                   {t("applyFollowerName")} <em className="apply-req">*</em>
                 </span>
-                <input name="follower" value={follower} required maxLength={37} onChange={(event) => setFollower(event.target.value)} />
+                <input name="follower" {...markField(!follower.trim())} value={follower} required maxLength={37} onChange={(event) => setFollower(event.target.value)} />
               </label>
             </div>
             <label className="apply-field">
               <span>
                 {t("applyPhone")} <em className="apply-req">*</em>
               </span>
-              <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} required maxLength={30} onChange={(event) => setPhone(event.target.value)} />
+              <input name="phone" {...markField(!phone.trim())} type="tel" inputMode="tel" autoComplete="tel" value={phone} required maxLength={30} onChange={(event) => setPhone(event.target.value)} />
             </label>
           </>
         ) : (
@@ -876,13 +907,13 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                 {/* 커플 신청은 한 칸에 두 이름을 적으므로 구분자·순서를 이름 라벨 바로 옆에 알린다. */}
                 {couple ? null : <em className="apply-couple-hint">{t("applyCoupleNameHint")}</em>}
               </span>
-              <input name="name" autoComplete="name" value={name} required maxLength={80} onChange={(event) => setName(event.target.value)} />
+              <input name="name" {...markField(!name.trim())} autoComplete="name" value={name} required maxLength={80} onChange={(event) => setName(event.target.value)} />
             </label>
             <label className="apply-field">
               <span>
                 {t("applyPhone")} <em className="apply-req">*</em>
               </span>
-              <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} required maxLength={30} onChange={(event) => setPhone(event.target.value)} />
+              <input name="phone" {...markField(!phone.trim())} type="tel" inputMode="tel" autoComplete="tel" value={phone} required maxLength={30} onChange={(event) => setPhone(event.target.value)} />
             </label>
           </div>
         )}
@@ -916,7 +947,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             </span>
             {/* 커플 각자 입금 안내는 입금자명 라벨 바로 밑줄(입력칸 위)에 둔다. */}
             <p className="apply-depositor-hint">{t("applyDepositorHint")}</p>
-            <input name="depositor" aria-label={t("applyDepositor")} value={depositor} required maxLength={80} onChange={(event) => setDepositor(event.target.value)} />
+            <input name="depositor" {...markField(!depositor.trim())} aria-label={t("applyDepositor")} value={depositor} required maxLength={80} onChange={(event) => setDepositor(event.target.value)} />
             <button type="button" className="apply-copy" onClick={copyAccount}>
               {copied ? t("applyCopied") : t("applyCopy")}
             </button>
@@ -940,14 +971,14 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           ) : null}
         </button>
 
-        <fieldset className="apply-field">
+        <fieldset className="apply-field" style={missingField(!source) ? missingRing : undefined}>
           <legend>
             {t("applySource")} <em className="apply-req">*</em>
           </legend>
           <div className="apply-choices apply-sources">
             {applySources.map((value) => (
               <label key={value} className={source === value ? "apply-choice is-on" : "apply-choice"}>
-                <input type="radio" name="source" value={value} required checked={source === value} onChange={() => setSource(value)} />
+                <input type="radio" name="source" {...markField(!source, false)} value={value} required checked={source === value} onChange={() => setSource(value)} />
                 {t(sourceKey[value])}
               </label>
             ))}
@@ -955,6 +986,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           {source === "기타" ? (
             <input
               name="sourceOther"
+              {...markField(!sourceOther.trim())}
               value={sourceOther}
               required
               maxLength={80}
