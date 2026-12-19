@@ -322,7 +322,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
                 ? t("practicaOpenOn")(longDate(lang, opening))
                 : openingIsAnnounced
                   ? `${t("openingOn")(longDate(lang, opening))}${intensiveInProgress ? ` · ${t("statusLabels").ongoing}` : ""}`
-                  : `${longDate(lang, opening)}${lang === "ko" ? " " : " · "}${t("openingSoon")}`
+                  : `${longDate(lang, opening)}${lang === "ko" ? " " : " · "}${t("openingSoon")}${!ongoing && source.lifecycleResolved && source.status === "soon" && !source.cohortApproved ? ` · ${t("statusLabels").soon}` : ""}`
               : t(course.openingSoon ? "openingSoon" : "openingTbd")}
           </dd>
         </>
