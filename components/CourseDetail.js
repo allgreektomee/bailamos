@@ -256,9 +256,9 @@ function NextPreview({ preview, today, action, openingSoon, sameWeeks = [] }) {
 // 2026-12-06 지운 님 정정 — 개강일이 달력으로 자동 전환된 것만으로는 열지 않는다(autoCohort).
 const pastCohortLabels = { ko: "이전 기수 수업 보기", en: "View previous course", zh: "查看上一期课程", ja: "前の期の講座を見る", es: "Ver el curso anterior" };
 
-function OngoingLink({ courseId, enabled, ended }) {
-  const { lang, t } = useI18n();
-  const label = ended ? (pastCohortLabels[lang] || pastCohortLabels.en) : t("ongoingApply");
+function OngoingLink({ courseId, enabled }) {
+  const { t } = useI18n();
+  const label = t("ongoingApply");
   if (!enabled) {
     return (
       <button type="button" className="ongoing-btn" disabled title={t("ongoingLocked")}>
@@ -399,7 +399,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
             today={today}
             openingSoon={Boolean(course.openingSoon)}
             sameWeeks={ongoing && view.announced ? course.weeks : undefined}
-            action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable} ended={previousEnded} /> : null}
+            action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable} /> : null}
           />
         ) : null}
         {course.warn ? <div className="warn">{course.warn}</div> : null}
