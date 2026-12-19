@@ -51,3 +51,15 @@ test("next-cohort curriculum is published only when present", () => {
   assert.equal(resolveCourse("upper-intermediate", "2027-01-03").course.curriculumPending, true);
   assert.equal(resolveCourse("upper-intermediate", "2027-01-03").course.weeks.length, 0);
 });
+
+test("fixed competition dates and after-week-two badge do not create an ongoing route", () => {
+  assert.equal(resolveCourse("competition", "2027-01-14").course.status, "ongoing");
+  assert.equal(resolveCourse("competition", "2027-02-11").ongoingAvailable, false);
+  assert.equal(applyWindow("competition", "2027-02-11").open, true);
+  assert.equal(applyWindow("competition", "2027-02-26").open, false);
+});
+
+test("an unapproved calendar date does not open intake even once it passes", () => {
+  assert.equal(applyWindow(pre, "2027-04-17").open, false);
+  assert.equal(applyWindow(pre, "2027-04-24").open, false);
+});
