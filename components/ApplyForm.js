@@ -927,6 +927,19 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           </div>
         )}
 
+        {error ? <p className="apply-error">{error}</p> : null}
+        {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
+        <button type="submit" className={applyClosed ? "inquire-btn apply-submit-btn is-off" : "inquire-btn apply-submit-btn"} disabled={status === "sending" || applyClosed}>
+          {/* 양쪽 화살표 10개씩이 번갈아 안쪽으로 반짝이며 신청 버튼으로 모인다(2026-12-17 지운 님 지시). */}
+          {status !== "sending" && !applyClosed ? (
+            <span className="apply-arrows apply-arrows-left" aria-hidden="true"><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i></span>
+          ) : null}
+          <span>{status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}</span>
+          {status !== "sending" && !applyClosed ? (
+            <span className="apply-arrows apply-arrows-right" aria-hidden="true"><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i></span>
+          ) : null}
+        </button>
+
         <fieldset className="apply-field">
           <legend>
             {t("applySource")} <em className="apply-req">*</em>
@@ -957,19 +970,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           </span>
           <textarea name="note" rows={4} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} />
         </label>
-
-        {error ? <p className="apply-error">{error}</p> : null}
-        {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
-        <button type="submit" className={applyClosed ? "inquire-btn apply-submit-btn is-off" : "inquire-btn apply-submit-btn"} disabled={status === "sending" || applyClosed}>
-          {/* 양쪽 화살표 10개씩이 번갈아 안쪽으로 반짝이며 신청 버튼으로 모인다(2026-12-17 지운 님 지시). */}
-          {status !== "sending" && !applyClosed ? (
-            <span className="apply-arrows apply-arrows-left" aria-hidden="true"><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i></span>
-          ) : null}
-          <span>{status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}</span>
-          {status !== "sending" && !applyClosed ? (
-            <span className="apply-arrows apply-arrows-right" aria-hidden="true"><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i></span>
-          ) : null}
-        </button>
       </form>
       <StudioLocation />
     </article>
