@@ -1,5 +1,6 @@
 import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, applyWindow, hasBatch, hasDayOption, hasPackage, remainingWeeks, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, applyBatchesFor, applyPrices, dayWeeksTotal, wonValue } from "@/lib/apply";
 import { resolveCourse } from "@/lib/curriculum";
+import { beginnerRetakeEnabled } from "@/lib/beginnerRetakeRelease";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -35,7 +36,7 @@ export async function POST(request) {
   if (!extras.ok || !applyWindow(course.id, undefined, oneDayMode ? "oneday" : "").open || extras.rows.some(({ course: extra }) => !applyWindow(extra.id).open)) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
-  const retakeIntake = process.env.APPLY_BEGINNER_RETAKE_ENABLED === "true" &&
+  const retakeIntake = beginnerRetakeEnabled() &&
     (course.id === "beginner" || extras.rows.some((row) => row.course.id === "beginner"));
   // 커플 전용 과정은 포지션 대신 두 사람 이름을 받아 포지션 '커플', 이름 '리더 & 팔로워'로 적는다.
   // 그 밖의 과정은 기존처럼 리더/팔로워 중 하나를 받는다.

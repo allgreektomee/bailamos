@@ -1,4 +1,5 @@
 import ApplyForm from "@/components/ApplyForm";
+import { beginnerRetakeEnabled } from "@/lib/beginnerRetakeRelease";
 
 export const metadata = {
   title: "수업 신청 · BAILAMOS TANGO",
@@ -15,5 +16,5 @@ export default async function Page({ searchParams }) {
   const modeRaw = Array.isArray(params.mode) ? params.mode[0] : params.mode;
   const mode = typeof modeRaw === "string" ? modeRaw : "";
   // 서버가 화면을 그린 시각을 그대로 넘겨, 일일수강 신청 주차 목록이 서버와 화면에서 같게 나오도록 한다.
-  return <ApplyForm initialCourse={course} initialMode={mode} nowIso={new Date().toISOString()} beginnerRetakeEnabled={process.env.APPLY_BEGINNER_RETAKE_ENABLED === "true"} />;
+  return <ApplyForm initialCourse={course} initialMode={mode} nowIso={new Date().toISOString()} beginnerRetakeEnabled={beginnerRetakeEnabled()} />;
 }

@@ -126,15 +126,16 @@ test("legacy intake cannot add J and K controls or insert cell formulas", () => 
 });
 
 const apiSource = readFileSync(new URL("../app/api/apply/route.js", import.meta.url), "utf8");
+const releaseSource = readFileSync(new URL("../lib/beginnerRetakeRelease.js", import.meta.url), "utf8");
 const apiBody = {
   course: "beginner", role: "리더", name: "ALUM", phone: "010-0000-0000",
   source: "synthetic", extras: [{ course: "beginner-intermediate", batch: "일반 신청" }],
 };
-function apiSetup({ enable = true, result = { ok: true, status: "FREE", payable: 160000, depositor: "ALUM" } } = {}) {
+function apiSetup({ enable, key = "synthetic-key", url = "https://script.google.com/macros/test/exec", result = { ok: true, status: "FREE", payable: 160000, depositor: "ALUM" } } = {}) {
   const actualCalls = [];
   const vmApi = vm.createContext({
     Request, Response, URL,
-    process: { env: { APPLY_WEBAPP_URL: "https://script.google.com/macros/test/exec", APPLY_READ_KEY: "synthetic-key", APPLY_BEGINNER_RETAKE_ENABLED: String(enable) } },
+    process: { env: { APPLY_WEBAPP_URL: url, APPLY_READ_KEY: key, ...(enable === undefined ? {} : { APPLY_BEGINNER_RETAKE_ENABLED: String(enable) }) } },
     resolveCourse: () => ({ course: { cohortId: "beginner-4" } }),
     applyCourseById: (id) => ({ id, option: id === "beginner" ? "1 초급" : "2 초중급" }),
     applySources: ["synthetic"], hasBatch: (id) => id !== "beginner", applyBatchOptions: () => ["일반 신청"],
@@ -150,6 +151,7 @@ function apiSetup({ enable = true, result = { ok: true, status: "FREE", payable:
         : new Response(JSON.stringify(result));
     },
   });
+  vm.runInContext(releaseSource.replace(/^import .*\n/gm, "").replace("export function", "function"), vmApi);
   vm.runInContext(apiSource.replace(/^import .*\n/gm, "").replace("export async function POST", "async function POST"), vmApi);
   return { actualCalls, submit: (body) => vmApi.POST(new Request("https://synthetic.invalid/apply", { method: "POST", body: JSON.stringify(body) })) };
 }
@@ -200,4 +202,18 @@ test("dot-separated phones match, a placeholder is not a phone, and nickname pun
   assert.equal(run.post(request([{ ...student, name: "A.LUM", phone: "." }])).status, "REVIEW");
   assert.equal(run.post(request([{ ...student, name: "A.LUM", phone: "010..0000.0000" }])).status, "REVIEW");
   assert.equal(run.post(request([{ ...student, name: "ALUM", phone: "010.0000.0000" }])).status, "REVIEW");
+});
+
+test("source release works without a new environment flag; missing key keeps legacy intake", async () => {
+  const missing = apiSetup({ key: "" });
+  assert.equal((await missing.submit(apiBody)).status, 400);
+  assert.equal(missing.actualCalls.length, 0);
+  assert.equal((await missing.submit({ ...apiBody, depositor: "ALUM" })).status, 200);
+  assert.equal(JSON.parse(missing.actualCalls[0].opts.body).action, undefined);
+  const noEndpoint = apiSetup({ url: "" });
+  assert.equal((await noEndpoint.submit({ ...apiBody, depositor: "ALUM" })).status, 503);
+  assert.equal(noEndpoint.actualCalls.length, 0);
+  const released = apiSetup();
+  assert.equal((await released.submit(apiBody)).status, 200);
+  assert.equal(JSON.parse(released.actualCalls[0].opts.body).action, "verifiedBeginnerIntake");
 });
