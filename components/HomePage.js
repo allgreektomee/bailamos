@@ -11,7 +11,7 @@ import { useI18n } from "@/components/Language";
 import ScheduleCalendar from "@/components/ScheduleCalendar";
 import NaverMapCard from "@/components/NaverMapCard";
 import TechTreeMap from "@/components/TechTreeMap";
-import { classes } from "@/lib/curriculum";
+import { classes, resolveCourse } from "@/lib/curriculum";
 import { photoAlt } from "@/lib/photoAlts";
 import { isApplyClosed, monthDay, noticeCourses, noticeSoonCourses } from "@/lib/apply";
 import { dayName, localizeCourse } from "@/lib/i18n";
@@ -428,7 +428,7 @@ function OpenNotice({ lang, today, dateQuery }) {
                   <b>
                     <CourseName name={course.name} />
                   </b>
-                  {md ? <em>{t("noticeOpening")(md)}</em> : null}
+                  {md ? <em>{md} · {t("openingSoon")}</em> : null}
                 </Link>
                 <span className="open-notice-go open-notice-go-soon" aria-disabled="true">
                   {t("applySoonTag")}
@@ -486,8 +486,9 @@ const heroBeginnerLabels = {
 
 export default function HomePage({ dateQuery, latestPost, today }) {
   const { lang, t } = useI18n();
-  const regular = classes.filter((course) => course.track !== "special");
-  const specials = classes.filter((course) => course.track === "special");
+  const cards = classes.map((course) => resolveCourse(course.id, today).card);
+  const regular = cards.filter((course) => course.track !== "special");
+  const specials = cards.filter((course) => course.track === "special");
 
   return (
     <>

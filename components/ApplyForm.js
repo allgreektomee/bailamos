@@ -289,7 +289,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       position: item.imagePosition || "center",
       kicker: `${String(index + 1).padStart(2, "0")} · ${raw.track === "special" ? t("specials") : t("regular")}`,
       name: item.name,
-      opening: raw.private ? "" : opening ? t("openingOn")(longDate(lang, opening)) : t(item.openingSoon ? "openingSoon" : "openingTbd"),
+      opening: raw.private ? "" : opening ? (source.lifecycleResolved && !source.cohortApproved && !oneDayMode && source.status !== "ongoing" ? `${longDate(lang, opening)} · ${t("openingSoon")}` : t("openingOn")(longDate(lang, opening))) : t(item.openingSoon ? "openingSoon" : "openingTbd"),
       // 8주 고정 일정인 특강(대회 준비반)은 요일·시간을 카드에 같이 보여 준다.
       when: showsWhen(raw) ? `${dayName(lang, item.day)} ${item.time}` : "",
       lead: item.lead,
@@ -329,7 +329,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       return;
     }
     // 준비중 과정이나 신청 기간이 지난 과정은 서버로 보내지 않는다(2026-12-07 지운 님 지시).
-    if (!applyWindow(course, today).open) {
+    if (!applyWindow(course, today, oneDay ? "oneday" : "").open) {
       setError(t("applyClosed"));
       return;
     }
@@ -404,7 +404,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const couple = isCoupleOnly(course);
   // 신청구분이 있는 과정은 고른 구분의 금액 하나만 보여 준다.
   // 지금 고른 과정의 신청 버튼을 눌러도 되는지(준비중 · 인텐시브 9주차 · 쁘락띠까 4주차).
-  const applyState = course ? applyWindow(course, today) : null;
+  const applyState = course ? applyWindow(course, today, oneDay ? "oneday" : "") : null;
   const applyClosed = Boolean(applyState) && !applyState.open;
   // 과정 선택 목록은 오늘(한국 시각) 기준으로 다시 정렬한다 — 신청이 열린 과정이 위,
   // 준비중·신청 마감 과정이 아래. 열린 과정은 개강일이 이른 순서다(2026-12-07 지운 님 지시).

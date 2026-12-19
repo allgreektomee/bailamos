@@ -1,4 +1,4 @@
-import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, hasBatch, hasDayOption, hasPackage, remainingWeeks, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, applyBatchesFor, applyPrices, dayWeeksTotal } from "@/lib/apply";
+import { applyBatchOptions, applyBatchLabel, applyBatchPrice, applyCourseById, applyWindow, hasBatch, hasDayOption, hasPackage, remainingWeeks, practicaPackagePrice, addWon, coupleTotal, monthDay, applyDayBatch, applyRoles, applySources, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, applyBatchesFor, applyPrices, dayWeeksTotal } from "@/lib/apply";
 
 export async function POST(request) {
   const url = process.env.APPLY_WEBAPP_URL;
@@ -27,7 +27,11 @@ export async function POST(request) {
   }
   // 복수신청 추가 과정(2026-12-16): 중상급·인텐시브·커플 전용은 별도 신청이라 함께 받지 않는다.
   const extras = readExtras(body.extras, course.id);
-  if (!extras.ok) {
+  const oneDayMode = body.mode === "oneday";
+  if (oneDayMode && (!hasDayOption(course.id) || batch !== applyDayBatch || (extras.rows || []).length)) {
+    return Response.json({ ok: false, error: "invalid" }, { status: 400 });
+  }
+  if (!extras.ok || !applyWindow(course.id, undefined, oneDayMode ? "oneday" : "").open || extras.rows.some(({ course: extra }) => !applyWindow(extra.id).open)) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   // 커플 전용 과정은 포지션 대신 두 사람 이름을 받아 포지션 '커플', 이름 '리더 & 팔로워'로 적는다.

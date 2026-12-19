@@ -38,6 +38,7 @@ function isAnnouncedOpening(courseId, opening, today) {
 function periodText(course, t) {
   if (course.duration) return course.duration;
   if (course.weeks?.length) return t("weeksOf")(course.weeks.length);
+  if (course.lifecycleResolved && course.sessions?.length) return t("weeksOf")(course.sessions.length);
   if (course.groups) return t("weeksOf")(24);
   if (course.curriculumPending && course.sessions?.length) return t("weeksOf")(course.sessions.length);
   return t("openBatch");
@@ -49,7 +50,7 @@ function Inquire({ courseId, boxed, mode, today }) {
   const baseHref = applyHref(courseId);
   // 준비중 과정이나 신청 기간이 지난 과정(인텐시브 9주차부터 · 쁘락띠까 4주차부터)은
   // 신청 버튼을 잠그고 문의만 받는다(2026-12-07 지운 님 지시).
-  const closed = !applyWindow(courseId, today).open;
+  const closed = !applyWindow(courseId, today, mode).open;
   // 진행 중인 수업 전용 페이지에서는 일일수강만 받는다(/apply?course=[id]&mode=oneday).
   const href = baseHref && mode === "oneday" ? `${baseHref}&mode=oneday` : baseHref;
   // 쁘락띠까는 한 번 오는 수업이 아니라 패키지를 받으므로 버튼도 '패키지 신청'이다.
@@ -183,7 +184,7 @@ function NextPreview({ preview, today, action, openingSoon, sameWeeks = [] }) {
     ? { date: preview.opening, time: preview.openingTime || "" }
     : preview.after
       ? openingAfter(preview.key, preview.after)
-      : nextOpening(preview.key, today);
+      : preview.explicit ? null : nextOpening(preview.key, today);
   const pending = Boolean(preview.pending);
   const changed = !pending && Boolean(preview.curriculumChanged);
   const changes = preview.changes || [];
@@ -285,12 +286,12 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
   const source = ongoing ? view.ongoingCourse || view.course : view.course;
   const course = localizeCourse(source, lang, Boolean(source.ownCurriculum));
   // 정보표 맨 윗줄 '개강일'(2026-12-06 지운 님 지시): 요일·시간 위에 보라색 굵게로 강조한다.
-  // 3주차가 지난 기수는 달력의 다음 기수 개강일로 자동 전환되고, 없으면 '추후 공지 · 준비중'.
+  // 기수 전환 시점과 예정 개강일은 달력 회차를 기준으로 한다.
   // 진행 중인 수업 페이지에서는 바뀌기 전 기수의 개강일을 그대로 보여 준다(auto=false).
   const openingShown = !source.private;
   const opening = openingShown ? openingFor(source, today, !ongoing) : null;
   const intensiveInProgress = courseId === "intensive" && classState(source, today) === "ongoing";
-  const openingIsAnnounced = Boolean(opening && (ongoing || intensiveInProgress || isAnnouncedOpening(courseId, opening, today)));
+  const openingIsAnnounced = Boolean(opening && (ongoing || intensiveInProgress || source.cohortApproved || (!source.lifecycleResolved && isAnnouncedOpening(courseId, opening, today))));
   // 두 버튼 틀은 인텐시브·대회 준비반·개인레슨을 뺀 모든 과정에 깔린다(2026-12-06 지운 님 지시).
   // 미리보기 데이터를 아직 적지 않은 과정은 달력의 다음 개강일 + '커리큘럼은 준비 중입니다'로 그린다.
   const framed = hasClassFrame(course.id);
@@ -307,7 +308,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
   ) : course.groups || course.weeks.length ? (
     <WeekList course={course} weekUnit={weekUnit} />
   ) : (
-    <p className="note">{t("weeksLater")}</p>
+    <p className="note">{t(course.curriculumPending ? "nextPending" : "weeksLater")}</p>
   );
 
   const meta = (
