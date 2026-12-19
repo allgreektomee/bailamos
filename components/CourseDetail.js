@@ -402,6 +402,13 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
             action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable && !previousEnded} /> : null}
           />
         ) : null}
+        {!ongoing && course.id === "upper-intermediate" && previousEnded && source.curriculumPending && view.ongoingCourse?.weeks?.length > 0 ? (
+          <p className="note">
+            <Link className="ongoing-back-link" href="/classes/upper-intermediate/ongoing">
+              {pastCohortLabels[lang] || pastCohortLabels.en}
+            </Link>
+          </p>
+        ) : null}
         {course.warn ? <div className="warn">{course.warn}</div> : null}
         {!(ongoing && previousEnded) ? <Inquire courseId={course.id} boxed mode={ongoing ? "oneday" : undefined} today={today} /> : null}
       </div>
