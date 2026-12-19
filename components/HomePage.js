@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { BrandIcon, ContactBoards, openOnPhone } from "@/components/ContactLinks";
 import { useContactDialog } from "@/components/ContactDialog";
-import EventPopup from "@/components/EventPopup";
+import EventAnnouncement from "@/components/EventAnnouncement";
 import ComicTeaser from "@/components/ComicTeaser";
 import HeroShare from "@/components/HeroShare";
 import CourseName, { splitCourseName } from "@/components/CourseName";
@@ -16,7 +16,7 @@ import { photoAlt } from "@/lib/photoAlts";
 import { isApplyClosed, monthDay, noticeCourses, noticeSoonCourses } from "@/lib/apply";
 import { dayName, localizeCourse } from "@/lib/i18n";
 import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackSignupEvent } from "@/lib/analytics";
 
 /** 수업 박스 아래 두 칸: 왼쪽 '내용보기'는 상세 페이지, 오른쪽 '바로신청'은 신청서로 간다.
  *  신청서가 없는 과정(개인레슨)은 '바로신청'을 그리지 않는다. 모바일에서도 이 버튼으로 상세·신청을 누른다. */
@@ -484,15 +484,23 @@ const heroBeginnerLabels = {
   es: "¿Nuevo en el tango?",
 };
 
-export default function HomePage({ dateQuery, latestPost, today }) {
+export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
   const { lang, t } = useI18n();
   const cards = classes.map((course) => resolveCourse(course.id, today).card);
   const regular = cards.filter((course) => course.track !== "special");
   const specials = cards.filter((course) => course.track === "special");
+  const beginner = resolveCourse("beginner", today)?.course;
+  const beginnerGrade = beginner?.name.match(/(\d+)기/)?.[1];
+  const beginnerDate = beginner?.start && (beginner.start >= today || beginner.status === "open") ? monthDay(beginner.start) : "";
+  const beginnerAction = lang === "ko"
+    ? `초급${beginnerGrade ? ` ${beginnerGrade}기` : ""} 보기`
+    : heroBeginnerLabels[lang] || heroBeginnerLabels.ko;
+  const beginnerLabel = beginnerDate
+    ? `${beginnerAction} · ${beginner.cohortApproved ? t("noticeOpening")(beginnerDate) : `${beginnerDate} ${t("openingSoon")}`}`
+    : beginnerAction;
 
   return (
     <>
-      <EventPopup />
       <section className="hero">
         <div className="hero-photo">
           <div className="hero-photo-frame">
@@ -508,6 +516,12 @@ export default function HomePage({ dateQuery, latestPost, today }) {
         </div>
         <div className="hero-copy">
           <p className="hero-kicker">Bailamos Tango · Studio Elly</p>
+          <Link href={`/classes/beginner${dateQuery || ""}`} className="hero-beginner-link" onClick={() => trackSignupEvent("beginner_cta_click", { course: "beginner", location: "home_hero" })}>
+            <span>{beginnerLabel}</span>
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" focusable="false">
+              <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
           <h1 className="hero-message">
             <span className="hero-meaning">
               <HeroBrand text={t("heroBrand")} />
@@ -519,12 +533,6 @@ export default function HomePage({ dateQuery, latestPost, today }) {
             <span className="hero-guide">{t("heroGuide")}</span>
             <span className="hero-invite">{t("heroInvite")}</span>
           </h1>
-          <Link href={`/classes/beginner${dateQuery || ""}`} className="hero-beginner-link">
-            <span>{heroBeginnerLabels[lang] || heroBeginnerLabels.ko}</span>
-            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" focusable="false">
-              <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
           <span className="hero-invite-rule" aria-hidden="true" />
           {/* 대문 맨 아래: "아르헨티나 탱고란?" 글자 자체가 누르는 버튼 하나, 그 아래 홈페이지 공유하기. */}
           <div className="hero-about-row">
@@ -536,6 +544,7 @@ export default function HomePage({ dateQuery, latestPost, today }) {
         </div>
       </section>
 
+      <EventAnnouncement nowIso={nowIso} />
       <OpenNotice lang={lang} today={today} dateQuery={dateQuery} />
 
       <section className="section" id="week">

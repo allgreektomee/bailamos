@@ -4699,3 +4699,64 @@ html[lang="es"] .section-techtree .section-head h2 {
   .comic-card-copy { padding: 12px 13px; }
   .comic-reader { padding-inline: 10px; }
 }
+
+/* Beginner entry: a primary, unobstructed tap target before the studio introduction. */
+.hero-beginner-link {
+  min-height: 46px;
+  margin: 14px 0 16px;
+  padding: 8px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: calc(15px * var(--ts, 1));
+}
+.hero-beginner-link::before { content: none; }
+.hero-beginner-link svg { color: currentColor; }
+.hero-beginner-link:hover { background: #542d6a; color: #fff; }
+@media (max-width: 799px) {
+  .hero-beginner-link { width: min(100%, 22rem); }
+}
+
+.event-announcement {
+  max-width: 68rem;
+  margin: 10px auto 18px;
+  padding: 9px 14px;
+  border-block: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+}
+.event-announcement-label {
+  margin: 0 0 5px;
+  color: var(--accent);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 700;
+}
+.event-announcement ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 4px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.event-announcement a {
+  display: grid;
+  align-content: center;
+  min-height: 40px;
+  padding-block: 3px;
+  color: inherit;
+  font-size: calc(12px * var(--ts, 1));
+  line-height: 1.45;
+  text-decoration: none;
+}
+.event-announcement a:hover strong,
+.event-announcement a:focus-visible strong { text-decoration: underline; }
+.event-announcement a > span { color: var(--muted); }
+.apply-role-help {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
