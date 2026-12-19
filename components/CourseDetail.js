@@ -402,7 +402,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
             action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable && !previousEnded} /> : null}
           />
         ) : null}
-        {!ongoing && course.id === "upper-intermediate" && previousEnded && source.curriculumPending && view.ongoingCourse?.weeks?.length > 0 ? (
+        {!ongoing && course.id === "upper-intermediate" && previousEnded && (source.curriculumPending || source.cohortId === "upper-intermediate-2027-1") && view.ongoingCourse?.weeks?.length > 0 ? (
           <p className="note">
             <Link className="ongoing-back-link" href="/classes/upper-intermediate/ongoing">
               {pastCohortLabels[lang] || pastCohortLabels.en}
