@@ -10,6 +10,15 @@ import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
 import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 import { photoAlt } from "@/lib/photoAlts";
+import { trackSignupEvent } from "@/lib/analytics";
+
+const roleHelpLabels = {
+  ko: "역할이 고민되면 신청 전 문의하기",
+  en: "Not sure which role to choose? Ask us before applying",
+  zh: "不确定选哪个角色？可在报名前向我们咨询",
+  ja: "役割に迷ったら、お申し込み前にご相談ください",
+  es: "¿No sabes qué rol elegir? Consúltanos antes de inscribirte",
+};
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
 const batchKey = { "커플 신청": "applyCoupleLabel", "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew", "일일수강 신청": "batchDay" };
@@ -67,6 +76,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   // 일일수강 전용 모드로 들어오면 주차 목록을 처음부터 펀쳐 둔다(일일수강만 고를 수 있는 상태라서).
   const [openMenu, setOpenMenu] = useState(oneDayMode && Boolean(preset) && hasDayOption(preset) ? "week" : "");
   // 바깥 클릭을 가려내고 Escape 뒤에 박스로 초점을 돌려주기 위한 참조.
+  const signupStarted = useRef(false);
   const courseWrapRef = useRef(null);
   const courseBtnRef = useRef(null);
   const dayWrapRef = useRef(null);
@@ -317,8 +327,15 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     track("copy_account");
   }
 
+  function trackSignupStart() {
+    if (signupStarted.current) return;
+    signupStarted.current = true;
+    trackSignupEvent("apply_start", { course: course || "unselected", mode: oneDay || batch === applyDayBatch ? "day" : "regular" });
+  }
+
   async function onSubmit(event) {
     event.preventDefault();
+    trackSignupStart();
     if (source === "기타" && !sourceOther.trim()) {
       setError(t("applyRequired"));
       return;
@@ -381,12 +398,13 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
+      if (!response.ok || data.ok !== true) {
         setStatus("idle");
         setError(data.error === "unconfigured" ? t("applyUnconfigured") : t("applyFail"));
         return;
       }
       setStatus("sent");
+      trackSignupEvent("apply_success", { course, mode: oneDay || batch === applyDayBatch ? "day" : "regular" });
       track("apply_submit", { course });
       track("generate_lead", { course });
       for (const id of extraCourses) {
@@ -576,8 +594,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       <p className="apply-lead">{t("applyLead")}</p>
       {/* 일일수강 신청은 성비를 맞추기 위해 거절될 수 있다는 점을 첫 소개글 바로 아래에 강조한다.
           대회 준비반은 커플로만 받으므로 이 안내를 두지 않는다(2026-12-08 지운 님 지시). */}
-      {course === "competition" ? null : <p className="apply-warn">{t("applyDayWarn")}</p>}
-      <form className="apply-form" onSubmit={onSubmit}>
+      {course !== "competition" && (oneDay || batch === applyDayBatch) ? <p className="apply-warn">{t("applyDayWarn")}</p> : null}
+      <form className="apply-form" onSubmit={onSubmit} onChangeCapture={trackSignupStart}>
         <div className="apply-field">
           <span>
             {t("applyCourse")} <em className="apply-req">*</em>
@@ -737,6 +755,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                 </label>
               ))}
             </div>
+            {course === "beginner" ? (
+              <a className="apply-role-help" href={contacts.find((item) => item.icon === "chat").href} target="_blank" rel="noreferrer">
+                {roleHelpLabels[lang] || roleHelpLabels.ko}
+              </a>
+            ) : null}
           </fieldset>
         )}
 

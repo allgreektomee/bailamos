@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/components/Language";
 import { ContactProvider } from "@/components/ContactDialog";
 import SiteNav from "@/components/SiteNav";
+import CampaignAttribution from "@/components/CampaignAttribution";
 import { SITE_DESCRIPTION, SITE_TITLE, danceSchoolLd, graphJson, webSiteLd } from "@/lib/seo";
 import "./globals.css";
 
@@ -85,6 +86,7 @@ gtag('config', '${GA_MEASUREMENT_ID}');`}
       </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd }} />
+        <CampaignAttribution />
         <LanguageProvider>
           <ContactProvider>
             <header className="topbar">
