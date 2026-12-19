@@ -118,10 +118,15 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
 
   useEffect(() => {
     if (!validationAttempt) return;
-    const field = formRef.current?.querySelector('[aria-invalid="true"]:not(:disabled)');
-    if (!field) return;
-    field.focus({ preventScroll: true });
-    (field.closest("label") || field).scrollIntoView({ block: "center" });
+    // Native validation can focus its first input after the invalid events.
+    // Run after that default action so an earlier custom control also wins.
+    const frame = requestAnimationFrame(() => {
+      const field = formRef.current?.querySelector('[aria-invalid="true"]:not(:disabled)');
+      if (!field) return;
+      field.focus({ preventScroll: true });
+      (field.closest("label") || field).scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [validationAttempt]);
 
   function courseName(id) {
