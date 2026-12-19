@@ -630,7 +630,35 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       </Link>
       {/* 쁘락띠까는 수업이 아니라 패키지를 받으므로 제목부터 '패키지 신청'이다. */}
       <h1>{course === "practica" ? t("applyPackage") : t("applyTitle")}</h1>
-      <p className="apply-lead">{t("applyLead")}</p>
+      {(() => {
+        const en = lang === "en";
+        const intensive = course === "intensive";
+        const steps = en ? [
+          ["Choose classes", "The class you opened is already selected. Add other eligible classes from the selector."],
+          ["Complete required fields", "Choose your role and select how you heard about the class below the submit button."],
+          ["Check tuition and apply", intensive ? "Submit your application, then follow the group chat payment instructions." : "Check the amount, copy the bank details, then select Apply."],
+        ] : [
+          ["수업 선택", "눌러서 들어온 수업은 이미 선택돼 있어요. 수업 선택을 누르면 가능한 수업을 함께 신청할 수 있어요."],
+          ["필수 항목 입력", "역할을 고르고 필수 칸을 채운 뒤, 신청 버튼 아래에서 수업을 알게 된 곳을 골라 주세요."],
+          ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "수업료를 확인하고 계좌를 복사한 뒤 ‘수업 신청’을 눌러 주세요."],
+        ];
+        return (
+          <section aria-labelledby="apply-steps-title" style={{ margin: "10px 0 12px", padding: "10px 12px", border: "1px solid #d2c2ea", borderLeft: "3px solid #653f8f", borderRadius: 10, backgroundColor: "#f7f2fc", color: "#2e1d42", fontSize: "0.82rem", lineHeight: 1.42 }}>
+            <h2 id="apply-steps-title" style={{ margin: "0 0 5px", fontSize: "0.91rem", lineHeight: 1.3 }}>{en ? "How to apply" : "수업 신청 순서"}</h2>
+            <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 3 }}>
+              {steps.map(([label, copy], index) => (
+                <li key={label} style={{ display: "grid", gridTemplateColumns: "1.1rem minmax(0, 1fr)", alignItems: "start", gap: 6 }}>
+                  <span aria-hidden="true" style={{ display: "inline-grid", placeItems: "center", height: "1.05rem", width: "1.05rem", marginTop: 1, borderRadius: "50%", backgroundColor: "#653f8f", color: "white", fontSize: "0.67rem", fontWeight: 700 }}>{index + 1}</span>
+                  <span><strong>{label}</strong> · {copy}</span>
+                </li>
+              ))}
+            </ol>
+            {!intensive ? (
+              <p style={{ margin: "5px 0 0", fontSize: "0.75rem", lineHeight: 1.35, color: "#504062" }}>{en ? "You can check tuition and copy the bank details again after submitting." : "※ 제출 후에도 수업료 확인과 계좌 복사가 가능해요."}</p>
+            ) : null}
+          </section>
+        );
+      })()}
       {/* 일일수강 신청은 성비를 맞추기 위해 거절될 수 있다는 점을 첫 소개글 바로 아래에 강조한다.
           대회 준비반은 커플로만 받으므로 이 안내를 두지 않는다(2026-12-08 지운 님 지시). */}
       {course !== "competition" && (oneDay || batch === applyDayBatch) ? <p className="apply-warn">{t("applyDayWarn")}</p> : null}
