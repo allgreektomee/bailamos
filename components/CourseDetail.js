@@ -399,7 +399,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
             today={today}
             openingSoon={Boolean(course.openingSoon)}
             sameWeeks={ongoing && view.announced ? course.weeks : undefined}
-            action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable} /> : null}
+            action={!ongoing ? <OngoingLink courseId={course.id} enabled={view.ongoingAvailable && !previousEnded} /> : null}
           />
         ) : null}
         {course.warn ? <div className="warn">{course.warn}</div> : null}
