@@ -1349,3 +1349,9 @@
 ### 2026-12-20 21:53 · SISI (강사 명함 배경 흰색 덮임 수정)
 - 라이브에서 명함 배경이 흰색이고 연보라·연살구는 사진 테두리에만 보였다. 원인은 뒤쪽 `.lesson-card { background: #fff }`가 같은 우선순위로 앞쪽 `.name-card-elly`/`.name-card-jiwoon` 배경을 덮은 것.
 - 수정: `app/globals.css`에서 두 명함 배경 선택자를 `.pair-list .lesson-card.name-card-elly`/`.pair-list .lesson-card.name-card-jiwoon`으로 높여 엘리 연보라·지운 연살구 배경이 실제로 보이게 했다. 배열·버튼·문장은 건드리지 않았다.
+
+### 2026-12-20 21:59 · SISI (홈 전체 보기 박스 색 조정)
+
+- 지운 님 피드백: 명함 배경은 잘 들어갔고, 수업 전체보기 박스가 보라색으로 너무 튄다.
+- `app/globals.css` `.catalog-fold`를 진한 보라 그라데이션·흰 글자·그림자에서 연한 라벤더 배경(#f4eef9)·보라 글자(#5d3a75)·연보라 테두리(#cdb9e2)로 차분하게 조정. 펼친 상태 제목줄도 같은 연한 배경.
+- 다른 건 건드리지 않음.
