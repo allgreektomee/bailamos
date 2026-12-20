@@ -1477,7 +1477,7 @@ a.open-notice-go-featured:hover, a.open-notice-go-featured:focus-visible { filte
   cursor: pointer;
 }
 .pair-btn:hover { border-color: var(--accent); }
-.name-card { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 132px; box-sizing: border-box; cursor: pointer; border: 1px solid #ddd0f2; border-left: 6px solid var(--accent); border-radius: 16px; background: #fff; box-shadow: 0 8px 22px rgba(75,52,163,.12); transition: transform .15s ease, box-shadow .15s ease; }
+.name-card { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 150px; box-sizing: border-box; cursor: pointer; border: 1px solid #ddd0f2; border-left: 6px solid var(--accent); border-radius: 16px; background: #fff; box-shadow: 0 8px 22px rgba(75,52,163,.12); transition: transform .15s ease, box-shadow .15s ease; }
 .name-card-elly { border-color: #ddd0f2; border-left-color: var(--accent); background: linear-gradient(135deg, #f4eeff 0%, #fbf9ff 62%, #fff 100%); }
 .name-card-jiwoon { border-color: #f3d7c8; border-left-color: #d98a5f; background: linear-gradient(135deg, #fff1e8 0%, #fffaf6 62%, #fff 100%); }
 .name-card-jiwoon .name-card-photo { outline-color: #efc3ab; box-shadow: 0 4px 12px rgba(217,138,95,.22); }
@@ -1490,8 +1490,8 @@ a.open-notice-go-featured:hover, a.open-notice-go-featured:focus-visible { filte
 .name-card-text h2 { white-space: nowrap; font-size: calc(24px * var(--ts, 1)); line-height: 1.2; }
 .name-card-text .course-kicker { margin-top: 2px; color: var(--accent); font-size: calc(11.5px * var(--ts, 1)); font-weight: 700; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .name-card-first { margin: 5px 0 0; padding: 0; color: var(--muted); font-size: calc(13px * var(--ts, 1)); line-height: 1.45; word-break: keep-all; }
-.name-card .name-card-actions { position: absolute; right: 12px; bottom: 8px; display: flex; flex-direction: row; justify-content: flex-end; gap: 7px; margin: 0; padding: 0; }
-.name-card .pair-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: calc(14px * var(--ts, 1)); line-height: 1.25; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+.name-card .name-card-actions { position: absolute; right: 12px; bottom: 10px; height: 28px; align-items: center; display: flex; flex-direction: row; justify-content: flex-end; gap: 7px; margin: 0; padding: 0; }
+.name-card .pair-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; box-sizing: border-box; padding: 0 10px; border-radius: 999px; font-size: calc(14px * var(--ts, 1)); line-height: 1; white-space: nowrap; transition: background .15s ease, color .15s ease; }
 .name-card .pair-btn-facebook { border-color: #c9d8f8; background: #eef3ff; color: #2456a6; }
 .name-card .pair-btn-facebook:hover { border-color: #2456a6; background: #2456a6; color: #fff; }
 .name-card .pair-btn-kakao { border-color: #f0d800; background: #fee500; color: #3c1e1e; }
@@ -1500,13 +1500,13 @@ a.open-notice-go-featured:hover, a.open-notice-go-featured:focus-visible { filte
 .name-card-hint { position: absolute; left: 16px; bottom: 12px; margin: 0; padding: 0; text-align: left; color: var(--accent); font-size: calc(11px * var(--ts, 1)); font-weight: 600; }
 .pair-list .pair-body { grid-column: 1 / -1; }
 @media (max-width: 560px) {
-  .name-card { min-height: 118px; }
+  .name-card { min-height: 136px; }
   .name-card-top { height: 90px; padding: 10px 12px 0 10px; gap: 12px; }
   .name-card-photo { width: 80px; height: 80px; flex-basis: 80px; }
   .name-card-text { padding-top: 2px; }
   .name-card-text h2 { font-size: calc(20px * var(--ts, 1)); }
   .name-card-first { font-size: calc(12.5px * var(--ts, 1)); }
-  .name-card .name-card-actions { right: 10px; bottom: 7px; padding: 0; }
+  .name-card .name-card-actions { right: 10px; bottom: 9px; padding: 0; }
   .name-card-hint { left: 12px; bottom: 10px; padding: 0; }
 }
 .pair-body { padding: 8px 4px 28px; scroll-margin-top: 80px; }
