@@ -559,6 +559,29 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
 
       <OpenNotice lang={lang} today={today} dateQuery={dateQuery} />
 
+      {lang === "ko" ? (
+        <section className="section" id="beginner-proof">
+          <div className="section-head">
+            <p>Beginner story</p>
+            <h2>초급 3기, 8주를 마쳤어요</h2>
+            <i />
+          </div>
+          <p className="section-lead">걷기부터 시작한 분들이 8주 뒤 개근상과 뒷풀이까지 함께했어요.</p>
+          <ul className="blog-list home-blog">
+            <li>
+              <Link href="/blog/2026-12-06-beginner-3-week8" className="blog-card">
+                <img src="/blog/2026-12-06-beginner-3-week8/01.jpg" alt="초급 3기 8주차 종강 단체 거울샷" loading="lazy" />
+                <span className="blog-card-body">
+                  <time dateTime="2026-12-06">2026.12.06</time>
+                  <strong>초급 3기 8주차 종강, 개근상과 따뜻한 뒷풀이까지</strong>
+                  <span>8주를 한 번도 빠지지 않은 네 분의 개근상, 피낭시에로 채운 쉬는 시간, 그리고 연탄불 앞 뒷풀이까지.</span>
+                </span>
+              </Link>
+            </li>
+          </ul>
+        </section>
+      ) : null}
+
       <section className="section" id="week">
         <div className="section-head">
           <p>Calendar</p>
