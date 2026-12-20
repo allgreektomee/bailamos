@@ -15,9 +15,45 @@ const ONADA_ADDRESS = "서울 마포구 동교로 193";
 const ONADA_LAT = 37.55768;
 const ONADA_LNG = 126.92255;
 const ONADA_QUERY = encodeURIComponent(`${ONADA_ADDRESS} 오나다`);
-/** 12월 인무땅 DJ 라인업 — 날짜별 이름은 언어별 `inmuDjNames` 에서 같은 순서로 읽는다.
- *  홈 소셜 섹션의 라인업(12/9 베카 · 12/16 아녜스 · 12/23 Nathalie Cheng · 12/30 반아)과 같은 값이다. */
-const INMU_DJ = { "2026-12-09": 0, "2026-12-16": 1, "2026-12-23": 2, "2026-12-30": 3 };
+/** 인무땅 DJ 일정 — 2026-12-21 지운 님 지시로 받은 일정 전체를 넣어 둔다.
+ *  '다음 인무땅'은 달력에서 오늘 이후 4주를 가져오므로, 주가 넘어가면 지난 날짜는
+ *  자동으로 빠지고 다음 DJ가 채워진다. 첫째 주 수요일은 쉰다.
+ *  12/23 Nathalie Cheng · 12/30 반아(1시 연장) · 1/13 곤즈 · 1/20 범이 · 1/27 하군 ·
+ *  2/10 유 · 2/17 낙 · 2/24 민 · 3/10 프 · 3/17 디 · 3/24 베 · 3/31 반.
+ *  이름은 언어별 `inmuDjNames` 에 있는 12월 네 명은 그쪽 표기를 쓰고,
+ *  그 뒤 일정은 아래 원문 표기를 그대로 쓴다. */
+const INMU_DJ = {
+  "2026-12-09": 0,
+  "2026-12-16": 1,
+  "2026-12-23": 2,
+  "2026-12-30": 3,
+  "2027-01-13": 4,
+  "2027-01-20": 5,
+  "2027-01-27": 6,
+  "2027-02-10": 7,
+  "2027-02-17": 8,
+  "2027-02-24": 9,
+  "2027-03-10": 10,
+  "2027-03-17": 11,
+  "2027-03-24": 12,
+  "2027-03-31": 13,
+};
+const INMU_DJ_NAMES = [
+  "베카",
+  "아녜스",
+  "Nathalie Cheng",
+  "반아",
+  "곤즈",
+  "범이",
+  "하군",
+  "유",
+  "낙",
+  "민",
+  "프",
+  "디",
+  "베",
+  "반",
+];
 
 /** 지도 링크는 사이트의 다른 지도 버튼과 같은 모양(구글맵 · 카카오맵 · 네이버맵)으로 둔다.
  *  오나다는 카카오 장소 ID 를 쓰지 않고 좌표 링크로 연다(2026-12-09). */
@@ -214,7 +250,7 @@ export default function InmuDetail({ dates = [] }) {
           </div>
           <ul className="inmu-dates">
             {dates.map((item) => {
-              const dj = INMU_DJ[item.date] != null ? djNames[INMU_DJ[item.date]] : "";
+              const dj = INMU_DJ[item.date] != null ? djNames[INMU_DJ[item.date]] || INMU_DJ_NAMES[INMU_DJ[item.date]] : "";
               return (
                 <li key={item.date} className={item.party ? "inmu-date-featured" : undefined}>
                   <b>{longDate(lang, item.date)}</b>
