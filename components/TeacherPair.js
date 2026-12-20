@@ -56,6 +56,7 @@ export default function TeacherPair({ teachers, performances }) {
                     {teacher.aka ? ` · ${teacher.aka}` : ""}
                   </p>
                 </div>
+                {view.summary ? <p className="course-lead">{view.summary}</p> : null}
                 <div className="pair-actions">
                   <button
                     type="button"
