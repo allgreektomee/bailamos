@@ -75,20 +75,24 @@ export default function TeacherPair({ teachers, performances }) {
                       {teacher.nameEn}
                       {teacher.aka ? ` · ${teacher.aka}` : ""}
                     </p>
-                    {view.summary ? <p className="course-lead">{view.summary}</p> : null}
                   </div>
                 </div>
-                <div className="pair-actions" onClick={(event) => event.stopPropagation()}>
-                  <a className="pair-btn pair-btn-facebook" href={teacher.facebook} target="_blank" rel="noreferrer">
-                    <BrandIcon name="facebook" /> Facebook
-                  </a>
-                  {teacher.kakao ? (
+                <div className="name-card-row">
+                  <span className="pair-actions name-card-fb" onClick={(event) => event.stopPropagation()}>
+                    <a className="pair-btn pair-btn-facebook" href={teacher.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">
+                      <BrandIcon name="facebook" />
+                    </a>
+                  </span>
+                  {view.summary ? <p className="course-lead name-card-first">{view.summary.split(/(?<=[.!?。])\s+/)[0]}</p> : null}
+                </div>
+                {teacher.kakao ? (
+                  <div className="pair-actions name-card-kakao-row" onClick={(event) => event.stopPropagation()}>
                     <a className="pair-btn pair-btn-kakao" href={teacher.kakao} target="_blank" rel="noreferrer">
                       <BrandIcon name="chat" /> {lang === "ko" ? "카톡 문의" : t("kakaoTalk")}
                     </a>
-                  ) : null}
-                </div>
-                <p className="name-card-hint">{open ? t("fold") : t("profileLead")}</p>
+                  </div>
+                ) : null}
+                {open ? <p className="name-card-hint">{t("fold")}</p> : null}
               </div>
               {open ? (
                 <div className="pair-body" ref={bodyRef}>
