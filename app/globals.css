@@ -1478,8 +1478,8 @@ a.open-notice-go-featured:hover, a.open-notice-go-featured:focus-visible { filte
 }
 .pair-btn:hover { border-color: var(--accent); }
 .name-card { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 150px; box-sizing: border-box; cursor: pointer; border: 1px solid #ddd0f2; border-left: 6px solid var(--accent); border-radius: 16px; background: #fff; box-shadow: 0 8px 22px rgba(75,52,163,.12); transition: transform .15s ease, box-shadow .15s ease; }
-.name-card-elly { border-color: #cdbcf0; border-left-color: var(--accent); background: linear-gradient(135deg, #e9defc 0%, #f1eaff 55%, #e6d9fb 100%); }
-.name-card-jiwoon { border-color: #efc3ab; border-left-color: #d98a5f; background: linear-gradient(135deg, #ffe0cc 0%, #ffeee1 55%, #ffdbc2 100%); }
+.pair-list .lesson-card.name-card-elly { border-color: #cdbcf0; border-left-color: var(--accent); background: linear-gradient(135deg, #e9defc 0%, #f1eaff 55%, #e6d9fb 100%); }
+.pair-list .lesson-card.name-card-jiwoon { border-color: #efc3ab; border-left-color: #d98a5f; background: linear-gradient(135deg, #ffe0cc 0%, #ffeee1 55%, #ffdbc2 100%); }
 .name-card-jiwoon .name-card-photo { outline-color: #efc3ab; box-shadow: 0 4px 12px rgba(217,138,95,.22); }
 .name-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(75,52,163,.18); }
 .name-card.open { border-color: var(--accent); }

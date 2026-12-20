@@ -1345,3 +1345,7 @@
 - 지운 님 지시: 수업 상세 상단 보라색 알약이 아직 스페인어라 영어로 교체. "전체 수업 보기/전체 특강 보기"를 "정규 수업 전체 보기/특강 수업 전체 보기"로 바꾸고, 흰 바탕이라 지나치게 되는 박스에 눈에 띄는 색을 입힌다.
 - 스페인어 알약 위치: 정규수업 이름 뒤 괄호가 `components/CourseName.js`에서 보라 알약으로 떨어지는 구조. `lib/curriculum.js`와 `lib/i18n.js`(한국어·중국어·일본어 이름, 영어 이름은 중복이라 알약 제거, 스페인어판은 유지)에서 Principiante→Beginner, Pre-Intermedio→Pre-Intermediate, Intermedio→Intermediate, Intermedio Avanzado→Upper-Intermediate, Avanzado→Advanced, Intensivo→Intensive로 교체.
 - `components/HomePage.js` 전체 보기 라벨 교체(영어판도 regular/workshop classes로), 접는 박스에 `catalog-fold` 클래스 추가. `app/globals.css`에서 보라 그라데이션 배경·흰 굵은 글자·그림자로 눈에 띄게 했다. 펼친 목록 배경은 기존 흰색 유지.
+
+### 2026-12-20 21:53 · SISI (강사 명함 배경 흰색 덮임 수정)
+- 라이브에서 명함 배경이 흰색이고 연보라·연살구는 사진 테두리에만 보였다. 원인은 뒤쪽 `.lesson-card { background: #fff }`가 같은 우선순위로 앞쪽 `.name-card-elly`/`.name-card-jiwoon` 배경을 덮은 것.
+- 수정: `app/globals.css`에서 두 명함 배경 선택자를 `.pair-list .lesson-card.name-card-elly`/`.pair-list .lesson-card.name-card-jiwoon`으로 높여 엘리 연보라·지운 연살구 배경이 실제로 보이게 했다. 배열·버튼·문장은 건드리지 않았다.
