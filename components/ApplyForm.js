@@ -446,10 +446,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       setStatus("sent");
       trackSignupEvent("apply_success", { course, mode: oneDay || batch === applyDayBatch ? "day" : "regular" });
       track("apply_submit", { course });
-      track("generate_lead", { course });
+      // 유입경로 선택값만 GA로 보낸다. 기타 직접 입력·이름·전화 등 개인정보는 보내지 않는다.
+      track("generate_lead", { course, lead_source: source });
       for (const id of extraCourses) {
         track("apply_submit", { course: id });
-        track("generate_lead", { course: id });
+        track("generate_lead", { course: id, lead_source: source });
       }
     } catch {
       setStatus("idle");
@@ -1048,3 +1049,4 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     </article>
   );
 }
+
