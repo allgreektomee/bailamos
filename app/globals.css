@@ -2352,6 +2352,14 @@ a.inquire-btn { text-decoration: none; }
 @container (max-width: 460px) {
   .gather-fb span { display: none; }
   .gather-card .gather-fb { padding: 8px; }
+  /* 모바일 쁘락띠까 카드: 제목이 nowrap이라 '패키지 안내' 버튼 아래로 들어가
+     오른쪽 끝 글자가 가려졌다. 좁은 폭에서는 제목을 줄이고 줄바꿈을 허용해 겹치지 않게 한다. */
+  #practica .gather-title h3 {
+    font-size: calc(20px * var(--ts, 1));
+    white-space: normal;
+    word-break: keep-all;
+  }
+  #practica .gather-apply { flex: 0 0 auto; }
 }
 .gather-hours {
   display: flex;
