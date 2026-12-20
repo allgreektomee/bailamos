@@ -144,7 +144,18 @@ function eventName(item, lang) {
   if (item.key === "practica") return practicaName(item.season, lang);
   // 초급 시작 기념일은 해마다 '초급 시작 N년'으로 이름이 바뀐다.
   if (item.key === "anniversary") return anniversaryName(item.date, lang);
-  return calName(item.key, lang);
+  const name = calName(item.key, lang);
+  // 정규수업 기수는 cycle 마다 lib/calendar.js 의 cohort 로 붙인다(2026-12-20 지운 님 지시).
+  // 특강·인텐시브·대회 준비반에는 cohort 가 없어 붙지 않는다.
+  if (!item.cohort) return name;
+  const suffix = {
+    ko: ` (${item.cohort}기 과정)`,
+    en: ` (cohort ${item.cohort})`,
+    zh: `（第${item.cohort}期）`,
+    ja: `（第${item.cohort}期）`,
+    es: ` (grupo ${item.cohort})`,
+  }[lang] || ` (${item.cohort}기 과정)`;
+  return name + suffix;
 }
 
 /** 칩 이름을 '강조할 수업 이름'과 그 앞뒤로 나눈다. 이름에 없으면 강조하지 않는다. */
