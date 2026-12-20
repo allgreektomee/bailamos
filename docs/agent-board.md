@@ -1206,3 +1206,9 @@
 - 신청서 시트 저장값(option 문자열)은 바꾸지 않았다.
 
 - 이어서 정규수업 안내(coursesLead, 5개 언어)에 지운 님이 고른 설명 추가: "중상급부터는 커리큘럼이 여러 갈래라 한 기수 과정으로 딱 나누지 않아요. 기수 표시 없이, 지금 실력과 배우고 싶은 주제에 맞으면 신청할 수 있어요."
+
+### 2026-12-20 14:4x KST · Sisi (Muse, 기초 특강 보라 알약 복구)
+
+- 지운 님 지시: "기초 특강들에 아래있던 보라색 알약이 없어졌어 복구 시켜줘".
+- 원인: PR #12 이름 변경(887e840, Rename the Pivot Basics and Sacada Basics workshops)에서 '초중급 트레이닝 특강(Axis, Pivot, Ocho)' → '피봇 기초 특강', '중급 트레이닝 특강(Sacada, Ocho, Giro Steps)' → '사까다 기초 특강'으로 바꾸며 괄호 안 보라 알약 문구가 빠졌다. 걷기 기초 특강(Walking, Dissociation, Frame)은 그대로였다.
+- 복구: '피봇 기초 특강(Axis, Pivot, Ocho)', '사까다 기초 특강(Sacada, Ocho, Giro Steps)'로 원래 알약 문구를 되돌렸다(`lib/curriculum.js`, `lib/i18n.js` 이름 5개 언어). 다른 배지·팝업은 건드리지 않았다.
