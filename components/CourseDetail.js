@@ -390,6 +390,34 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
       <h1>
         <CourseName name={course.name} />
       </h1>
+      {/* 초급 상세 상단 정보 박스(2026-12-20 지운 님 미션 1): 개강일·시간·수강료를
+          제목 바로 아래 글로 고정해 검색·공유·처음 온 사람이 바로 보게 한다.
+          신청 버튼은 초급 4기가 미리 골라진 신청서로 연결한다(미션 2). */}
+      {courseId === "beginner" && !ongoing && lang === "ko" ? (
+        <section className="card" style={{ marginTop: 18 }}>
+          <p style={{ margin: 0, fontSize: 19, fontWeight: 700, lineHeight: 1.6 }}>
+            🌹 땅고 처음이라면 초급 4기부터
+          </p>
+          <p style={{ margin: "10px 0 0", lineHeight: 1.7 }}>
+            2027년 1월 30일 토요일 18:10 개강 · 매주 토요일 18:10–19:10 · 8주 · 수강료 10만원
+          </p>
+          <p style={{ margin: "8px 0 0", lineHeight: 1.7 }}>
+            혼자 와도 괜찮아요. 춤을 한 번도 배워본 적 없어도 시작할 수 있어요.
+          </p>
+          <p style={{ margin: "16px 0 0" }}>
+            <a
+              className="inquire-btn"
+              href={applyHref("beginner")}
+              onClick={() => trackEvent("apply_click", { course: "beginner", location: "beginner_info_box" })}
+            >
+              초급 4기 신청하기
+            </a>
+          </p>
+          <p style={{ margin: "14px 0 0", fontSize: 13.5, lineHeight: 1.7, color: "var(--muted)" }}>
+            2월 6일(설 연휴), 3월 13일(홍콩 일정), 4월 3일(베이징 일정)은 수업이 없고, 마지막 수업은 4월 10일이에요.
+          </p>
+        </section>
+      ) : null}
       {course.image ? (
         <img
           className="detail-poster"
