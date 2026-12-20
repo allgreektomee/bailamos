@@ -1034,11 +1034,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           </div>
         )}
 
-        <fieldset className="apply-field" style={missingField(!privacyConsent) ? missingRing : undefined}>
+        <fieldset className="apply-field" style={{ marginBottom: "-12px", ...(missingField(!privacyConsent) ? missingRing : {}) }}>
           <legend>
             {(privacyConsentLabels[lang] || privacyConsentLabels.ko).title} <em className="apply-req">*</em>
           </legend>
-          <p style={{ margin: "0 0 8px", fontSize: "0.75rem", lineHeight: 1.5, color: "#504062" }}>
+          <p style={{ margin: "0 0 2px", fontSize: "0.75rem", lineHeight: 1.5, color: "#504062" }}>
             {(privacyConsentLabels[lang] || privacyConsentLabels.ko).body}
           </p>
           <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.8rem", cursor: "pointer" }}>
