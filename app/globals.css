@@ -849,6 +849,7 @@ html[lang="ko"] .hero-invite { word-break: keep-all; }
 .hero-beginner-link svg { flex: 0 0 auto; width: 14px; height: 14px; color: #70488a; }
 .hero-beginner-link:hover { background: #edddf4; color: #412054; }
 .hero-beginner-link:focus-visible { outline: 2px solid #70488a; outline-offset: 3px; }
+.hero-beginner-sub { margin: 6px 0 0; font-size: calc(11.5px * var(--ts, 1)); font-weight: 600; color: var(--muted); line-height: 1.4; }
 .hero-invite-rule {
   display: block;
   width: 34px;
