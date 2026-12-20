@@ -1038,11 +1038,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           <legend>
             {(privacyConsentLabels[lang] || privacyConsentLabels.ko).title} <em className="apply-req">*</em>
           </legend>
-          <p style={{ margin: "0 0 8px", fontSize: "0.85rem", lineHeight: 1.5, color: "#504062" }}>
+          <p style={{ margin: "0 0 8px", fontSize: "0.75rem", lineHeight: 1.5, color: "#504062" }}>
             {(privacyConsentLabels[lang] || privacyConsentLabels.ko).body}
           </p>
-          <label className={privacyConsent ? "apply-choice is-on" : "apply-choice"}>
-            <input type="checkbox" name="privacyConsent" required checked={privacyConsent} onChange={(event) => setPrivacyConsent(event.target.checked)} />
+          <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.8rem", cursor: "pointer" }}>
+            <input type="checkbox" name="privacyConsent" required checked={privacyConsent} onChange={(event) => setPrivacyConsent(event.target.checked)} style={{ width: "14px", height: "14px", flex: "none", margin: 0 }} />
             {(privacyConsentLabels[lang] || privacyConsentLabels.ko).agree}
           </label>
         </fieldset>
