@@ -43,6 +43,25 @@ export default function TeacherPair({ teachers, performances }) {
       <p className="hero-kicker">Elly Chung · Ji Woon</p>
       <h1>{t("pairName")}</h1>
       <p className="lead">{t("profileLead")}</p>
+
+      <style jsx global>{`
+        .pair-list { grid-template-columns: 1fr !important; gap: 14px !important; max-width: 560px; }
+        .name-card-top { flex-direction: row !important; gap: 16px; align-items: center; padding: 18px 20px 0; text-align: left; }
+        .name-card-photo { width: 84px; height: 84px; flex-basis: 84px; }
+        .name-card-text { flex: 1; }
+        .name-card-text h2 { font-size: 26px; }
+        .name-card-row { display: flex; align-items: center; gap: 14px; padding: 14px 20px 4px; }
+        .name-card-fb { padding: 0; }
+        .name-card-fb .pair-btn-facebook { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+        .name-card-first { flex: 1; margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+        .name-card .name-card-kakao-row { padding: 10px 20px 4px; }
+        .name-card-hint { padding: 8px 20px 14px; text-align: left; }
+        @media (max-width: 640px) {
+          .name-card-photo { width: 68px; height: 68px; flex-basis: 68px; }
+          .name-card-top { padding: 14px 16px 0; gap: 12px; }
+          .name-card-row { padding: 12px 16px 4px; }
+        }
+      `}</style>
       <ul className="pair-list">
         {ordered.map((teacher) => {
           const open = openId === teacher.id;
