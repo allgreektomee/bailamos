@@ -50,7 +50,7 @@ const KR_HOLIDAYS = {
   "2026-10-03": holiday("개천절", "National Foundation Day", "开天节", "開天節", "Día de la Fundación Nacional"),
   "2026-10-05": holiday("대체공휴일", "Substitute holiday", "替代公休日", "振替休日", "Festivo sustitutivo"),
   "2026-10-09": holiday("한글날", "Hangul Day", "韩文节", "ハングルの日", "Día del Hangul"),
-  "2026-12-25": holiday("성탄절", "Christmas", "圣诞节", "クリスマス", "Navidad"),
+  "2026-12-25": holiday("성탄절 · 스튜디오 휴무", "Christmas · Studio closed", "圣诞节 · 工作室休息", "クリスマス · スタジオ休み", "Navidad · Estudio cerrado"),
   // ── 2027 ──────────────────────────────────────────
   "2027-01-01": holiday("신정", "New Year's Day", "元旦", "元日", "Año Nuevo"),
   "2027-02-06": holiday("설 연휴", "Seollal holiday", "春节假期", "ソルラル連休", "Fiesta de Seollal"),

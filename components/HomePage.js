@@ -373,7 +373,7 @@ function OpenNotice({ lang, today, dateQuery }) {
     <section className="open-notice" aria-label={t("noticeTitle")}>
       <p className="open-notice-title">
         <span className="open-notice-emoji" aria-hidden="true">💜</span> {t("noticeTitle")}
-        {open.length ? <span className="open-notice-kicker"> - {t("noticeKicker")}</span> : null}
+        {open.length ? <span className="open-notice-kicker"> - {lang === "ko" ? `${open.length}개 ` : ""}{t("noticeKicker")}</span> : null}
       </p>
       <p className="open-notice-hint">{t("noticeHint")}</p>
       <ul>
@@ -493,7 +493,7 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
   const beginnerGrade = beginner?.name.match(/(\d+)기/)?.[1];
   const beginnerDate = beginner?.start && (beginner.start >= today || beginner.status === "open") ? monthDay(beginner.start) : "";
   const beginnerAction = lang === "ko"
-    ? `초급${beginnerGrade ? ` ${beginnerGrade}기` : ""} 보기`
+    ? `땅고 처음이라면 · 초급${beginnerGrade ? ` ${beginnerGrade}기` : ""} 보기`
     : heroBeginnerLabels[lang] || heroBeginnerLabels.ko;
   const beginnerLabel = beginnerDate
     ? `${beginnerAction} · ${beginner.cohortApproved ? t("noticeOpening")(beginnerDate) : `${beginnerDate} ${t("openingSoon")}`}`

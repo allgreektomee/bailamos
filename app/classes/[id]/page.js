@@ -13,9 +13,12 @@ export async function generateMetadata({ params }) {
   const when = course.day && course.time ? `${course.day} ${course.time} · ` : "";
   return {
     title: `${course.name} · BAILAMOS TANGO`,
-    description: course.lead
-      ? `${course.name} — ${when}${course.lead}. 홍대·연남동 스튜디오 엘리의 아르헨티나 탱고 수업.`
-      : undefined,
+    description:
+      course.id === "beginner"
+        ? "땅고 처음이라면 초급 4기부터. 2027년 1월 30일 개강, 매주 토요일 18:10, 8주 10만원. 혼자 와도 괜찮아요. 홍대·연남동 스튜디오 엘리의 아르헨티나 탱고(땅고) 수업 Bailamos Tango."
+        : course.lead
+          ? `${course.name} — ${when}${course.lead}. 홍대·연남동 스튜디오 엘리의 아르헨티나 탱고 수업.`
+          : undefined,
     alternates: { canonical: `/classes/${course.id}` },
   };
 }
