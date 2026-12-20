@@ -87,7 +87,7 @@ function feeText(course, lang) {
   return `${weeksLabel}${won(lang, total)}`;
 }
 
-function Inquire({ courseId, boxed, mode, today }) {
+function Inquire({ courseId, boxed, mode, today, location = "course_detail" }) {
   const { t } = useI18n();
   const { openContact } = useContactDialog();
   const baseHref = applyHref(courseId);
@@ -116,7 +116,7 @@ function Inquire({ courseId, boxed, mode, today }) {
       {applyLabel}
     </span>
   ) : href ? (
-    <a className="inquire-btn inquire-line" href={href} onClick={() => trackEvent("apply_click", { course: courseId, location: "course_detail" })}>
+    <a className="inquire-btn inquire-line" href={href} onClick={() => trackEvent("apply_click", { course: courseId, location })}>
       {applyLabel}
     </a>
   ) : (
@@ -566,6 +566,13 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           {curriculum}
         </section>
       )}
+      {/* 커리큘럼 아래 신청 버튼 반복(2026-12-20 지운 님 지시): 전 수업 공통,
+          상단과 같은 신청 링크·같은 잠금 상태(준비중/마감/개인레슨 문의)를 그대로 쓴다. */}
+      {!(ongoing && previousEnded) ? (
+        <div className="card" style={{ marginTop: 18 }}>
+          <Inquire courseId={course.id} boxed mode={ongoing ? "oneday" : undefined} today={today} location="course_detail_bottom" />
+        </div>
+      ) : null}
     </article>
   );
 }
