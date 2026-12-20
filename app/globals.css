@@ -1452,8 +1452,9 @@ a.open-notice-go-featured:hover, a.open-notice-go-featured:focus-visible { filte
   list-style: none;
 }
 .teacher-together { max-width: 520px; margin: 22px auto 0; }
-.pair-list { display: grid; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
-.pair-list h2 { margin: 0; font-family: var(--display); font-size: calc(22px * var(--ts, 1)); font-weight: 400; }
+.pair-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; align-items: stretch; }
+.pair-list > li { display: contents; }
+.pair-list h2 { margin: 0; font-family: var(--display); font-size: calc(20px * var(--ts, 1)); font-weight: 400; }
 .pair-card { padding: 0; cursor: default; }
 .pair-head { padding: 22px 20px 0; }
 .pair-actions {
@@ -1476,17 +1477,32 @@ a.open-notice-go-featured:hover, a.open-notice-go-featured:focus-visible { filte
   cursor: pointer;
 }
 .pair-btn:hover { border-color: var(--accent); }
-.name-card { cursor: pointer; border-radius: 18px; box-shadow: 0 10px 28px rgba(60,30,90,.10); transition: transform .15s ease, box-shadow .15s ease; }
-.name-card:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(60,30,90,.16); }
-.name-card-top { display: flex; gap: 16px; align-items: flex-start; padding: 20px 20px 0; }
-.name-card-photo { width: 84px; height: 84px; flex: 0 0 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent-soft, #eee); }
+.name-card { display: flex; flex-direction: column; height: 100%; cursor: pointer; border: 1px solid #ddd0f2; border-top: 4px solid var(--accent); border-radius: 16px; background: linear-gradient(165deg, #ffffff 55%, #f1ebfc); box-shadow: 0 8px 22px rgba(75,52,163,.12); transition: transform .15s ease, box-shadow .15s ease; }
+.name-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(75,52,163,.18); }
+.name-card.open { border-color: var(--accent); background: linear-gradient(165deg, #ffffff 40%, #e9e1fa); }
+.name-card-top { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 16px 14px 0; text-align: center; }
+.name-card-photo { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; outline: 2px solid #cdbcf0; box-shadow: 0 4px 12px rgba(75,52,163,.20); }
 .name-card-text { min-width: 0; }
-.name-card-text .course-lead { margin-top: 8px; }
-.name-card .pair-actions { padding-bottom: 8px; }
-.name-card .pair-btn { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; }
-.name-card .pair-btn .brand-icon { width: 18px; height: 18px; }
-.name-card-hint { margin: 0; padding: 4px 20px 16px; text-align: center; color: var(--muted); font-size: calc(12px * var(--ts, 1)); }
-@media (max-width: 480px) { .name-card-photo { width: 68px; height: 68px; flex-basis: 68px; } }
+.name-card-text .course-kicker { margin-top: 2px; color: var(--accent); font-size: calc(11px * var(--ts, 1)); font-weight: 700; letter-spacing: .04em; }
+.name-card-text .course-lead { margin-top: 6px; color: var(--muted); font-size: calc(13px * var(--ts, 1)); line-height: 1.45; }
+.name-card .pair-actions { grid-template-columns: 1fr; gap: 6px; margin-top: auto; padding: 12px 14px 6px; }
+.name-card .pair-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; border-radius: 999px; font-size: calc(12.5px * var(--ts, 1)); transition: background .15s ease, color .15s ease; }
+.name-card .pair-btn-facebook { border-color: #c9d8f8; background: #eef3ff; color: #2456a6; }
+.name-card .pair-btn-facebook:hover { border-color: #2456a6; background: #2456a6; color: #fff; }
+.name-card .pair-btn-kakao { border-color: #f0d800; background: #fee500; color: #3c1e1e; }
+.name-card .pair-btn-kakao:hover { border-color: #e6c900; background: #f7dc00; }
+.name-card .pair-btn .brand-icon { width: 16px; height: 16px; }
+.name-card-hint { margin: 0; padding: 2px 10px 12px; text-align: center; color: var(--accent); font-size: calc(11px * var(--ts, 1)); font-weight: 600; }
+.pair-list .pair-body { grid-column: 1 / -1; }
+@media (max-width: 560px) {
+  .pair-list { gap: 8px; }
+  .name-card-top { padding: 12px 10px 0; }
+  .name-card-photo { width: 60px; height: 60px; flex-basis: 60px; }
+  .pair-list h2 { font-size: calc(18px * var(--ts, 1)); }
+  .name-card-text .course-lead { font-size: calc(12.5px * var(--ts, 1)); }
+  .name-card .pair-actions { padding: 10px 10px 4px; }
+  .name-card .pair-btn { padding: 7px 4px; font-size: calc(12px * var(--ts, 1)); }
+}
 .pair-body { padding: 8px 4px 28px; scroll-margin-top: 80px; }
 .profile-block h3 { margin: 0 0 10px; font-size: calc(16px * var(--ts, 1)); }
 .teacher-card {
