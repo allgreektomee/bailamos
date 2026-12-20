@@ -4805,3 +4805,17 @@ html[lang="es"] .section-techtree .section-head h2 {
   color: var(--accent);
   font-weight: 700;
 }
+
+/* 강사 명함 겹침 정렬 고정 (2026-12-20): 두 카드를 겹쳤을 때 사진·이름·문장·버튼 위치가
+   완전히 같아야 한다. 내용 길이·lesson-card 패딩에 흔들리지 않게 카드 기준 절대 좌표로 고정한다. */
+.pair-list .lesson-card.name-card { height: 150px; min-height: 150px; padding: 0; margin: 0; }
+.pair-list .name-card .name-card-top { position: absolute; inset: 0; display: block; height: auto; padding: 0; }
+.pair-list .name-card .name-card-photo { position: absolute; left: 28px; top: 24px; width: 92px; height: 92px; box-sizing: border-box; margin: 0; }
+.pair-list .name-card .name-card-text { position: absolute; left: 134px; right: 16px; top: 28px; padding: 0; margin: 0; }
+.pair-list .name-card .name-card-actions { right: 12px; bottom: 10px; }
+@media (max-width: 560px) {
+  .pair-list .lesson-card.name-card { height: 136px; min-height: 136px; }
+  .pair-list .name-card .name-card-photo { left: 24px; top: 22px; width: 80px; height: 80px; }
+  .pair-list .name-card .name-card-text { left: 116px; right: 12px; top: 24px; }
+  .pair-list .name-card .name-card-actions { right: 10px; bottom: 9px; }
+}
