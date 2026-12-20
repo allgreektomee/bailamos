@@ -19,7 +19,9 @@ export async function POST(request) {
   const note = clip(body.note, 2000);
   const sourceOther = clip(body.sourceOther, 80);
   const batch = course && hasBatch(course.id) ? body.batch : "";
-  if (!course || !applySources.includes(body.source)) {
+  // 유입경로는 선택 항목(2026-12-20 지운 님 지시): 비워도 접수하고, 값이 있으면 목록에 있는 것만 받는다.
+  const source = typeof body.source === "string" ? body.source : "";
+  if (!course || (source && !applySources.includes(source))) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   if (hasBatch(course.id) && !applyBatchOptions(course.id).includes(batch)) {
@@ -53,7 +55,7 @@ export async function POST(request) {
   if (!name || (!depositor && course.id !== "intensive") || !phone) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
-  if (body.source === "기타" && !sourceOther) {
+  if (source === "기타" && !sourceOther) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
 
@@ -99,7 +101,7 @@ export async function POST(request) {
     name,
     depositor,
     phone,
-    source: body.source === "기타" ? `기타: ${sourceOther}` : body.source,
+    source: source === "기타" ? `기타: ${sourceOther}` : source,
     note: noteLines.join("\n"),
   };
   const payloads = [

@@ -635,11 +635,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         const intensive = course === "intensive";
         const steps = en ? [
           ["Choose classes", "The class you opened is already selected. Add other eligible classes from the selector."],
-          ["Complete required fields", "Choose your role and select how you heard about the class below the submit button."],
+          ["Complete required fields", "Choose your role and fill in the required fields. Below the submit button you can optionally select how you heard about the class — it really helps us know which channel brought you here."],
           ["Check tuition and apply", intensive ? "Submit your application, then follow the group chat payment instructions." : "Check the amount, copy the bank details, then select Apply."],
         ] : [
           ["수업 선택", "눌러서 들어온 수업은 이미 선택돼 있어요. 수업 선택을 누르면 가능한 수업을 함께 신청할 수 있어요."],
-          ["필수 항목 입력", "역할을 고르고 필수 칸을 채운 뒤, 신청 버튼 아래에서 수업을 알게 된 곳을 골라 주세요."],
+          ["필수 항목 입력", "역할을 고르고 필수 칸을 채워 주세요. 신청 버튼 아래 유입경로는 선택 항목이에요. 눌러 주시면 어떤 채널이 도움이 됐는지 알 수 있어 큰 도움이 됩니다."],
           ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "수업료를 확인하고 계좌를 복사한 뒤 ‘수업 신청’을 눌러 주세요."],
         ];
         return (
@@ -1011,14 +1011,14 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           ) : null}
         </button>
 
-        <fieldset className="apply-field" style={missingField(!source) ? missingRing : undefined}>
+        <fieldset className="apply-field">
           <legend>
-            {t("applySource")} <em className="apply-req">*</em>
+            {t("applySource")} <em className="apply-optional">{t("applyOptional")}</em>
           </legend>
           <div className="apply-choices apply-sources">
             {applySources.map((value) => (
               <label key={value} className={source === value ? "apply-choice is-on" : "apply-choice"}>
-                <input type="radio" name="source" {...markField(!source, false)} value={value} required checked={source === value} onChange={() => setSource(value)} />
+                <input type="radio" name="source" value={value} checked={source === value} onChange={() => setSource(value)} />
                 {t(sourceKey[value])}
               </label>
             ))}
