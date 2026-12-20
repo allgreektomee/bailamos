@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { ComicCard } from "@/components/ComicTeaser";
 import { comicEpisodes, comicLead, comicPath, comicTitle, latestComic } from "@/lib/comics";
+import { shareMetadata } from "@/lib/shareMeta";
 
-export const metadata = {
+export const metadata = shareMetadata({
   title: "땅고 명랑만화 · BAILAMOS TANGO",
   description: comicLead,
-  alternates: { canonical: "/comics" },
-  openGraph: { images: [latestComic.cover] },
-};
+  path: "/comics",
+  image: latestComic.cover,
+  imageAlt: latestComic.coverAlt || comicTitle,
+});
 
 export default function Page() {
   const first = comicEpisodes[0];

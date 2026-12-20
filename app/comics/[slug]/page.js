@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { comicEpisodes, comicPath, comicTitle } from "@/lib/comics";
+import { shareMetadata } from "@/lib/shareMeta";
 
 export function generateStaticParams() {
   return comicEpisodes.map(({ slug }) => ({ slug }));
@@ -11,12 +12,14 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const episode = comicEpisodes.find((entry) => entry.slug === slug);
   if (!episode) return { title: comicTitle };
-  return {
+  return shareMetadata({
     title: `${episode.number}화 ${episode.title} · ${comicTitle}`,
     description: episode.summary,
-    alternates: { canonical: comicPath(episode) },
-    openGraph: { images: [episode.cover] },
-  };
+    path: comicPath(episode),
+    image: episode.cover,
+    imageAlt: episode.coverAlt || episode.title,
+    type: "article",
+  });
 }
 
 export default async function Page({ params }) {

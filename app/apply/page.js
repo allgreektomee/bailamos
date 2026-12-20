@@ -1,11 +1,12 @@
 import ApplyForm from "@/components/ApplyForm";
+import { shareMetadata } from "@/lib/shareMeta";
 
-export const metadata = {
+export const metadata = shareMetadata({
   title: "수업 신청 · BAILAMOS TANGO",
   description:
-    "Bailamos Tango 수업 신청서. 과정과 역할(리더·팔로워·커플), 주차를 고르면 수업료와 계좌 안내가 나옵니다.",
-  alternates: { canonical: "/apply" },
-};
+    "Bailamos Tango 수업 신청서. 과정과 역할(리더·팔로워·커플), 주차를 고르면 수업료와 계좌 안내가 나옵니다. 초급 4기는 2027년 1월 30일 토요일 18:10 개강, 8주 10만원, 무제한 재수강이에요.",
+  path: "/apply",
+});
 
 export default async function Page({ searchParams }) {
   const params = await searchParams;

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Markdown from "@/components/Markdown";
 import Tx from "@/components/Tx";
 import { blogTags, getPost, getPosts } from "@/lib/blog";
+import { shareMetadata } from "@/lib/shareMeta";
 
 export function generateStaticParams() {
   return getPosts().map((post) => ({ slug: post.slug }));
@@ -12,12 +13,16 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return { title: "블로그" };
-  return {
+  return shareMetadata({
     title: `${post.title} · BAILAMOS TANGO`,
-    description: post.summary || undefined,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: post.cover ? { images: [post.cover] } : undefined,
-  };
+    description:
+      post.summary ||
+      `${post.title} — 홍대·연남동 스튜디오 엘리 Bailamos Tango의 수업·쁘락띠까·밀롱가 이야기예요.`,
+    path: `/blog/${post.slug}`,
+    image: post.cover || undefined,
+    imageAlt: post.title,
+    type: "article",
+  });
 }
 
 export default async function Page({ params }) {

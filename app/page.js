@@ -1,6 +1,14 @@
 import HomePage from "@/components/HomePage";
 import { getLatestPost } from "@/lib/blog";
 import { resolveToday } from "@/lib/curriculum";
+import { shareMetadata } from "@/lib/shareMeta";
+
+export const metadata = shareMetadata({
+  title: "BAILAMOS TANGO · 아르헨티나 탱고(땅고)",
+  description:
+    "땅고 처음이라면 초급 4기부터. 2027년 1월 30일 토요일 18:10 개강 · 8주 10만원 · 무제한 재수강 · 혼자 와도 괜찮아요. 홍대·연남동 스튜디오 엘리에서 아르헨티나 탱고(땅고)를 처음부터 배워요.",
+  path: "/",
+});
 
 export default async function Page({ searchParams }) {
   const { date } = await searchParams;
