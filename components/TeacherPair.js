@@ -51,7 +51,7 @@ export default function TeacherPair({ teachers, performances }) {
           return (
             <li key={teacher.id}>
               <div
-                className={`lesson-card pair-card name-card${open ? " open" : ""}`}
+                className={`lesson-card pair-card name-card name-card-${teacher.id}${open ? " open" : ""}`}
                 role="button"
                 tabIndex={0}
                 aria-expanded={open}
@@ -74,7 +74,15 @@ export default function TeacherPair({ teachers, performances }) {
                     <h2>
                       {lang === "ko" ? `${teacherName(teacher.id, lang)} • ${teacher.id === "elly" ? "Elly" : "El Torito"}` : teacher.id === "elly" ? "Elly" : `${teacherName(teacher.id, lang)} • El Torito`}
                     </h2>
-                    {view.summary ? <p className="course-lead name-card-first">{view.summary.split(/(?<=[.!?。])\s+/)[0]}</p> : null}
+                    {teacher.id === "jiwoon" && lang === "ko" ? (
+                      <p className="course-lead name-card-first">
+                        2006년 입문.
+                        <br />
+                        부에노스 아이레스에서 3년간 유학
+                      </p>
+                    ) : view.summary ? (
+                      <p className="course-lead name-card-first">{view.summary.split(/(?<=[.!?。])\s+/)[0]}</p>
+                    ) : null}
                   </div>
                 </div>
                 <div className="pair-actions name-card-actions" onClick={(event) => event.stopPropagation()}>
