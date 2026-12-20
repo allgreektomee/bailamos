@@ -7,7 +7,7 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse, openingFor, resolveCourse, seoulToday, showsWhen } from "@/lib/curriculum";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
-import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, isSpecialCourse } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 import { photoAlt } from "@/lib/photoAlts";
 import { trackSignupEvent } from "@/lib/analytics";
@@ -52,7 +52,7 @@ const privacyConsentLabels = {
 };
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
-const batchKey = { "커플 신청": "applyCoupleLabel", "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew", "일일수강 신청": "batchDay" };
+const batchKey = { "커플 신청": "applyCoupleLabel", "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew", "일일수강 신청": "batchDay", "특강 신청": "batchSpecial" };
 const sourceKey = {
   "지인 추천": "sourceFriend",
   "오픈채팅방": "sourceOpenChat",
@@ -261,7 +261,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   function defaultExtraBatch(id) {
     if (!hasBatch(id)) return "";
     if (id === "practica") return "쁘락띠까 패키지";
-    return applyBatchesFor(id).includes(batch) ? batch : "일반 신청";
+    if (applyBatchesFor(id).includes(batch)) return batch;
+    return applyBatchesFor(id).includes("일반 신청") ? "일반 신청" : applyBatchesFor(id)[0];
   }
 
   /** 과정 목록에서 누른 과정을 켜고/끈다(복수신청, 2026-12-16 지운 님 지시).
@@ -825,7 +826,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                 .map((id) => (
                   <div key={id} className="apply-extra-row" style={missingField(!extraBatches[id]) ? missingRing : undefined}>
                     <span className="apply-extra-name">{courseParts(id).name}</span>
-                    <div className="apply-choices apply-split apply-split-3">
+                    <div className={isSpecialCourse(id) ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
                       {applyBatchesFor(id).map((value) => (
                         <label key={value} className={extraBatches[id] === value ? "apply-choice is-on" : "apply-choice"}>
                           <input
@@ -871,11 +872,12 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         {course && hasBatch(course) ? (
           <fieldset className="apply-field" style={missingField(!batch && !oneDay) ? missingRing : undefined}>
             <legend>
-              {course === "intensive" || course === "practica" || couple ? t("applyBatchPick") : t("applyBatch")} <em className="apply-req">*</em>
+              {course === "intensive" || course === "practica" || couple || isSpecialCourse(course) ? t("applyBatchPick") : t("applyBatch")} <em className="apply-req">*</em>
             </legend>
+            {isSpecialCourse(course) ? <p className="apply-lock-note">{t("applySpecialNoCohortDiscount")}</p> : null}
             {/* 일일수강 전용 모드: 위 3개 신청구분은 연하게 잠그고 일일수강 주차만 고르게 한다. */}
             {oneDay ? <p className="apply-lock-note">{t("applyOneDayOnly")}</p> : null}
-            <div className={course === "intensive" || course === "practica" || couple ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
+            <div className={course === "intensive" || course === "practica" || couple || isSpecialCourse(course) ? "apply-choices apply-split" : "apply-choices apply-split apply-split-3"}>
               {applyBatchesFor(course).map((value) => (
                 <label key={value} className={`apply-choice${batch === value ? " is-on" : ""}${oneDay ? " is-locked" : ""}`}>
                   <input
