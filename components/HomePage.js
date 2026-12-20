@@ -557,7 +557,6 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
         </div>
       </section>
 
-      <EventAnnouncement nowIso={nowIso} />
       <OpenNotice lang={lang} today={today} dateQuery={dateQuery} />
 
       <section className="section" id="week">
@@ -575,6 +574,8 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
         </p>
         <ScheduleCalendar dateQuery={dateQuery} />
       </section>
+
+      <EventAnnouncement nowIso={nowIso} />
 
       {/* 수업 테크트리: 달력과 정규 수업 사이. 그림 속 수업을 누르면 그 수업 상세로 간다. */}
       <section className="section section-techtree" id="techtree">
