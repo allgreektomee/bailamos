@@ -327,7 +327,12 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
 
   const meta = (
     <dl className={`meta${course.id === "practica" ? " is-practica" : ""}`}>
-      {openingShown ? (
+      {openingShown && course.id === "practica" && lang === "ko" && !ongoing && (!opening || opening === "2027-01-03") ? (
+        <div style={{ gridColumn: "1 / -1", display: "flex", flexWrap: "wrap", columnGap: "0.4em" }}>
+          <dt className="opening-label">20번째 쁘락띠까 패키지 시작</dt>
+          <dd className="opening-date">• 2027.01.03</dd>
+        </div>
+      ) : openingShown ? (
         <>
           <dt className="opening-label">{t(course.id === "practica" ? "practicaOpenLabel" : "openingDate")}</dt>
           <dd className="opening-date">
