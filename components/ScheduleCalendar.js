@@ -147,7 +147,8 @@ function eventName(item, lang) {
   const name = calName(item.key, lang);
   // 정규수업 기수는 cycle 마다 lib/calendar.js 의 cohort 로 붙인다(2026-12-20 지운 님 지시).
   // 특강·인텐시브·대회 준비반에는 cohort 가 없어 붙지 않는다.
-  if (!item.cohort) return name;
+  // 중상급·상급은 기수 표기 자체를 붙이지 않는다(2026-12-20 지운 님 정정).
+  if (!item.cohort || item.key === "upper-intermediate" || item.key === "advanced") return name;
   const suffix = {
     ko: ` (${item.cohort}기 과정)`,
     en: ` (cohort ${item.cohort})`,
