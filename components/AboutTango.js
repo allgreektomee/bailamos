@@ -41,7 +41,7 @@ export default function AboutTango() {
             {copy.faq.map((item) => (
               <div className="about-faq-item" key={item.q}>
                 <dt>{item.q}</dt>
-                <dd>{item.a}</dd>
+                <dd>{item.a}{item.href ? <>{" "}<Link href={item.href}>{item.hrefLabel || item.href}</Link></> : null}</dd>
               </div>
             ))}
           </dl>
