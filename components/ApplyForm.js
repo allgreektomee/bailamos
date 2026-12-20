@@ -22,6 +22,35 @@ const roleHelpLabels = {
   es: "¿No sabes qué rol elegir? Consúltanos antes de inscribirte",
 };
 
+
+const privacyConsentLabels = {
+  ko: {
+    title: "개인정보 수집·이용 동의",
+    body: "수집 항목: 이름(닉네임), 휴대폰 번호, 입금자명, 유입경로, 남기고 싶은 말 · 목적: 수업 신청 접수와 안내 · 보유 기간: 신청·안내에 필요한 기간",
+    agree: "위 내용에 동의합니다.",
+  },
+  en: {
+    title: "Consent to collect and use personal information",
+    body: "Items: name (nickname), mobile number, depositor name, how you heard about us, and your note · Purpose: receiving and guiding your class application · Retention: as long as needed for the application and guidance",
+    agree: "I agree to the above.",
+  },
+  zh: {
+    title: "同意收集和使用个人信息",
+    body: "收集项目：姓名（昵称）、手机号码、汇款人姓名、了解渠道、留言 · 目的：受理课程申请并提供指导 · 保存期限：申请和指导所需期间",
+    agree: "我同意以上内容。",
+  },
+  ja: {
+    title: "個人情報の収集・利用への同意",
+    body: "収集項目：お名前（ニックネーム）、携帯電話番号、振込名義、知ったきっかけ、ご要望 · 目的：授業のお申し込み受付とご案内 · 保有期間：お申し込みとご案内に必要な期間",
+    agree: "上記に同意します。",
+  },
+  es: {
+    title: "Consentimiento para recopilar y usar datos personales",
+    body: "Datos: nombre (apodo), número de móvil, nombre del depositante, cómo nos conociste y tu mensaje · Finalidad: recibir y guiar tu inscripción · Conservación: el tiempo necesario para la inscripción y la orientación",
+    agree: "Acepto lo anterior.",
+  },
+};
+
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
 const batchKey = { "커플 신청": "applyCoupleLabel", "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew", "일일수강 신청": "batchDay" };
 const sourceKey = {
@@ -98,6 +127,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const [source, setSource] = useState("");
   const [sourceOther, setSourceOther] = useState("");
   const [note, setNote] = useState("");
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
@@ -376,6 +406,10 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     event.preventDefault();
     markValidationAttempt();
     trackSignupStart();
+    if (!privacyConsent) {
+      setError(t("applyRequired"));
+      return;
+    }
     if (!source || (source === "기타" && !sourceOther.trim())) {
       setError(t("applyRequired"));
       return;
@@ -999,6 +1033,19 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             </p>
           </div>
         )}
+
+        <fieldset className="apply-field" style={missingField(!privacyConsent) ? missingRing : undefined}>
+          <legend>
+            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).title} <em className="apply-req">*</em>
+          </legend>
+          <p style={{ margin: "0 0 8px", fontSize: "0.85rem", lineHeight: 1.5, color: "#504062" }}>
+            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).body}
+          </p>
+          <label className={privacyConsent ? "apply-choice is-on" : "apply-choice"}>
+            <input type="checkbox" name="privacyConsent" required checked={privacyConsent} onChange={(event) => setPrivacyConsent(event.target.checked)} />
+            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).agree}
+          </label>
+        </fieldset>
 
         {error ? <p className="apply-error">{error}</p> : null}
         {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
