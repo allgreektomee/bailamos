@@ -71,23 +71,21 @@ export default function TeacherPair({ teachers, performances }) {
                     style={{ objectPosition: teacher.imagePosition || "center" }}
                   />
                   <div className="name-card-text">
-                    <h2>{teacherName(teacher.id, lang)}</h2>
-                    <p className="course-kicker">
-                      {teacher.nameEn}
-                      {teacher.aka ? ` · ${teacher.aka}` : ""}
-                    </p>
+                    <h2>
+                      {lang === "ko" ? `${teacherName(teacher.id, lang)} • ${teacher.id === "elly" ? "Elly" : "El Torito"}` : teacher.id === "elly" ? "Elly" : `${teacherName(teacher.id, lang)} • El Torito`}
+                    </h2>
+                    {view.summary ? <p className="course-lead name-card-first">{view.summary.split(/(?<=[.!?。])\s+/)[0]}</p> : null}
                   </div>
                 </div>
-                {view.summary ? <p className="course-lead name-card-first">{view.summary.split(/(?<=[.!?。])\s+/)[0]}</p> : null}
                 <div className="pair-actions name-card-actions" onClick={(event) => event.stopPropagation()}>
-                  <a className="pair-btn pair-btn-facebook" href={teacher.facebook} target="_blank" rel="noreferrer">
-                    <BrandIcon name="facebook" /> Facebook
-                  </a>
                   {teacher.kakao ? (
                     <a className="pair-btn pair-btn-kakao" href={teacher.kakao} target="_blank" rel="noreferrer">
                       <BrandIcon name="chat" /> {lang === "ko" ? "카톡 문의" : t("kakaoTalk")}
                     </a>
                   ) : null}
+                  <a className="pair-btn pair-btn-facebook" href={teacher.facebook} target="_blank" rel="noreferrer">
+                    <BrandIcon name="facebook" /> Facebook
+                  </a>
                 </div>
                 {open ? <p className="name-card-hint">{t("fold")}</p> : null}
               </div>

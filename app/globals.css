@@ -1481,28 +1481,29 @@ a.open-notice-go-featured:hover, a.open-notice-go-featured:focus-visible { filte
 .name-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(75,52,163,.18); }
 .name-card.open { border-color: var(--accent); }
 .lesson-card.name-card:not(.open) { display: flex; }
-.name-card-top { display: flex; flex-direction: row; gap: 16px; align-items: center; padding: 18px 20px 0; text-align: left; }
-.name-card-photo { width: 84px; height: 84px; flex: 0 0 84px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; outline: 2px solid #cdbcf0; box-shadow: 0 4px 12px rgba(75,52,163,.20); }
-.name-card-text { flex: 1 1 auto; min-width: 0; }
-.name-card-text h2 { white-space: nowrap; font-size: calc(26px * var(--ts, 1)); }
+.name-card-top { display: flex; flex-direction: row; gap: 14px; align-items: flex-start; padding: 10px 16px 0 12px; text-align: left; }
+.name-card-photo { width: 92px; height: 92px; flex: 0 0 92px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; outline: 2px solid #cdbcf0; box-shadow: 0 4px 12px rgba(75,52,163,.20); }
+.name-card-text { flex: 1 1 auto; min-width: 0; padding-top: 4px; }
+.name-card-text h2 { white-space: nowrap; font-size: calc(24px * var(--ts, 1)); line-height: 1.2; }
 .name-card-text .course-kicker { margin-top: 2px; color: var(--accent); font-size: calc(11.5px * var(--ts, 1)); font-weight: 700; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.name-card-first { margin: 12px 0 0; padding: 0 20px; color: var(--muted); font-size: calc(13.5px * var(--ts, 1)); line-height: 1.55; word-break: keep-all; }
-.name-card .name-card-actions { display: flex; flex-direction: row; gap: 8px; margin-top: 14px; padding: 0 20px 18px; }
-.name-card .pair-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 999px; font-size: calc(13px * var(--ts, 1)); white-space: nowrap; transition: background .15s ease, color .15s ease; }
+.name-card-first { margin: 5px 0 0; padding: 0; color: var(--muted); font-size: calc(13px * var(--ts, 1)); line-height: 1.45; word-break: keep-all; }
+.name-card .name-card-actions { display: flex; flex-direction: row; justify-content: flex-end; gap: 8px; margin-top: 6px; padding: 0 14px 10px; }
+.name-card .pair-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: calc(13px * var(--ts, 1)); white-space: nowrap; transition: background .15s ease, color .15s ease; }
 .name-card .pair-btn-facebook { border-color: #c9d8f8; background: #eef3ff; color: #2456a6; }
 .name-card .pair-btn-facebook:hover { border-color: #2456a6; background: #2456a6; color: #fff; }
 .name-card .pair-btn-kakao { border-color: #f0d800; background: #fee500; color: #3c1e1e; }
 .name-card .pair-btn-kakao:hover { border-color: #e6c900; background: #f7dc00; }
 .name-card .pair-btn .brand-icon { width: 16px; height: 16px; flex: 0 0 16px; }
-.name-card-hint { margin: 0; padding: 0 20px 14px; text-align: left; color: var(--accent); font-size: calc(11px * var(--ts, 1)); font-weight: 600; }
+.name-card-hint { margin: 0; padding: 0 16px 10px; text-align: left; color: var(--accent); font-size: calc(11px * var(--ts, 1)); font-weight: 600; }
 .pair-list .pair-body { grid-column: 1 / -1; }
 @media (max-width: 560px) {
-  .name-card-top { padding: 14px 16px 0; gap: 12px; }
-  .name-card-photo { width: 68px; height: 68px; flex-basis: 68px; }
-  .name-card-text h2 { font-size: calc(22px * var(--ts, 1)); }
-  .name-card-first { padding: 0 16px; }
-  .name-card .name-card-actions { padding: 0 16px 16px; }
-  .name-card-hint { padding: 0 16px 12px; }
+  .name-card-top { padding: 10px 12px 0 10px; gap: 12px; }
+  .name-card-photo { width: 80px; height: 80px; flex-basis: 80px; }
+  .name-card-text { padding-top: 2px; }
+  .name-card-text h2 { font-size: calc(20px * var(--ts, 1)); }
+  .name-card-first { font-size: calc(12.5px * var(--ts, 1)); }
+  .name-card .name-card-actions { padding: 0 12px 10px; }
+  .name-card-hint { padding: 0 12px 10px; }
 }
 .pair-body { padding: 8px 4px 28px; scroll-margin-top: 80px; }
 .profile-block h3 { margin: 0 0 10px; font-size: calc(16px * var(--ts, 1)); }
