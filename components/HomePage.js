@@ -496,8 +496,8 @@ const heroBeginnerSubLabels = {
 /** 홈 길이 다듬기(2026-12-20 지운 님 승인): 정규수업·특강 카탈로그는 접어 두고,
  *  "전체 수업 보기"를 눌러야 카드 목록이 펼쳐진다. 개강 수업(OpenNotice)은 그대로 보인다. */
 const catalogFoldLabels = {
-  ko: ["전체 수업 보기", "전체 특강 보기"],
-  en: ["View all classes", "View all workshops"],
+  ko: ["정규 수업 전체 보기", "특강 수업 전체 보기"],
+  en: ["View all regular classes", "View all workshop classes"],
   zh: ["查看全部课程", "查看全部专题课"],
   ja: ["すべてのクラスを見る", "すべてのワークショップを見る"],
   es: ["Ver todas las clases", "Ver todos los talleres"],
@@ -505,7 +505,7 @@ const catalogFoldLabels = {
 
 function CatalogFold({ label, count, children }) {
   return (
-    <details className="apply-map" style={{ margin: "22px 0 0" }}>
+    <details className="apply-map catalog-fold" style={{ margin: "22px 0 0" }}>
       <summary>
         <span>
           {label} ({count})

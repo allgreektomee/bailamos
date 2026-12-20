@@ -4586,6 +4586,12 @@ html[lang="ko"] .tt-hint, html[lang="ko"] .tt-sub { word-break: keep-all; }
 .apply-map summary i { flex: none; width: 9px; height: 9px; margin-right: 3px; border-right: 1.6px solid #8f86b3; border-bottom: 1.6px solid #8f86b3; transform: rotate(45deg); transition: transform 0.2s ease; }
 .apply-map[open] summary { border-bottom: 1px solid var(--line); }
 .apply-map[open] summary i { transform: rotate(-135deg); }
+/* 홈 전체 보기 박스(2026-12-20 지운 님 지시): 흰 바탕이라 지나치게 돼 눈에 띄는 보라색으로 입힌다. */
+.catalog-fold { border: 2px solid #70488a; background: linear-gradient(135deg, #70488a, #8a5fa8); box-shadow: 0 4px 14px rgba(112, 72, 138, 0.35); }
+.catalog-fold summary { padding: 16px 18px; font-size: calc(16px * var(--ts, 1)); font-weight: 800; color: #fff; }
+.catalog-fold summary i { border-right-color: #fff; border-bottom-color: #fff; }
+.catalog-fold[open] { background: #fdfcff; }
+.catalog-fold[open] summary { background: linear-gradient(135deg, #70488a, #8a5fa8); border-bottom: none; border-radius: 8px 8px 0 0; }
 .apply-map .tt { margin: 0; padding: 18px 16px 20px; }
 
 /* ── 신청 버튼 잠금 (2026-12-07 지운 님 지시) ─────────────────────────────
