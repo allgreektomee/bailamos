@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useI18n } from "@/components/Language";
 import { glossLine, localizeTeacher, teacherName } from "@/lib/i18n";
 import { photoAlt } from "@/lib/photoAlts";
+import { BrandIcon } from "@/components/ContactLinks";
 
 function Block({ title, items }) {
   if (!items?.length) return null;
@@ -48,28 +49,46 @@ export default function TeacherPair({ teachers, performances }) {
           const view = localizeTeacher(teacher, lang);
           return (
             <li key={teacher.id}>
-              <div className={`lesson-card pair-card${open ? " open" : ""}`}>
-                <div className="pair-head">
-                  <h2>{teacherName(teacher.id, lang)}</h2>
-                  <p className="course-kicker">
-                    {teacher.nameEn}
-                    {teacher.aka ? ` · ${teacher.aka}` : ""}
-                  </p>
+              <div
+                className={`lesson-card pair-card name-card${open ? " open" : ""}`}
+                role="button"
+                tabIndex={0}
+                aria-expanded={open}
+                onClick={() => setOpenId(open ? null : teacher.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setOpenId(open ? null : teacher.id);
+                  }
+                }}
+              >
+                <div className="name-card-top">
+                  <img
+                    className="name-card-photo"
+                    src={teacher.image}
+                    alt={teacherName(teacher.id, lang)}
+                    style={{ objectPosition: teacher.imagePosition || "center" }}
+                  />
+                  <div className="name-card-text">
+                    <h2>{teacherName(teacher.id, lang)}</h2>
+                    <p className="course-kicker">
+                      {teacher.nameEn}
+                      {teacher.aka ? ` · ${teacher.aka}` : ""}
+                    </p>
+                    {view.summary ? <p className="course-lead">{view.summary}</p> : null}
+                  </div>
                 </div>
-                {view.summary ? <p className="course-lead">{view.summary}</p> : null}
-                <div className="pair-actions">
-                  <button
-                    type="button"
-                    className="pair-btn"
-                    aria-expanded={open}
-                    onClick={() => setOpenId(open ? null : teacher.id)}
-                  >
-                    {open ? t("fold") : t("profile")}
-                  </button>
+                <div className="pair-actions" onClick={(event) => event.stopPropagation()}>
                   <a className="pair-btn" href={teacher.facebook} target="_blank" rel="noreferrer">
-                    Facebook
+                    <BrandIcon name="facebook" /> Facebook
                   </a>
+                  {teacher.kakao ? (
+                    <a className="pair-btn" href={teacher.kakao} target="_blank" rel="noreferrer">
+                      <BrandIcon name="chat" /> {t("kakaoTalk")}
+                    </a>
+                  ) : null}
                 </div>
+                <p className="name-card-hint">{open ? t("fold") : t("profileLead")}</p>
               </div>
               {open ? (
                 <div className="pair-body" ref={bodyRef}>
