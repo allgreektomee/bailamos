@@ -1212,3 +1212,10 @@
 - 지운 님 지시: "기초 특강들에 아래있던 보라색 알약이 없어졌어 복구 시켜줘".
 - 원인: PR #12 이름 변경(887e840, Rename the Pivot Basics and Sacada Basics workshops)에서 '초중급 트레이닝 특강(Axis, Pivot, Ocho)' → '피봇 기초 특강', '중급 트레이닝 특강(Sacada, Ocho, Giro Steps)' → '사까다 기초 특강'으로 바꾸며 괄호 안 보라 알약 문구가 빠졌다. 걷기 기초 특강(Walking, Dissociation, Frame)은 그대로였다.
 - 복구: '피봇 기초 특강(Axis, Pivot, Ocho)', '사까다 기초 특강(Sacada, Ocho, Giro Steps)'로 원래 알약 문구를 되돌렸다(`lib/curriculum.js`, `lib/i18n.js` 이름 5개 언어). 다른 배지·팝업은 건드리지 않았다.
+
+
+### 2026-12-20 14:48 KST · Sisi (Muse, 신청서 설명 1단계 문구)
+
+- 지운 님 지시: 신청서 설명 1을 "수업 제목 박스를 누르면 원하시는 다른 수업과 함께(복수) 신청 가능해요. 예외의 수업도 있어요" 취지로 교체.
+- `components/ApplyForm.js` 수업 신청 순서 1단계(한국어·영어)를 위 문구로 바꾸고, 예외 수업(중상급·인텐시브반·커플신청만 가능 수업은 별도 신청) 정보를 유지했다. 2단계 유입경로 안내와 3단계는 건드리지 않았다.
+- 아래 복수신청 안내(applyMultiNote, 5개 언어)는 중복을 줄여 예외 안내만 남겼다.
