@@ -19,9 +19,9 @@ export async function POST(request) {
   const note = clip(body.note, 2000);
   const sourceOther = clip(body.sourceOther, 80);
   const batch = course && hasBatch(course.id) ? body.batch : "";
-  // 유입경로는 선택 항목(2026-12-20 지운 님 지시): 비워도 접수하고, 값이 있으면 목록에 있는 것만 받는다.
+  // 유입경로는 필수 항목(2026-12-20 지운 님 지시): 목록에 있는 값만 받고, 기타는 주관식까지 있어야 접수한다.
   const source = typeof body.source === "string" ? body.source : "";
-  if (!course || (source && !applySources.includes(source))) {
+  if (!course || !applySources.includes(source)) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
   if (hasBatch(course.id) && !applyBatchOptions(course.id).includes(batch)) {

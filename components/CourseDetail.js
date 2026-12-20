@@ -402,7 +402,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
             2027년 1월 30일 토요일 18:10 개강 · 매주 토요일 18:10–19:10 · 8주 · 수강료 10만원
           </p>
           <p style={{ margin: "8px 0 0", lineHeight: 1.7 }}>
-            혼자 와도 괜찮아요. 춤을 한 번도 배워본 적 없어도 시작할 수 있어요.
+            혼자 와도 괜찮아요. 춤을 한 번도 배워본 적 없어도 시작할 수 있어요. 초급 수업은 무제한 재수강할 수 있어요.
           </p>
           <p style={{ margin: "16px 0 0" }}>
             <a
