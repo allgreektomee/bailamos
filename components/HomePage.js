@@ -484,12 +484,13 @@ const heroBeginnerLabels = {
   es: "¿Nuevo en el tango?",
 };
 
+// 마지막 항목(무제한 재수강)은 보라 알약으로 강조한다.
 const heroBeginnerSubLabels = {
-  ko: "8주 10만원 · 혼자 와도 괜찮아요 · 무제한 재수강",
-  en: "8 weeks · ₩100,000 · Come solo, it's fine · Unlimited retakes",
-  zh: "8周 · 10万韩元 · 一个人来也没关系 · 无限重修",
-  ja: "8週間 · 10万ウォン · お一人でも大丈夫 · 無制限で再受講可",
-  es: "8 semanas · 100.000 wones · Ven solo/a, está bien · Repetición ilimitada",
+  ko: ["8주 10만원 · 혼자 와도 괜찮아요", "무제한 재수강"],
+  en: ["8 weeks · ₩100,000 · Come solo, it's fine", "Unlimited retakes"],
+  zh: ["8周 · 10万韩元 · 一个人来也没关系", "无限重修"],
+  ja: ["8週間 · 10万ウォン · お一人でも大丈夫", "無制限で再受講可"],
+  es: ["8 semanas · 100.000 wones · Ven solo/a, está bien", "Repetición ilimitada"],
 };
 
 export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
@@ -530,7 +531,10 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
               <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </Link>
-          <p className="hero-beginner-sub">{heroBeginnerSubLabels[lang] || heroBeginnerSubLabels.ko}</p>
+          <p className="hero-beginner-sub">
+            {(heroBeginnerSubLabels[lang] || heroBeginnerSubLabels.ko)[0]} ·{" "}
+            <strong className="retake-highlight">{(heroBeginnerSubLabels[lang] || heroBeginnerSubLabels.ko)[1]}</strong>
+          </p>
           <h1 className="hero-message">
             <span className="hero-meaning">
               <HeroBrand text={t("heroBrand")} />

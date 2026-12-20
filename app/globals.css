@@ -850,6 +850,17 @@ html[lang="ko"] .hero-invite { word-break: keep-all; }
 .hero-beginner-link:hover { background: #edddf4; color: #412054; }
 .hero-beginner-link:focus-visible { outline: 2px solid #70488a; outline-offset: 3px; }
 .hero-beginner-sub { margin: 6px 0 0; font-size: calc(11.5px * var(--ts, 1)); font-weight: 600; color: var(--muted); line-height: 1.4; }
+/* 무제한 재수강 강조: 히어로 작은 글씨와 초급 상세 정보 박스에서 쓰는 보라 알약 */
+.retake-highlight {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #70488a;
+  color: #fff;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
 .hero-invite-rule {
   display: block;
   width: 34px;

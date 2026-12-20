@@ -1252,3 +1252,9 @@
 
 - 사용자 승인: 홈 히어로 버튼 "땅고 처음이라면 · 초급 4기 보기 · 1/30 개강"은 그대로 두고, 바로 아래 작은 글씨 "8주 10만원 · 혼자 와도 괜찮아요 · 무제한 재수강" 추가(`components/HomePage.js`, `app/globals.css` `.hero-beginner-sub`).
 - 5개 언어 같은 뜻으로 맞춤. 히어로에 같은 안내 중복 없음.
+
+### 2026-12-20 16:31 · Sisi (무제한 재수강 강조)
+
+- 지운 님 지시: "무제한 재수강 강조해줘".
+- 홈 히어로 버튼 아래 작은 글씨의 마지막 항목(5개 언어: 무제한 재수강/Unlimited retakes/无限重修/無制限で再受講可/Repetición ilimitada)을 보라 알약 배지(`.retake-highlight`, 배경 #70488a·흰 굵은 글씨)로 강조(`components/HomePage.js`, `app/globals.css`).
+- 초급 상세 상단 정보 박스 문장의 "무제한 재수강"에도 같은 알약 강조 적용(`components/CourseDetail.js`). 정보 박스는 한국어 화면 전용이라 다른 언어 문구는 없음.
