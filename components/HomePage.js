@@ -493,6 +493,30 @@ const heroBeginnerSubLabels = {
   es: ["8 semanas · 100.000 wones · Ven solo/a, está bien", "Repetición ilimitada"],
 };
 
+/** 홈 길이 다듬기(2026-12-20 지운 님 승인): 정규수업·특강 카탈로그는 접어 두고,
+ *  "전체 수업 보기"를 눌러야 카드 목록이 펼쳐진다. 개강 수업(OpenNotice)은 그대로 보인다. */
+const catalogFoldLabels = {
+  ko: ["전체 수업 보기", "전체 특강 보기"],
+  en: ["View all classes", "View all workshops"],
+  zh: ["查看全部课程", "查看全部专题课"],
+  ja: ["すべてのクラスを見る", "すべてのワークショップを見る"],
+  es: ["Ver todas las clases", "Ver todos los talleres"],
+};
+
+function CatalogFold({ label, count, children }) {
+  return (
+    <details className="apply-map" style={{ margin: "22px 0 0" }}>
+      <summary>
+        <span>
+          {label} ({count})
+        </span>
+        <i aria-hidden="true" />
+      </summary>
+      <div style={{ padding: "2px 16px 22px" }}>{children}</div>
+    </details>
+  );
+}
+
 export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
   const { lang, t } = useI18n();
   const cards = classes.map((course) => resolveCourse(course.id, today).card);
@@ -620,7 +644,9 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
           <i />
         </div>
         <p className="section-lead">{t("coursesLead")}</p>
-        <CourseList items={regular} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} today={today} />
+        <CatalogFold label={(catalogFoldLabels[lang] || catalogFoldLabels.ko)[0]} count={regular.length}>
+          <CourseList items={regular} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} today={today} />
+        </CatalogFold>
       </section>
 
       <section className="section" id="specials">
@@ -630,7 +656,9 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
           <i />
         </div>
         <p className="section-lead">{t("specialsLead")}</p>
-        <CourseList items={specials} kicker={t("specials")} dateQuery={dateQuery} lang={lang} boxes cover={{ src: "/photos/elly-floral.jpg", position: "center 30%" }} today={today} />
+        <CatalogFold label={(catalogFoldLabels[lang] || catalogFoldLabels.ko)[1]} count={specials.length}>
+          <CourseList items={specials} kicker={t("specials")} dateQuery={dateQuery} lang={lang} boxes cover={{ src: "/photos/elly-floral.jpg", position: "center 30%" }} today={today} />
+        </CatalogFold>
       </section>
 
       <section className="section" id="teachers">
