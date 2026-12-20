@@ -7,8 +7,8 @@ import { useContactDialog } from "@/components/ContactDialog";
 import PrivateLessons from "@/components/PrivateLessons";
 import { useI18n } from "@/components/Language";
 import { classState, hasClassFrame, openingFor, resolveCourse, showsWhen } from "@/lib/curriculum";
-import { applyHref, applyWindow, noticeCourses } from "@/lib/apply";
-import { dayName, localizeCourse, longDate } from "@/lib/i18n";
+import { applyHref, applyPrices, applyWindow, noticeCourses } from "@/lib/apply";
+import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
 import { photoAlt } from "@/lib/photoAlts";
 import { nextOpening, openingAfter } from "@/lib/calendar";
 import { privateLessons } from "@/lib/teachers";
@@ -42,6 +42,83 @@ function periodText(course, t) {
   if (course.groups) return t("weeksOf")(24);
   if (course.curriculumPending && course.sessions?.length) return t("weeksOf")(course.sessions.length);
   return t("openBatch");
+}
+
+// 정보표 통일(2026-12-20 지운 님 지시): 모든 수업 상세에 요일·시간 / 기간 / 수강료 /
+// 수강 대상 / 장소를 같은 순서로 두고, 수강료는 전체 금액과 주차당 금액을 함께 보여 준다.
+// 전체 금액은 신청서와 같은 lib/apply.js applyPrices 일반 금액을 읽으므로 금액을 고치면
+// 상세도 같이 바뀐다. 주차 수는 기간 표기와 같은 기준(duration의 N주 → 주차표 길이)으로
+// 나눠 자동 계산한다. 금액이 아직 '00만원'인 과정은 지어내지 않고 '추후 공지'로 둔다.
+const detailLabels = {
+  perWeek: { ko: "주", en: "per week", zh: "每周", ja: "週あたり", es: "por semana" },
+  feeTbd: { ko: "추후 공지", en: "To be announced", zh: "待公布", ja: "後日お知らせ", es: "Por anunciar" },
+  placeDefault: {
+    ko: "홍대·연남동 스튜디오 엘리",
+    en: "Studio Elly, Hongdae · Yeonnam-dong",
+    zh: "Studio Elly（弘大·延南洞）",
+    ja: "Studio Elly（弘大・延南洞）",
+    es: "Studio Elly, Hongdae · Yeonnam-dong",
+  },
+  privateFee: {
+    ko: "1회 15만원부터 (엘리·지운 함께 25만원)",
+    en: "From 150,000 won per session (Elly & Jiwoon together 250,000 won)",
+    zh: "每次15万韩元起（Elly与Jiwoon一起25万韩元）",
+    ja: "1回15万ウォンから（Elly・Jiwoon一緒は25万ウォン）",
+    es: "Desde 150.000 wones por sesión (Elly y Jiwoon juntos, 250.000 wones)",
+  },
+};
+
+function weeksCount(course) {
+  const fromDuration = String(course.duration || "").match(/(\d+)\s*주/);
+  if (fromDuration) return Number(fromDuration[1]);
+  if (course.weeks?.length) return course.weeks.length;
+  if (course.groups) return 24;
+  if (course.sessions?.length) return course.sessions.length;
+  return 0;
+}
+
+function wonValue(amount) {
+  const text = String(amount || "").replace(/\s/g, "");
+  const man = text.match(/(\d+(?:\.\d+)?)만/);
+  const cheon = text.match(/(\d+(?:\.\d+)?)천/);
+  if (!man && !cheon) {
+    const plain = Number(text.replace(/원$/, ""));
+    return Number.isFinite(plain) ? plain : 0;
+  }
+  return (man ? Number(man[1]) * 10000 : 0) + (cheon ? Number(cheon[1]) * 1000 : 0);
+}
+
+// 12500 → "1만2천5백원"처럼 한국어 금액 꼴로 만든다.
+function formatWonKo(value) {
+  const man = Math.floor(value / 10000);
+  const cheon = Math.floor((value - man * 10000) / 1000);
+  const baek = Math.floor((value - man * 10000 - cheon * 1000) / 100);
+  const parts = [];
+  if (man) parts.push(`${man}만`);
+  if (cheon) parts.push(`${cheon}천`);
+  if (baek) parts.push(`${baek}백`);
+  return `${parts.join("") || "0"}원`;
+}
+
+function feeText(course, lang) {
+  if (course.id === "private") return detailLabels.privateFee[lang] || detailLabels.privateFee.ko;
+  const weeks = weeksCount(course);
+  const row = applyPrices[course.id];
+  const total = row?.open || row?.once || "";
+  const perWeek = (amount) => {
+    const value = wonValue(amount);
+    if (!value || !weeks) return "";
+    const each = Math.round(value / weeks);
+    const label = detailLabels.perWeek[lang] || detailLabels.perWeek.ko;
+    const shown = lang === "ko" ? formatWonKo(each) : won(lang, `${each}원`);
+    return lang === "ko" ? ` · ${label} ${shown}` : ` · ${shown} ${label}`;
+  };
+  // 초급·대회 준비반·쁘락띠까는 과정 데이터의 fee 문구를 그대로 쓰고 주차당만 덧붙인다.
+  // 쁘락띠까는 패키지 금액이라 주차당으로 나누지 않는다.
+  if (course.fee) return course.id === "practica" ? course.fee : `${course.fee}${perWeek(total)}`;
+  if (!total || /^0+만원$/.test(total)) return detailLabels.feeTbd[lang] || detailLabels.feeTbd.ko;
+  const weeksLabel = weeks ? `${weeks}${lang === "ko" ? "주 " : "wks "}` : "";
+  return `${weeksLabel}${won(lang, total)}${perWeek(total)}`;
 }
 
 function Inquire({ courseId, boxed, mode, today }) {
@@ -358,23 +435,20 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
             ) : null}
           </dd>
         </>
+      ) : course.scheduleLabel && lang === "ko" ? (
+        <>
+          <dt>{t("when")}</dt>
+          <dd>{course.scheduleLabel}</dd>
+        </>
       ) : null}
       <dt>{t("period")}</dt>
       <dd>{periodText(course, t)}</dd>
-      {course.place ? (
-        <>
-          <dt>{t("place")}</dt>
-          <dd>{course.place}</dd>
-        </>
-      ) : null}
-      {course.fee ? (
-        <>
-          <dt>{t(course.id === "practica" ? "practicaFee" : "tuition")}</dt>
-          <dd>{course.fee}</dd>
-        </>
-      ) : null}
+      <dt>{t(course.id === "practica" ? "practicaFee" : "tuition")}</dt>
+      <dd>{feeText(course, lang)}</dd>
       <dt>{t(course.id === "practica" ? "practicaWho" : "who")}</dt>
       <dd>{course.target}</dd>
+      <dt>{t("place")}</dt>
+      <dd>{course.place || detailLabels.placeDefault[lang] || detailLabels.placeDefault.ko}</dd>
     </dl>
   );
 
