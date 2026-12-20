@@ -97,8 +97,7 @@ export default function TeacherPair({ teachers, performances }) {
                 </div>
                 {open ? <p className="name-card-hint">{t("fold")}</p> : null}
               </div>
-              {open ? (
-                <div className="pair-body" ref={bodyRef}>
+              <div className="pair-body" ref={open ? bodyRef : null} hidden={!open} aria-hidden={!open}>
                   <p className="lead">{view.summary}</p>
                   {view.paragraphs?.map((paragraph) => (
                     <p key={paragraph} className="profile-copy">
@@ -110,8 +109,7 @@ export default function TeacherPair({ teachers, performances }) {
                   <Block title={t("judging")} items={view.judging} />
                   <Block title={t("teaching")} items={view.teaching} />
                   <Block title={t("shows")} items={performances.map((item) => glossLine(item, lang))} />
-                </div>
-              ) : null}
+              </div>
             </li>
           );
         })}
