@@ -11,7 +11,6 @@ import {
   privateCountsForTeacher,
   privatePlansForTeacher,
   privateRentalPerSession,
-  privateTeachers,
   privateTimeSlots,
   seoulNow,
 } from "@/lib/privateLesson";
@@ -27,7 +26,7 @@ const labels = {
     contactIntro: "개인 레슨 신청 과정이 복잡 하신분은 바로 문의 하셔도 됩니다.", jiwoonKakao: "지운 카톡 문의", ellyKakao: "엘리 카톡 문의",
     count: "신청 횟수", time: "시간", oneHour: "1시간", fee: "수강료",
     countBody: "엘리&지운 1회 · 5회(3개월 이내) · 10회(6개월 이내)\n엘리·지운 단독 1회 · 10회(6개월 이내)",
-    feeBody: "엘리&지운 1회 25만원 · 5회 112만5천원(10% 할인) · 10회 200만원\n엘리·지운 단독 1회 15만원 · 10회 135만원(10% 할인)\n대관료 별도(1회 1만원 · 5회 5만원 · 10회 10만원)",
+    feeBody: "엘리&지운 1회 25만원\n엘리&지운 5회 112만5천원(10% 할인)\n엘리&지운 10회 200만원\n엘리·지운 단독 1회 15만원\n엘리·지운 단독 10회 135만원(10% 할인)\n대관료 별도\n1회 1만원 · 5회 5만원 · 10회 10만원",
     who: "수강 대상", whoBody: "1인 혹은 커플, 빠른 시간에 레벨업을 하고 싶은 모든 분",
     place: "장소", placeBody: "스튜디오 엘리(대관료 1만원) 또는 홍대 인근 연습실 대관(수강생이 예약, 대관 시)",
     apply: "신청하기", teacher: "선생님", teacherChoice: "선생님 선택 (고민중이실 경우 지운 선택 후 상담 받으세요)", countScheduleChoice: "신청 횟수·일정 선택 (고민 중이실 경우 선택 하지마시고 상담부터 받으셔도 됩니다.)", teacherPlaceholder: "선생님을 골라 주세요", sessions: (n) => `${n}회`,
@@ -59,13 +58,13 @@ const labels = {
       return `${n.toLocaleString("ko-KR")}원`;
     },
     withinMonths: (n) => `${n}개월 이내`, discount: (n) => `${n}% 할인`,
-    rentalSeparate: "대관료 별도", notChosen: "선택 안 함", chooseTeacherFirst: "선생님을 먼저 골라 주세요.",
+    rentalSeparate: "대관료 별도", notChosen: "선택 안 함", chooseTeacherFirst: "선생님을 먼저 골라 주세요.", selectedTeacher: "선택됨",
   },
   en: {
     contactIntro: "If the private-lesson application process feels complicated, feel free to contact us directly.", jiwoonKakao: "Ask Jiwoon on KakaoTalk", ellyKakao: "Ask Elly on KakaoTalk",
     count: "Sessions", time: "Duration", oneHour: "1 hour", fee: "Fee",
     countBody: "Elly & Jiwoon: 1, 5 (within 3 months), or 10 sessions (within 6 months)\nElly or Jiwoon alone: 1 or 10 sessions (within 6 months)",
-    feeBody: "Elly & Jiwoon: 1 session 250,000 won · 5 sessions 1,125,000 won (10% off) · 10 sessions 2,000,000 won\nElly or Jiwoon alone: 1 session 150,000 won · 10 sessions 1,350,000 won (10% off)\nStudio rental extra (1 session 10,000 won · 5 sessions 50,000 won · 10 sessions 100,000 won)",
+    feeBody: "Elly & Jiwoon, 1 session: 250,000 won\nElly & Jiwoon, 5 sessions: 1,125,000 won (10% off)\nElly & Jiwoon, 10 sessions: 2,000,000 won\nElly or Jiwoon alone, 1 session: 150,000 won\nElly or Jiwoon alone, 10 sessions: 1,350,000 won (10% off)\nStudio rental extra\n1 session 10,000 won · 5 sessions 50,000 won · 10 sessions 100,000 won",
     who: "Who it is for", whoBody: "One person or a couple who wants to level up quickly",
     place: "Place", placeBody: "Studio Elly (10,000 won rental) or a practice room near Hongdae booked by the student",
     apply: "Apply", teacher: "Teacher", teacherChoice: "Choose a teacher (if unsure, choose Jiwoon and consult first)", countScheduleChoice: "Choose sessions and schedule (if unsure, leave them unselected and consult first.)", teacherPlaceholder: "Choose a teacher", sessions: (n) => `${n} session${n > 1 ? "s" : ""}`,
@@ -93,13 +92,13 @@ const labels = {
     done: "Your application has been received. The teacher will contact you to agree on the schedule; payment after confirmation completes your application.",
     money: (n) => `${n.toLocaleString("en-US")} won`,
     withinMonths: (n) => `within ${n} months`, discount: (n) => `${n}% off`,
-    rentalSeparate: "Studio rental extra", notChosen: "Not chosen", chooseTeacherFirst: "Please choose a teacher first.",
+    rentalSeparate: "Studio rental extra", notChosen: "Not chosen", chooseTeacherFirst: "Please choose a teacher first.", selectedTeacher: "Selected",
   },
   zh: {
     contactIntro: "如果私教申请流程太复杂，可以直接咨询我们。", jiwoonKakao: "Jiwoon KakaoTalk 咨询", ellyKakao: "Elly KakaoTalk 咨询",
     count: "申请次数", time: "时间", oneHour: "1小时", fee: "学费",
     countBody: "Elly & Jiwoon：1次 · 5次（3个月内）· 10次（6个月内）\nElly 或 Jiwoon 单独：1次 · 10次（6个月内）",
-    feeBody: "Elly & Jiwoon：1次25万韩元 · 5次112.5万韩元（9折）· 10次200万韩元\nElly 或 Jiwoon 单独：1次15万韩元 · 10次135万韩元（9折）\n场地费另计（1次1万韩元 · 5次5万韩元 · 10次10万韩元）",
+    feeBody: "Elly & Jiwoon 1次 25万韩元\nElly & Jiwoon 5次 112.5万韩元（9折）\nElly & Jiwoon 10次 200万韩元\nElly 或 Jiwoon 单独 1次 15万韩元\nElly 或 Jiwoon 单独 10次 135万韩元（9折）\n场地费另计\n1次1万韩元 · 5次5万韩元 · 10次10万韩元",
     who: "适合对象", whoBody: "一个人或情侣，希望在短时间内提升水平的所有人",
     place: "地点", placeBody: "Studio Elly（场地费1万韩元）或弘大附近练习室（由学员预订）",
     apply: "申请", teacher: "老师", teacherChoice: "选择老师（如不确定，请选择 Jiwoon 后先咨询）", countScheduleChoice: "选择次数和日程（如不确定，可不选择，先咨询。）", teacherPlaceholder: "请选择老师", sessions: (n) => `${n}次`,
@@ -127,13 +126,13 @@ const labels = {
     done: "申请已收到。老师会联系您商量日程；确认后付款，申请即完成。",
     money: (n) => `${n / 10000}万韩元`,
     withinMonths: (n) => `${n}个月内`, discount: (n) => `${100 - n}折`.replace("90折", "9折"),
-    rentalSeparate: "场地费另计", notChosen: "未选择", chooseTeacherFirst: "请先选择老师。",
+    rentalSeparate: "场地费另计", notChosen: "未选择", chooseTeacherFirst: "请先选择老师。", selectedTeacher: "已选择",
   },
   ja: {
     contactIntro: "個人レッスンの申込手続きが複雑に感じる方は、直接お問い合わせいただいても構いません。", jiwoonKakao: "Jiwoon KakaoTalkで相談", ellyKakao: "Elly KakaoTalkで相談",
     count: "申込回数", time: "時間", oneHour: "1時間", fee: "受講料",
     countBody: "Elly & Jiwoon：1回 · 5回（3か月以内）· 10回（6か月以内）\nElly・Jiwoon 単独：1回 · 10回（6か月以内）",
-    feeBody: "Elly & Jiwoon：1回25万ウォン · 5回112.5万ウォン（10%割引）· 10回200万ウォン\nElly・Jiwoon 単独：1回15万ウォン · 10回135万ウォン（10%割引）\n会場費別途（1回1万ウォン · 5回5万ウォン · 10回10万ウォン）",
+    feeBody: "Elly & Jiwoon 1回 25万ウォン\nElly & Jiwoon 5回 112.5万ウォン（10%割引）\nElly & Jiwoon 10回 200万ウォン\nElly・Jiwoon 単独 1回 15万ウォン\nElly・Jiwoon 単独 10回 135万ウォン（10%割引）\n会場費別途\n1回1万ウォン · 5回5万ウォン · 10回10万ウォン",
     who: "対象", whoBody: "1人またはカップルで、短期間にレベルアップしたいすべての方",
     place: "場所", placeBody: "Studio Elly（会場費1万ウォン）または弘大近くの練習室（受講生が予約）",
     apply: "申し込む", teacher: "先生", teacherChoice: "先生を選ぶ（迷っている場合は Jiwoon を選んで、まず相談してください）", countScheduleChoice: "回数・日程を選ぶ（迷っている場合は選ばず、まず相談してください。）", teacherPlaceholder: "先生を選んでください", sessions: (n) => `${n}回`,
@@ -161,13 +160,13 @@ const labels = {
     done: "申込を受け付けました。先生から連絡して日程を相談し、確定後の入金で申込完了です。",
     money: (n) => `${n / 10000}万ウォン`,
     withinMonths: (n) => `${n}か月以内`, discount: (n) => `${n}%割引`,
-    rentalSeparate: "会場費別途", notChosen: "未選択", chooseTeacherFirst: "まず先生を選んでください。",
+    rentalSeparate: "会場費別途", notChosen: "未選択", chooseTeacherFirst: "まず先生を選んでください。", selectedTeacher: "選択中",
   },
   es: {
     contactIntro: "Si el proceso de inscripción a la clase particular te resulta complicado, puedes consultarnos directamente.", jiwoonKakao: "Consultar a Jiwoon por KakaoTalk", ellyKakao: "Consultar a Elly por KakaoTalk",
     count: "Sesiones", time: "Duración", oneHour: "1 hora", fee: "Precio",
     countBody: "Elly y Jiwoon: 1, 5 (en 3 meses) o 10 sesiones (en 6 meses)\nElly o Jiwoon en solitario: 1 o 10 sesiones (en 6 meses)",
-    feeBody: "Elly y Jiwoon: 1 sesión 250.000 wones · 5 sesiones 1.125.000 wones (10% de descuento) · 10 sesiones 2.000.000 wones\nElly o Jiwoon en solitario: 1 sesión 150.000 wones · 10 sesiones 1.350.000 wones (10% de descuento)\nAlquiler aparte (1 sesión 10.000 wones · 5 sesiones 50.000 wones · 10 sesiones 100.000 wones)",
+    feeBody: "Elly y Jiwoon, 1 sesión: 250.000 wones\nElly y Jiwoon, 5 sesiones: 1.125.000 wones (10% de descuento)\nElly y Jiwoon, 10 sesiones: 2.000.000 wones\nElly o Jiwoon en solitario, 1 sesión: 150.000 wones\nElly o Jiwoon en solitario, 10 sesiones: 1.350.000 wones (10% de descuento)\nAlquiler aparte\n1 sesión 10.000 wones · 5 sesiones 50.000 wones · 10 sesiones 100.000 wones",
     who: "Para quién", whoBody: "Una persona o una pareja que quiera subir de nivel rápidamente",
     place: "Lugar", placeBody: "Studio Elly (alquiler 10.000 wones) o una sala de práctica cerca de Hongdae reservada por el alumno",
     apply: "Inscribirse", teacher: "Profesor", teacherChoice: "Elige profesor (si no estás seguro, elige a Jiwoon y consúltanos primero)", countScheduleChoice: "Elige sesiones y horario (si no estás seguro, déjalos sin elegir y consúltanos primero.)", teacherPlaceholder: "Elige un profesor", sessions: (n) => (n === 1 ? "1 sesión" : `${n} sesiones`),
@@ -195,7 +194,7 @@ const labels = {
     done: "Hemos recibido tu solicitud. El profesor te contactará para acordar el horario; el pago tras la confirmación completa la inscripción.",
     money: (n) => `${n.toLocaleString("es-ES")} wones`,
     withinMonths: (n) => `en ${n} meses`, discount: (n) => `${n}% de descuento`,
-    rentalSeparate: "Alquiler aparte", notChosen: "Sin elegir", chooseTeacherFirst: "Elige primero un profesor.",
+    rentalSeparate: "Alquiler aparte", notChosen: "Sin elegir", chooseTeacherFirst: "Elige primero un profesor.", selectedTeacher: "Seleccionado",
   },
 };
 
@@ -216,7 +215,7 @@ export default function PrivateLessonBooking() {
   const [now] = useState(() => seoulNow());
   const [teacher, setTeacher] = useState("");
   const [count, setCount] = useState("");
-  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [boxesOpen, setBoxesOpen] = useState(false);
   const [monthCursor, setMonthCursor] = useState(() => {
     const [year, month] = now.date.split("-").map(Number);
     return { year, month };
@@ -230,7 +229,7 @@ export default function PrivateLessonBooking() {
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
-  const calendarRef = useRef(null);
+  const countRef = useRef(null);
 
   const amounts = teacher && count ? privateAmounts(teacher, count, place) : null;
   const countOptions = privateCountsForTeacher(teacher);
@@ -267,13 +266,11 @@ export default function PrivateLessonBooking() {
     });
   }
 
-  function chooseTeacher(id, openCalendar) {
+  function chooseTeacher(id) {
     setTeacher(id);
     if (count && !privateCountsForTeacher(id).includes(count)) setCount("");
-    if (openCalendar) {
-      setCalendarOpen(true);
-      requestAnimationFrame(() => calendarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-    }
+    setBoxesOpen(false);
+    requestAnimationFrame(() => countRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
   async function onSubmit(event) {
@@ -331,19 +328,53 @@ export default function PrivateLessonBooking() {
       </dl>
 
       <form className="apply-form private-form" onSubmit={onSubmit} noValidate>
-        <div className="apply-pair">
-          <label className="apply-field">
-            <span>{L.teacherChoice} <em className="apply-req">*</em></span>
-            <select value={teacher} onChange={(event) => chooseTeacher(event.target.value, false)} required aria-required="true">
-              <option value="">{L.teacherPlaceholder}</option>
-              {privateTeachers.map((item) => (
-                <option key={item.id} value={item.id}>{L.dropdown[item.id]}</option>
-              ))}
-            </select>
-          </label>
-          <fieldset className="apply-field">
-            <legend>{L.countScheduleChoice} <small>{L.optional}</small></legend>
-            {teacher ? (
+        <div className="apply-field">
+          <span>{L.teacherChoice} <em className="apply-req">*</em></span>
+          <button
+            type="button"
+            className={`private-teacher-toggle${teacher ? " is-selected" : ""}`}
+            aria-expanded={boxesOpen}
+            aria-required="true"
+            onClick={() => setBoxesOpen((open) => !open)}
+          >
+            <strong>{teacher ? `✓ ${L.boxes[teacher]}` : L.teacherPlaceholder}</strong>
+            <span aria-hidden="true">{boxesOpen ? "▴" : "▾"}</span>
+          </button>
+        </div>
+
+        {boxesOpen ? (
+          <ul className="lesson-grid private-teacher-grid">
+            {boxOrder.map((id) => {
+              const plans = privatePlansForTeacher(id);
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    className={`lesson-card private-teacher-card${teacher === id ? " open is-selected" : ""}`}
+                    aria-pressed={teacher === id}
+                    onClick={() => chooseTeacher(id)}
+                  >
+                    <h3>{L.boxes[id]}</h3>
+                    <ul className="private-price-lines">
+                      {plans.map((plan) => (
+                        <li key={plan.count}>
+                          {L.sessions(plan.count)}{plan.months ? `(${L.withinMonths(plan.months)})` : ""} {L.money(plan.tuition)}{plan.discount ? `(${L.discount(plan.discount)})` : ""}
+                        </li>
+                      ))}
+                      <li>{L.rentalSeparate}({plans.map((plan) => `${L.sessions(plan.count)} ${L.money(privateRentalPerSession * plan.count)}`).join(" · ")})</li>
+                    </ul>
+                    {teacher === id ? <p className="teacher-more">✓ {L.selectedTeacher}</p> : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+
+        {teacher ? (
+          <>
+            <fieldset className="apply-field private-count-schedule" ref={countRef}>
+              <legend>{L.countScheduleChoice} <small>{L.optional}</small></legend>
               <div className={`apply-choices apply-split${countOptions.length === 3 ? " apply-split-3" : ""}`}>
                 {countOptions.map((n) => (
                   <label key={n} className={count === n ? "apply-choice is-on" : "apply-choice"}>
@@ -352,43 +383,12 @@ export default function PrivateLessonBooking() {
                   </label>
                 ))}
               </div>
-            ) : <p className="private-count-hint">{L.chooseTeacherFirst}</p>}
-          </fieldset>
-        </div>
+            </fieldset>
 
-        <p className="private-guide">{L.guide}</p>
+            <p className="private-guide">{L.guide}</p>
 
-        <ul className="lesson-grid private-teacher-grid">
-          {boxOrder.map((id) => {
-            const plans = privatePlansForTeacher(id);
-            const open = teacher === id && calendarOpen;
-            return (
-              <li key={id}>
-                <button
-                  type="button"
-                  className={`lesson-card private-teacher-card${teacher === id ? " open is-selected" : ""}`}
-                  aria-expanded={open}
-                  onClick={() => chooseTeacher(id, true)}
-                >
-                  <h3>{L.boxes[id]}</h3>
-                  <ul className="private-price-lines">
-                    {plans.map((plan) => (
-                      <li key={plan.count}>
-                        {L.sessions(plan.count)}{plan.months ? `(${L.withinMonths(plan.months)})` : ""} {L.money(plan.tuition)}{plan.discount ? `(${L.discount(plan.discount)})` : ""}
-                      </li>
-                    ))}
-                    <li>{L.rentalSeparate}({plans.map((plan) => `${L.sessions(plan.count)} ${L.money(privateRentalPerSession * plan.count)}`).join(" · ")})</li>
-                  </ul>
-                  <p className="teacher-more">{L.calendar} ▾</p>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-
-        {calendarOpen ? (
-          <div className="private-calendar" ref={calendarRef}>
-            <div className="private-calendar-head">
+            <div className="private-calendar">
+              <div className="private-calendar-head">
               <button type="button" onClick={() => moveMonth(-1)} disabled={cursorIndex <= firstMonth} aria-label={L.prevMonth}>‹</button>
               <h3>{monthTitle} <small>{L.optional}</small></h3>
               <button type="button" onClick={() => moveMonth(1)} disabled={cursorIndex >= lastMonth} aria-label={L.nextMonth}>›</button>
@@ -453,9 +453,12 @@ export default function PrivateLessonBooking() {
                 </div>
               </div>
             ) : <p className="private-pick-date">{L.pickDate}</p>}
-          </div>
+            </div>
+          </>
         ) : null}
 
+        {teacher ? (
+        <>
         <p className="private-selected">
           {L.selected}: {date && startTime ? `${longDate(lang, date)} ${startTime}–${slots.find((slot) => slot.startTime === startTime)?.endTime || ""}` : L.notSelected}
         </p>
@@ -477,6 +480,8 @@ export default function PrivateLessonBooking() {
             </label>
           </div>
         </fieldset>
+        </>
+        ) : null}
 
         <div className="apply-pair">
           <label className="apply-field">
