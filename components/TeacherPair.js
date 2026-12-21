@@ -87,9 +87,9 @@ export default function TeacherPair({ teachers, performances }) {
                   </div>
                 </div>
                 <div className="pair-actions name-card-actions" onClick={(event) => event.stopPropagation()}>
-                  {teacher.kakao ? (
-                    <a className="pair-btn pair-btn-kakao" href={teacher.kakao}>
-                      <BrandIcon name="chat" /> {lang === "ko" ? "카톡 문의" : t("kakaoTalk")}
+                  {teacher.instagram ? (
+                    <a className="pair-btn pair-btn-instagram" href={teacher.instagram} target="_blank" rel="noreferrer">
+                      <BrandIcon name="instagram" /> Instagram
                     </a>
                   ) : null}
                   <a className="pair-btn pair-btn-facebook" href={teacher.facebook} target="_blank" rel="noreferrer">

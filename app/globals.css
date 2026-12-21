@@ -1494,8 +1494,8 @@ a.open-notice-go-featured:hover, a.open-notice-go-featured:focus-visible { filte
 .name-card .pair-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; box-sizing: border-box; padding: 0 10px; border-radius: 999px; font-size: calc(14px * var(--ts, 1)); line-height: 1; white-space: nowrap; transition: background .15s ease, color .15s ease; }
 .name-card .pair-btn-facebook { border-color: #c9d8f8; background: #eef3ff; color: #2456a6; }
 .name-card .pair-btn-facebook:hover { border-color: #2456a6; background: #2456a6; color: #fff; }
-.name-card .pair-btn-kakao { border-color: #f0d800; background: #fee500; color: #3c1e1e; }
-.name-card .pair-btn-kakao:hover { border-color: #e6c900; background: #f7dc00; }
+.name-card .pair-btn-instagram { border-color: #f3c2d4; background: #fdf0f5; color: #b51e5e; }
+.name-card .pair-btn-instagram:hover { border-color: #e1306c; background: #e1306c; color: #fff; }
 .name-card .pair-btn .brand-icon { width: 15px; height: 15px; flex: 0 0 15px; }
 .name-card-hint { position: absolute; left: 16px; bottom: 12px; margin: 0; padding: 0; text-align: left; color: var(--accent); font-size: calc(11px * var(--ts, 1)); font-weight: 600; }
 .pair-list .pair-body { grid-column: 1 / -1; }
