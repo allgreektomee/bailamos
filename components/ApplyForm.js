@@ -672,11 +672,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         const intensive = course === "intensive";
         const steps = en ? [
           ["Choose classes", "Tap a class title box to apply for it together with other classes you want (multiple classes). Some classes are exceptions: upper-intermediate, intensive, and couple-only classes must be applied for separately."],
-          ["Complete required fields", "Choose your role and fill in the required fields. Below the submit button, please also select how you heard about the class — it really helps us know which channel brought you here."],
+          ["Complete required fields", "Choose your role and fill in the required fields. Please also select how you heard about the class — it really helps us know which channel brought you here."],
           ["Check tuition and apply", intensive ? "Submit your application, then follow the group chat payment instructions." : "Check the amount, copy the bank details, then select Apply."],
         ] : [
           ["수업 선택", "수업 제목 박스를 누르면 원하시는 다른 수업과 함께(복수) 신청 가능해요. 예외의 수업도 있어요. 중상급·인텐시브반·커플신청만 가능한 수업은 별도로 신청해 주세요."],
-          ["필수 항목 입력", "역할을 고르고 필수 칸을 채워 주세요. 신청 버튼 아래 유입경로도 꼭 골라 주세요. 어떤 채널이 도움이 됐는지 알 수 있어 큰 도움이 됩니다."],
+          ["필수 항목 입력", "역할을 고르고 필수 칸을 채워 주세요. 유입경로도 꼭 골라 주세요. 어떤 채널이 도움이 됐는지 알 수 있어 큰 도움이 됩니다."],
           ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "수업료를 확인하고 계좌를 복사한 뒤 ‘수업 신청’을 눌러 주세요."],
         ];
         return (
@@ -1036,7 +1036,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           </div>
         )}
 
-        <fieldset className="apply-field" style={{ marginBottom: "-12px", gap: 0, ...(missingField(!privacyConsent) ? missingRing : {}) }}>
+        <fieldset className="apply-field" style={{ gap: 0, ...(missingField(!privacyConsent) ? missingRing : {}) }}>
           <legend>
             {(privacyConsentLabels[lang] || privacyConsentLabels.ko).title} <em className="apply-req">*</em>
           </legend>
@@ -1048,19 +1048,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             {(privacyConsentLabels[lang] || privacyConsentLabels.ko).agree}
           </label>
         </fieldset>
-
-        {error ? <p className="apply-error">{error}</p> : null}
-        {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
-        <button type="submit" className={applyClosed ? "inquire-btn apply-submit-btn is-off" : "inquire-btn apply-submit-btn"} disabled={status === "sending" || applyClosed}>
-          {/* 양쪽 화살표 10개씩이 번갈아 안쪽으로 반짝이며 신청 버튼으로 모인다(2026-12-17 지운 님 지시). */}
-          {status !== "sending" && !applyClosed ? (
-            <span className="apply-arrows apply-arrows-left" aria-hidden="true"><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i></span>
-          ) : null}
-          <span>{status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}</span>
-          {status !== "sending" && !applyClosed ? (
-            <span className="apply-arrows apply-arrows-right" aria-hidden="true"><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i></span>
-          ) : null}
-        </button>
 
         <fieldset className="apply-field">
           <legend>
@@ -1086,6 +1073,19 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             />
           ) : null}
         </fieldset>
+
+        {error ? <p className="apply-error">{error}</p> : null}
+        {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
+        <button type="submit" className={applyClosed ? "inquire-btn apply-submit-btn is-off" : "inquire-btn apply-submit-btn"} disabled={status === "sending" || applyClosed}>
+          {/* 양쪽 화살표 10개씩이 번갈아 안쪽으로 반짝이며 신청 버튼으로 모인다(2026-12-17 지운 님 지시). */}
+          {status !== "sending" && !applyClosed ? (
+            <span className="apply-arrows apply-arrows-left" aria-hidden="true"><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i></span>
+          ) : null}
+          <span>{status === "sending" ? t("applySending") : course === "practica" ? t("applyPackage") : t("applySend")}</span>
+          {status !== "sending" && !applyClosed ? (
+            <span className="apply-arrows apply-arrows-right" aria-hidden="true"><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i></span>
+          ) : null}
+        </button>
 
         <label className="apply-field">
           <span>
