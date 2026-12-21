@@ -35,10 +35,7 @@ export async function POST(request) {
   const place = String(body.place || "");
   const name = clip(body.name, 80);
   const phone = clip(body.phone, 30);
-  const depositor = clip(body.depositor, 80);
-  const rawNote = clip(body.note, 2000);
-  // 입금자명은 선택 항목. 시트에 남도록 남기고 싶은 말 앞에 붙여 보낸다.
-  const note = depositor ? `[입금자명: ${depositor}]${rawNote ? ` ${rawNote}` : ""}` : rawNote;
+  const note = clip(body.note, 2000);
   // 선생님·이름·휴대폰·개인정보 동의는 필수. 횟수·날짜·시간·장소는 선택이다.
   const teacherInvalid = !teacher;
   const countInvalid = count !== "" && (!privateCounts.includes(count) || (teacher && !privatePlan(teacher.id, count)));
