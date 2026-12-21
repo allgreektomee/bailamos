@@ -141,7 +141,7 @@ const labels = {
     feeBody: "Un profesor 150.000 wones · Dos profesores 250.000 wones · Alquiler de Studio Elly 10.000 wones aparte",
     who: "Para quién", whoBody: "Una persona o una pareja que quiera subir de nivel rápidamente",
     place: "Lugar", placeBody: "Studio Elly (alquiler 10.000 wones) o una sala de práctica cerca de Hongdae reservada por el alumno",
-    apply: "Inscribirse", teacher: "Profesor", sessions: (n) => `${n} sesión${n > 1 ? "es" : ""}`,
+    apply: "Inscribirse", teacher: "Profesor", sessions: (n) => (n === 1 ? "1 sesión" : `${n} sesiones`),
     guide: "Elige el número de sesiones y un horario preferido. El profesor te contactará para acordar el horario; el pago tras la confirmación completa la inscripción.",
     boxes: { together: "Clase particular con Elly y Jiwoon", elly: "Clase particular con Elly", jiwoon: "Clase particular con Jiwoon" },
     dropdown: { jiwoon: "Jiwoon", elly: "Elly", together: "Jiwoon y Elly" },
