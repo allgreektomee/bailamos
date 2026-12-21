@@ -150,7 +150,6 @@ function Stairs({ items, dateQuery, lang, today }) {
     (course.weeksCount ?? course.weeks?.length) === 8 ? t("weeksOf")(8) : "";
   const href = (course) => `/classes/${course.id}${dateQuery}`;
   const intensive = byId("intensive");
-  const priv = byId("private");
 
   return (
     <div className="stairs">
@@ -201,8 +200,22 @@ function Stairs({ items, dateQuery, lang, today }) {
           </li>
         ) : null}
       </ol>
-      {priv ? (
-        <Link href={href(priv)} className="stair stair-solo">
+    </div>
+  );
+}
+
+/** 개인레슨 박스(2026-12-22 지운 님 지시): 정규 수업 전체 보기 접기 안에 있던 박스를
+ *  접기 바로 아래, 워크숍(특강) 섹션 바로 위로 꺼냈다. 내용·링크·크기는 그대로 두고
+ *  위치만 옮겼다. 모바일은 stair-solo 알약, PC 는 course-card-private 카드로 보인다. */
+function PrivateLessonBox({ item, dateQuery, lang }) {
+  const { t } = useI18n();
+  if (!item) return null;
+  const priv = localizeCourse(item, lang);
+  const detailHref = `/classes/${priv.id}${dateQuery}`;
+  return (
+    <>
+      <div className="stairs" style={{ marginBottom: 0 }}>
+        <Link href={detailHref} className="stair stair-solo">
           <span className="stair-solo-text">
             <span className="stair-name">
               <span className="private-tag" aria-hidden="true">
@@ -214,8 +227,35 @@ function Stairs({ items, dateQuery, lang, today }) {
           </span>
           <span className="stair-ask">{t("stairAskName")} ›</span>
         </Link>
-      ) : null}
-    </div>
+      </div>
+      <ul className="course-grid course-grid-3">
+        <li className="course-private-item">
+          <Link href={detailHref} className="course-card course-card-private">
+            <div className="course-visual">
+              <span className="private-badge" aria-hidden="true">
+                1:1
+              </span>
+              {priv.image ? (
+                <img src={priv.image} alt={photoAlt(priv.image, lang, priv.name)} style={{ objectPosition: priv.imagePosition || "center" }} />
+              ) : (
+                <span className="course-mark">{priv.name}</span>
+              )}
+            </div>
+            <div className="course-text">
+              <p className="course-kicker">
+                <span className="course-no">07</span>
+                <span className="course-kind"> · {t("regular")}</span>
+              </p>
+              <p className="course-name">
+                <RegularCardName course={priv} />
+              </p>
+              <p className="course-lead">{priv.lead}</p>
+            </div>
+            <span className="private-ask">{t("stairAskName")} ›</span>
+          </Link>
+        </li>
+      </ul>
+    </>
   );
 }
 
@@ -521,6 +561,8 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
   const { lang, t } = useI18n();
   const cards = classes.map((course) => resolveCourse(course.id, today).card);
   const regular = cards.filter((course) => course.track !== "special");
+  const regularFold = regular.filter((course) => course.id !== "private");
+  const privateLesson = regular.find((course) => course.id === "private");
   const specials = cards.filter((course) => course.track === "special");
   const beginner = resolveCourse("beginner", today)?.course;
   const beginnerGrade = beginner?.name.match(/(\d+)기/)?.[1];
@@ -644,9 +686,10 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
           <i />
         </div>
         <p className="section-lead">{t("coursesLead")}</p>
-        <CatalogFold label={(catalogFoldLabels[lang] || catalogFoldLabels.ko)[0]} count={regular.length}>
-          <CourseList items={regular} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} today={today} />
+        <CatalogFold label={(catalogFoldLabels[lang] || catalogFoldLabels.ko)[0]} count={regularFold.length}>
+          <CourseList items={regularFold} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} today={today} />
         </CatalogFold>
+        <PrivateLessonBox item={privateLesson} dateQuery={dateQuery} lang={lang} />
       </section>
 
       <section className="section" id="specials">
