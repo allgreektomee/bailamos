@@ -487,7 +487,6 @@ export default function PrivateLessonBooking() {
               </div>
             ) : <p className="private-pick-date">{L.pickDate}</p>}
             </div>
-          </>
             {scheduleError ? <p className="private-schedule-error" role="alert">{scheduleError}</p> : null}
             {schedules.length ? (
               <div className="private-schedules">
