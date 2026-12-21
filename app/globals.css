@@ -5035,3 +5035,7 @@ dl.meta.private-meta { margin-top: 0; padding: 6px 14px; border: 1px solid var(-
   .private-calendar-cell { min-height: 92px; }
   .private-time-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+.private-meta-line { display: block; }
+.private-meta-head { font-weight: 800; }
+.private-meta-head.is-together { color: #6d28a8; }
+.private-meta-head.is-solo { color: #0f766e; }
