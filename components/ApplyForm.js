@@ -363,10 +363,10 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     items[next].focus();
   }
 
-  // 수업 시간 옆 전체 주차·수업 가격(2026-12-22 지운 님 지시): 모든 신청서 공통.
+  // 수업 시간 옆 주차·수업 가격(2026-12-22 지운 님 지시, '전체' 없이 '8주 10만원' 형태): 모든 신청서 공통.
   // 주차는 상세 페이지와 같은 기준(duration·weeks·groups·sessions), 가격은 applyPrices 일반 금액.
   function weeksPriceText(id, source) {
-    const weeksLabel = { ko: (n) => `전체 ${n}주`, en: (n) => `${n} weeks in total`, zh: (n) => `共${n}周`, ja: (n) => `全${n}週`, es: (n) => `${n} semanas en total` };
+    const weeksLabel = { ko: (n) => `${n}주`, en: (n) => `${n} weeks`, zh: (n) => `${n}周`, ja: (n) => `${n}週`, es: (n) => `${n} semanas` };
     const feeTbd = { ko: "추후 공지", en: "To be announced", zh: "待公布", ja: "後日お知らせ", es: "Por anunciar" };
     const fromDuration = String(source?.duration || "").match(/(\d+)\s*주/);
     const weeks = fromDuration ? Number(fromDuration[1]) : source?.weeks?.length || (source?.groups ? 24 : source?.sessions?.length || 0);
@@ -408,7 +408,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       name: item.name,
       opening: raw.private ? "" : opening ? (source.lifecycleResolved && !source.cohortApproved && !oneDayMode && source.status !== "ongoing" ? `${longDate(lang, opening)} · ${t("openingSoon")}` : t("openingOn")(longDate(lang, opening))) : t(item.openingSoon ? "openingSoon" : "openingTbd"),
       // 8주 고정 일정인 특강(대회 준비반)은 요일·시간을 카드에 같이 보여 준다.
-      // 수업 시간 옆에 전체 주차·수업 가격을 함께 표기한다(시간이 없는 과정은 주차·가격만).
+      // 수업 시간 옆에 주차·수업 가격을 함께 표기한다(시간이 없는 과정은 주차·가격만).
       when: [showsWhen(raw) ? `${dayName(lang, item.day)} ${item.time}` : "", weeksPriceText(id, source)].filter(Boolean).join(" · "),
       lead: item.lead,
     };
@@ -770,7 +770,27 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           ) : null}
           {/* 신청과정: 네이티브 <select> 대신 커스텀 드롭다운. 박스를 누르면 바로 아래로 흰 카드형 목록(role="listbox")이 펼쳐진다.
               박스·목록 모두 'BAILAMOS TANGO'는 작은 회색, 과정명만 보라·굵게, 괄호 안 수업 내용은 다시 작은 회색. */}
-          <p className="apply-multi-note">{t("applyMultiNote")}</p>
+          {(() => {
+            // 드롭박스 바로 위 복수신청 설명(2026-12-22 지운 님 지시): 첫 줄 '복수신청:'은 강조, 예외는 다음 줄.
+            const [head, ...rest] = t("applyMultiNote").split("\n");
+            const m = head.match(/^([^:：]+[:：])\s*(.*)$/);
+            return (
+              <p className="apply-multi-note">
+                {m ? (
+                  <>
+                    <strong>{m[1]}</strong> {m[2]}
+                  </>
+                ) : (
+                  head
+                )}
+                {rest.map((line, i) => (
+                  <span key={i} className="apply-multi-note-line">
+                    {line}
+                  </span>
+                ))}
+              </p>
+            );
+          })()}
           <div className="apply-course-wrap" ref={courseWrapRef}>
             <button
               type="button"
