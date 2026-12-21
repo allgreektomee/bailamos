@@ -27,7 +27,7 @@ export async function POST(request) {
   if (hasBatch(course.id) && !applyBatchOptions(course.id).includes(batch)) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
-  // 복수신청 추가 과정(2026-12-16): 중상급·인텐시브·커플 전용은 별도 신청이라 함께 받지 않는다.
+  // 복수신청 추가 과정(2026-12-16, 2026-12-22 중상급 허용): 인텐시브·커플 전용은 별도 신청이라 함께 받지 않는다.
   const extras = readExtras(body.extras, course.id);
   const oneDayMode = body.mode === "oneday";
   if (oneDayMode && (!hasDayOption(course.id) || batch !== applyDayBatch || (extras.rows || []).length)) {
@@ -72,13 +72,20 @@ export async function POST(request) {
     weekLine = `[신청 주차: ${weeks.label}]`;
     dayCount = weeks.count;
   }
-  // 중상급에서 쁘락띠까 패키지를 함께 신청하면 수업료에 더해 합계를 서버에서 다시 계산한다.
-  const withPackage = hasPackage(course.id) && batch !== applyDayBatch && body.package === true && !extras.rows.length;
-  const basePrice = withPackage ? applyBatchPrice(course.id, batch) : "";
+  // 중상급(기본·추가 과정 모두)에서 쁘락띠까 패키지를 함께 신청하면 수업료에 더해 합계를 서버에서 다시 계산한다.
+  // 기본 과정이 중상급 일일수강이면 패키지는 붙지 않는다.
+  const packageOnPrimary = hasPackage(course.id) && batch !== applyDayBatch;
+  const packageOnExtra = extras.rows.some((row) => hasPackage(row.course.id));
+  const withPackage = body.package === true && (packageOnPrimary || packageOnExtra);
+  const basePrice = withPackage && packageOnPrimary ? applyBatchPrice(course.id, batch) : "";
   const packageTotal = basePrice ? coupleTotal(course.id, addWon(basePrice, practicaPackagePrice), coupleRole) : "";
   // 복수신청 합계는 서버에서 다시 계산한다. 포지션 '커플'이면 과정마다 두 배다.
-  const primaryAmount = primaryPrice(course.id, batch, withPackage, coupleRole, dayCount);
-  const extraAmounts = extras.rows.map((row) => coupleTotal(row.course.id, applyExtraPrice(row.course.id, row.batch), coupleRole));
+  const primaryAmount = primaryPrice(course.id, batch, withPackage && packageOnPrimary, coupleRole, dayCount);
+  const extraAmounts = extras.rows.map((row) => {
+    const base = applyExtraPrice(row.course.id, row.batch);
+    const withPack = withPackage && hasPackage(row.course.id) && base && !/^0+만원$/.test(base);
+    return coupleTotal(row.course.id, withPack ? addWon(base, practicaPackagePrice) : base, coupleRole);
+  });
   const amounts = [primaryAmount, ...extraAmounts];
   const multiTotal =
     extras.rows.length && amounts.every((amount) => amount && !/^0+만원$/.test(amount)) ? addWon(...amounts) : "";
@@ -90,13 +97,13 @@ export async function POST(request) {
     : "";
   const noteLines = [
     multiLine,
-    withPackage ? `[쁘락띠까 패키지 함께 신청 · 합계 ${packageTotal}]` : "",
+    withPackage ? `[쁘락띠까 패키지 함께 신청${total ? ` · 합계 ${total}` : ""}]` : "",
     weekLine,
     note,
   ].filter(Boolean);
   const shared = {
     role,
-    package: withPackage ? "쁘락띠까 패키지 함께 신청" : "",
+    package: "",
     total,
     name,
     depositor,
@@ -107,14 +114,15 @@ export async function POST(request) {
   const payloads = [
     {
       ...shared,
+      package: withPackage && packageOnPrimary ? "쁘락띠까 패키지 함께 신청" : "",
       course: course.option,
-      batch: applyBatchLabel(course.id, batch, withPackage, coupleRole, dayCount),
+      batch: applyBatchLabel(course.id, batch, withPackage && packageOnPrimary, coupleRole, dayCount),
     },
     ...extras.rows.map((row) => ({
       ...shared,
-      package: "",
+      package: withPackage && hasPackage(row.course.id) ? "쁘락띠까 패키지 함께 신청" : "",
       course: row.course.option,
-      batch: applyBatchLabel(row.course.id, row.batch, false, coupleRole),
+      batch: applyBatchLabel(row.course.id, row.batch, withPackage && hasPackage(row.course.id), coupleRole),
     })),
   ];
 

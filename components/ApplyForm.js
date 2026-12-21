@@ -92,7 +92,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   // 기본은 '과정을 선택하세요'. 수업 상세에서 ?course=... 로 들어올 때만 그 과정이 미리 선택된다.
   const preset = applyCourseById(initialCourse) ? initialCourse : "";
   const [course, setCourse] = useState(preset);
-  // 복수신청으로 함께 고른 추가 과정들(기본 과정은 course). 중상급·인텐시브·커플 전용은 여기 들어오지 않는다.
+  // 복수신청으로 함께 고른 추가 과정들(기본 과정은 course). 인텐시브·커플 전용은 여기 들어오지 않는다(중상급은 가능).
   const [extraCourses, setExtraCourses] = useState([]);
   const [extraBatches, setExtraBatches] = useState({});
   const [role, setRole] = useState("");
@@ -233,13 +233,13 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       return;
     }
     setBatch(applyDayBatch);
-    setWithPackage(false);
+    if (hasPackage(course)) setWithPackage(false);
     setOpenMenu("week");
   }
 
   function toggleDayWeek(value) {
     if (batch !== applyDayBatch) setBatch(applyDayBatch);
-    setWithPackage(false);
+    if (hasPackage(course)) setWithPackage(false);
     setDayWeeks((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
   }
 
@@ -251,7 +251,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     }
     if (!next || !applyBatchOptions(next).includes(batch)) setBatch("");
     setDayWeeks([]);
-    if (!hasPackage(next)) setWithPackage(false);
+    if (!hasPackage(next) && !extraCourses.some(hasPackage)) setWithPackage(false);
     if (!isCoupleOnly(next)) {
       setLeader("");
       setFollower("");
@@ -267,7 +267,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
 
   /** 과정 목록에서 누른 과정을 켜고/끈다(복수신청, 2026-12-16 지운 님 지시).
    *  처음 고른 과정이 기본 과정으로 설정되고, 이후 고른 과정은 추가 과정으로 함께 신청된다.
-   *  중상급·인텐시브·커플 전용 과정은 별도 신청이라 복수로 함께 고를 수 없다. 목록은 열어 둔다. */
+   *  인텐시브·커플 전용 과정은 별도 신청이라 복수로 함께 고를 수 없다. 중상급은 복수 가능(2026-12-22). 목록은 열어 둔다. */
   function toggleCourse(next) {
     if (next === course) {
       // 기본 과정을 끄면 추가 과정 중 첫 번째가 기본 과정이 된다. 하나만 골랐으면 그대로 둔다.
@@ -281,6 +281,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     }
     if (extraCourses.includes(next)) {
       setExtraCourses(extraCourses.filter((id) => id !== next));
+      if (hasPackage(next) && !hasPackage(course)) setWithPackage(false);
       return;
     }
     if (!course) {
@@ -462,7 +463,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           batch: hasBatch(course) ? batch : "",
           weeks: weeksPayload(),
           mode: oneDay ? "oneday" : undefined,
-          package: hasPackage(course) && withPackage,
+          package: packageOn,
           extras: extraCourses.map((id) => ({ course: id, batch: hasBatch(id) ? extraBatches[id] || "" : "" })),
           name: couple ? coupleName(leader.trim(), follower.trim()) : name,
           depositor,
@@ -512,10 +513,12 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   // 포지션 '커플'은 두 사람이 함께 듣는 신청이라 금액을 두 배로 보여 준다(대회 준비반은 이미 커플 금액).
   const twoPeople = role === "커플" && !couple;
   const batchPriceView = coupleTotal(course, batchPrice, twoPeople);
-  // 중상급에서 쁘락띠까 패키지를 함께 고르면 두 금액을 더한 합계를 보여 준다.
-  const packageOn = hasPackage(course) && withPackage;
+  // 중상급(기본·추가 과정 모두)에서 쁘락띠까 패키지를 함께 고를 수 있다(2026-12-22 복수신청 허용).
+  // 기본 과정이 중상급 일일수강이면 패키지는 붙지 않는다. 추가 과정 중상급은 일일수강이 없어 항상 고를 수 있다.
+  const upperPicked = hasPackage(course) || extraCourses.some(hasPackage);
+  const packageOn = upperPicked && withPackage && !(hasPackage(course) && batch === applyDayBatch);
   const packagePriceView = coupleTotal(course, practicaPackagePrice, twoPeople);
-  const packageTotal = packageOn && batchPrice ? coupleTotal(course, addWon(batchPrice, practicaPackagePrice), twoPeople) : "";
+  const packageTotal = packageOn && hasPackage(course) && batchPrice ? coupleTotal(course, addWon(batchPrice, practicaPackagePrice), twoPeople) : "";
 
   // 복수신청 금액 합산: 기본 과정 금액 + 추가 과정 금액. 포지션 '커플'이면 각 금액을 두 배로 본다.
   const primaryAmount = !course
@@ -531,15 +534,32 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           : batchPrice
             ? batchPriceView
             : "";
-  const extraRows = extraCourses.map((id) => ({
-    id,
-    batch: extraBatches[id] || "",
-    amount: coupleTotal(id, applyExtraPrice(id, extraBatches[id] || ""), twoPeople),
-  }));
+  const extraRows = extraCourses.map((id) => {
+    const base = applyExtraPrice(id, extraBatches[id] || "");
+    // 추가 과정이 중상급이고 패키지를 함께 골랐으면 그 줄 금액에 패키지를 더한다.
+    const withPack = packageOn && hasPackage(id) && base && !/^0+만원$/.test(base);
+    return {
+      id,
+      batch: extraBatches[id] || "",
+      amount: coupleTotal(id, withPack ? addWon(base, practicaPackagePrice) : base, twoPeople),
+    };
+  });
   const multiTotal =
     extraRows.length && primaryAmount && extraRows.every((row) => row.amount && !/^0+만원$/.test(row.amount)) && !/^0+만원$/.test(primaryAmount)
       ? addWon(primaryAmount, ...extraRows.map((row) => row.amount))
       : "";
+
+  // 쁘락띠까 패키지 선택 상자(중상급이 기본 과정이면 신청구분 아래, 추가 과정이면 그 줄 아래에 붙는다).
+  const packageCheckbox = (
+    <label className={withPackage ? "apply-pack is-on" : "apply-pack"}>
+      <input type="checkbox" checked={withPackage} onChange={(event) => setWithPackage(event.target.checked)} />
+      <span className="apply-pack-text">
+        {t("applyPackageAdd")}
+        <em className="apply-pack-hint">{t("applyPackageHint")}</em>
+      </span>
+      <b className="apply-pack-price">{price(packagePriceView)}</b>
+    </label>
+  );
 
   // 수업료 금액: 닉네임·이름 입력칸 위와 신청 완료 화면에서 같은 블록을 쓴다(2026-12-16 지운 님 지시).
   const priceBlock = applyPrices[course] ? (
@@ -574,7 +594,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             <span className="is-on">
               {batchLabel(batch)} {price(batchPriceView)}
             </span>
-            {packageOn ? (
+            {packageOn && hasPackage(course) ? (
               <>
                 <span className="apply-price-op">+</span>
                 <span className="is-on">
@@ -598,7 +618,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         </>
       )}
     </p>
-    {packageOn && packageTotal ? (
+    {packageOn && packageTotal && !extraRows.length ? (
       // 쁘락띠까 패키지까지 함께 고른 수업료 합계.
       <p className="apply-price-total">
         {t("applyTotal")} {price(packageTotal)}
@@ -616,6 +636,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             <span>
               {courseParts(row.id).name}
               {row.batch ? ` · ${batchLabel(row.batch, row.id)}` : ""}
+              {packageOn && hasPackage(row.id) ? ` + ${t("batchPracticaPack")}` : ""}
             </span>
             <b>{row.amount ? price(row.amount) : ""}</b>
           </p>
@@ -671,11 +692,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         const en = lang === "en";
         const intensive = course === "intensive";
         const steps = en ? [
-          ["Choose classes", "Tap a class title box to apply for it together with other classes you want (multiple classes). Some classes are exceptions: upper-intermediate, intensive, and couple-only classes must be applied for separately."],
+          ["Choose classes", "Tap a class title box to apply for it together with other classes you want (multiple classes). Some classes are exceptions: intensive and couple-only classes must be applied for separately."],
           ["Complete required fields", "Choose your role and fill in the required fields. Please also select how you heard about the class — it really helps us know which channel brought you here."],
           ["Check tuition and apply", intensive ? "Submit your application, then follow the group chat payment instructions." : "Check the amount, copy the bank details, then select Apply."],
         ] : [
-          ["수업 선택", "수업 제목 박스를 누르면 원하시는 다른 수업과 함께(복수) 신청 가능해요. 예외의 수업도 있어요. 중상급·인텐시브반·커플신청만 가능한 수업은 별도로 신청해 주세요."],
+          ["수업 선택", "수업 제목 박스를 누르면 원하시는 다른 수업과 함께(복수) 신청 가능해요. 예외의 수업도 있어요. 인텐시브반·커플신청만 가능한 수업은 별도로 신청해 주세요."],
           ["필수 항목 입력", "역할을 고르고 필수 칸을 채워 주세요. 유입경로도 꼭 골라 주세요. 어떤 채널이 도움이 됐는지 알 수 있어 큰 도움이 됩니다."],
           ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "수업료를 확인하고 계좌를 복사한 뒤 ‘수업 신청’을 눌러 주세요."],
         ];
@@ -841,6 +862,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                         </label>
                       ))}
                     </div>
+                    {hasPackage(id) ? packageCheckbox : null}
                   </div>
                 ))}
             </div>
@@ -936,17 +958,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               </div>
             ) : null}
             {oneDay && !weekRows.length ? <p className="apply-lock-note">{t("applyNoWeeks")}</p> : null}
-            {hasPackage(course) && batch !== applyDayBatch ? (
-              // 신청구분 아래에 얇게 붙는 추가 선택 상자(중상급만).
-              <label className={withPackage ? "apply-pack is-on" : "apply-pack"}>
-                <input type="checkbox" checked={withPackage} onChange={(event) => setWithPackage(event.target.checked)} />
-                <span className="apply-pack-text">
-                  {t("applyPackageAdd")}
-                  <em className="apply-pack-hint">{t("applyPackageHint")}</em>
-                </span>
-                <b className="apply-pack-price">{price(packagePriceView)}</b>
-              </label>
-            ) : null}
+            {hasPackage(course) && batch !== applyDayBatch ? packageCheckbox : null}
           </fieldset>
         ) : null}
 
