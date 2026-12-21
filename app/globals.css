@@ -4933,7 +4933,7 @@ html[lang="es"] .section-techtree .section-head h2 {
 .private-contact-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .private-contact-actions a { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 10px 12px; border: 1px solid #f0d800; background: #fee500; color: #3c1e1e; font-weight: 800; text-align: center; text-decoration: none; word-break: keep-all; }
 .private-contact-actions a:hover, .private-contact-actions a:focus-visible { border-color: #e6c900; background: #f7dc00; }
-dl.meta.private-meta { margin-top: 0; padding: 6px 16px; border: 1px solid var(--line); background: #fbf9fc; grid-template-columns: 76px 1fr; gap: 0 12px; font-size: calc(15px * var(--ts, 1)); line-height: 1.55; }
+dl.meta.private-meta { margin-top: 0; padding: 6px 14px; border: 1px solid var(--line); background: #fbf9fc; grid-template-columns: 68px 1fr; gap: 0 10px; font-size: calc(14px * var(--ts, 1)); line-height: 1.55; }
 .private-meta dt, .private-meta dd { padding: 8px 0; border-bottom: 1px solid #ece3f4; }
 .private-meta dt:last-of-type, .private-meta dd:last-of-type { border-bottom: 0; }
 .private-meta dt { white-space: nowrap; }
