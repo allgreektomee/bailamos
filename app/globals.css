@@ -4835,3 +4835,17 @@ html[lang="es"] .section-techtree .section-head h2 {
   .pair-list .name-card .name-card-text { left: 116px; right: 12px; top: 24px; }
   .pair-list .name-card .name-card-actions { right: 10px; bottom: 9px; }
 }
+
+/* 신청서 장바구니형(2026-12-22, 초중급 신청서만): 담은 수업 목록·가격 설명·합계·빼기 */
+.apply-cart { margin-top: 12px; border: 1px solid #d2c2ea; border-radius: 12px; background: #f7f2fc; padding: 10px 12px; text-align: left; }
+.apply-cart-title { margin: 0 0 6px; font-size: calc(13px * var(--ts, 1)); font-weight: 800; color: var(--accent); }
+.apply-cart-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 9px 0; border-top: 1px solid #e3d7f2; }
+.apply-cart-main { display: grid; gap: 2px; min-width: 0; }
+.apply-field .apply-cart-name { margin: 0; font-size: calc(15px * var(--ts, 1)); font-weight: 800; color: #2e1d42; }
+.apply-cart-when { font-size: calc(12.5px * var(--ts, 1)); color: var(--muted); }
+.apply-cart-note { font-size: calc(12.5px * var(--ts, 1)); color: #504062; word-break: keep-all; }
+.apply-cart-side { display: flex; align-items: center; gap: 8px; flex: none; }
+.apply-cart-amount { font-size: calc(15px * var(--ts, 1)); color: var(--accent); white-space: nowrap; }
+.apply-cart-remove { width: 30px; height: 30px; border: 1px solid #d2c2ea; border-radius: 50%; background: #fff; color: #653f8f; font-size: 18px; line-height: 1; cursor: pointer; }
+.apply-cart-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding-top: 10px; border-top: 1px solid #d2c2ea; font-size: calc(15px * var(--ts, 1)); }
+.apply-cart-total b { color: var(--accent); text-align: right; word-break: keep-all; }
