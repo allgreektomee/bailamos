@@ -25,8 +25,8 @@ const labels = {
   ko: {
     contactIntro: "개인 레슨 신청 과정이 복잡 하신분은 바로 문의 하셔도 됩니다.", jiwoonKakao: "지운 카톡 문의", ellyKakao: "엘리 카톡 문의",
     count: "신청 횟수", time: "시간", oneHour: "1시간", fee: "수강료",
-    countBody: "엘리&지운 1회·5회·10회\n(5회 3개월·10회 6개월 이내)\n엘리·지운 단독 1회·10회\n(10회 6개월 이내)",
-    feeBody: "엘리&지운\n1회 25만원\n5회 112만5천원(10% 할인)\n10회 200만원\n엘리·지운 단독\n1회 15만원\n10회 135만원(10% 할인)\n대관료 별도(회당 1만원)",
+    countBody: "엘리&지운 1회·5회·10회\n5회-3개월 이내, 10회-6개월 이내\n엘리·지운 단독 1회·10회\n10회-6개월 이내",
+    feeBody: "엘리&지운\n1회 25만원\n5회 112만5천원(10% 할인)\n10회 200만원(20% 할인)\n엘리·지운 단독\n1회 15만원\n10회 135만원(10% 할인)\n대관료 별도(회당 1만원)",
     who: "수강 대상", whoBody: "1인 혹은 커플, 빠른 시간에 레벨업을 하고 싶은 모든 분",
     place: "장소", placeBody: "스튜디오 엘리(대관료 1만원) 또는 홍대 인근 연습실 대관(수강생이 예약, 대관 시)",
     apply: "신청하기", teacher: "선생님", teacherChoice: "선생님 선택 (고민중이실 경우 지운 선택 후 상담 받으세요)", countScheduleChoice: "신청 횟수·일정 선택 (고민 중이실 경우 선택 하지마시고 상담부터 받으셔도 됩니다.)", teacherPlaceholder: "선생님을 골라 주세요", sessions: (n) => `${n}회`,
@@ -46,7 +46,7 @@ const labels = {
     tuition: "수강료", rental: "대관료", total: "합계", rentalNone: "없음",
     privacyTitle: "개인정보 수집·이용 동의",
     privacyBody: "수집 항목: 선생님·횟수·희망 날짜와 시간·장소·이름(닉네임)·휴대폰 번호·남기고 싶은 말 · 목적: 개인레슨 신청 접수와 일정 안내 · 보유 기간: 신청·안내에 필요한 기간",
-    agree: "위 내용에 동의합니다.", submit: "개인레슨 신청하기", sending: "보내는 중",
+    agree: "위 내용에 동의합니다.", submitNote: "신청완료시 곧 연락 드립니다.", submit: "개인레슨 신청하기", sending: "보내는 중",
     required: "선생님, 이름, 휴대폰 번호와 개인정보 동의를 확인해 주세요.",
     fail: "접수가 전달되지 않았습니다. 잠시 후 다시 보내 주세요.",
     unconfigured: "개인레슨 신청 시트 연결을 마무리 중입니다. 문의로 남겨 주세요.",
@@ -63,8 +63,8 @@ const labels = {
   en: {
     contactIntro: "If the private-lesson application process feels complicated, feel free to contact us directly.", jiwoonKakao: "Ask Jiwoon on KakaoTalk", ellyKakao: "Ask Elly on KakaoTalk",
     count: "Sessions", time: "Duration", oneHour: "1 hour", fee: "Fee",
-    countBody: "Elly & Jiwoon: 1, 5, 10 sessions\n(5 in 3 months · 10 in 6 months)\nElly or Jiwoon alone: 1, 10 sessions\n(10 in 6 months)",
-    feeBody: "Elly & Jiwoon\n1 session: 250,000 won\n5 sessions: 1,125,000 won (10% off)\n10 sessions: 2,000,000 won\nElly or Jiwoon alone\n1 session: 150,000 won\n10 sessions: 1,350,000 won (10% off)\nRental extra: 10,000 won/session",
+    countBody: "Elly & Jiwoon: 1, 5, 10 sessions\n5 sessions-within 3 months, 10 sessions-within 6 months\nElly or Jiwoon alone: 1, 10 sessions\n10 sessions-within 6 months",
+    feeBody: "Elly & Jiwoon\n1 session: 250,000 won\n5 sessions: 1,125,000 won (10% off)\n10 sessions: 2,000,000 won (20% off)\nElly or Jiwoon alone\n1 session: 150,000 won\n10 sessions: 1,350,000 won (10% off)\nRental extra: 10,000 won/session",
     who: "Who it is for", whoBody: "One person or a couple who wants to level up quickly",
     place: "Place", placeBody: "Studio Elly (10,000 won rental) or a practice room near Hongdae booked by the student",
     apply: "Apply", teacher: "Teacher", teacherChoice: "Choose a teacher (if unsure, choose Jiwoon and consult first)", countScheduleChoice: "Choose sessions and schedule (if unsure, leave them unselected and consult first.)", teacherPlaceholder: "Choose a teacher", sessions: (n) => `${n} session${n > 1 ? "s" : ""}`,
@@ -84,7 +84,7 @@ const labels = {
     tuition: "Tuition", rental: "Rental", total: "Total", rentalNone: "None",
     privacyTitle: "Consent to collect and use personal information",
     privacyBody: "Items: teacher, sessions, preferred date and time, place, name (nickname), mobile number and note · Purpose: receiving your private-lesson application and arranging the schedule · Retention: as long as needed for the application and guidance",
-    agree: "I agree to the above.", submit: "Apply for a private lesson", sending: "Sending",
+    agree: "I agree to the above.", submitNote: "We will contact you shortly after your application is completed.", submit: "Apply for a private lesson", sending: "Sending",
     required: "Please check the teacher, your name, mobile number and privacy consent.",
     fail: "Your application was not delivered. Please try again shortly.",
     unconfigured: "The private-lesson sheet connection is being finished. Please contact us instead.",
@@ -97,8 +97,8 @@ const labels = {
   zh: {
     contactIntro: "如果私教申请流程太复杂，可以直接咨询我们。", jiwoonKakao: "Jiwoon KakaoTalk 咨询", ellyKakao: "Elly KakaoTalk 咨询",
     count: "申请次数", time: "时间", oneHour: "1小时", fee: "学费",
-    countBody: "Elly & Jiwoon：1次·5次·10次\n（5次3个月内·10次6个月内）\nElly 或 Jiwoon 单独：1次·10次\n（10次6个月内）",
-    feeBody: "Elly & Jiwoon\n1次 25万韩元\n5次 112.5万韩元（9折）\n10次 200万韩元\nElly 或 Jiwoon 单独\n1次 15万韩元\n10次 135万韩元（9折）\n场地费另计（每次1万韩元）",
+    countBody: "Elly & Jiwoon：1次·5次·10次\n5次-3个月内，10次-6个月内\nElly 或 Jiwoon 单独：1次·10次\n10次-6个月内",
+    feeBody: "Elly & Jiwoon\n1次 25万韩元\n5次 112.5万韩元（9折）\n10次 200万韩元（8折）\nElly 或 Jiwoon 单独\n1次 15万韩元\n10次 135万韩元（9折）\n场地费另计（每次1万韩元）",
     who: "适合对象", whoBody: "一个人或情侣，希望在短时间内提升水平的所有人",
     place: "地点", placeBody: "Studio Elly（场地费1万韩元）或弘大附近练习室（由学员预订）",
     apply: "申请", teacher: "老师", teacherChoice: "选择老师（如不确定，请选择 Jiwoon 后先咨询）", countScheduleChoice: "选择次数和日程（如不确定，可不选择，先咨询。）", teacherPlaceholder: "请选择老师", sessions: (n) => `${n}次`,
@@ -118,21 +118,21 @@ const labels = {
     tuition: "学费", rental: "场地费", total: "合计", rentalNone: "无",
     privacyTitle: "同意收集和使用个人信息",
     privacyBody: "收集项目：老师、次数、希望日期和时间、地点、姓名（昵称）、手机号码、留言 · 目的：受理私教申请并安排日程 · 保存期间：申请和指导所需期间",
-    agree: "我同意以上内容。", submit: "申请私教课", sending: "发送中",
+    agree: "我同意以上内容。", submitNote: "申请完成后，我们会尽快与您联系。", submit: "申请私教课", sending: "发送中",
     required: "请确认老师、姓名、手机号码及个人信息同意。",
     fail: "申请未送达。请稍后再试。",
     unconfigured: "私教申请表连接正在完成中。请改用联系方式留言。",
     inquire: "咨询",
     done: "申请已收到。老师会联系您商量日程；确认后付款，申请即完成。",
     money: (n) => `${n / 10000}万韩元`,
-    withinMonths: (n) => `${n}个月内`, discount: (n) => `${100 - n}折`.replace("90折", "9折"),
+    withinMonths: (n) => `${n}个月内`, discount: (n) => (n === 10 ? "9折" : n === 20 ? "8折" : `${n}%`),
     rentalSeparate: "场地费另计", notChosen: "未选择", chooseTeacherFirst: "请先选择老师。", selectedTeacher: "已选择",
   },
   ja: {
     contactIntro: "個人レッスンの申込手続きが複雑に感じる方は、直接お問い合わせいただいても構いません。", jiwoonKakao: "Jiwoon KakaoTalkで相談", ellyKakao: "Elly KakaoTalkで相談",
     count: "申込回数", time: "時間", oneHour: "1時間", fee: "受講料",
-    countBody: "Elly & Jiwoon：1回·5回·10回\n（5回3か月·10回6か月以内）\nElly・Jiwoon 単独：1回·10回\n（10回6か月以内）",
-    feeBody: "Elly & Jiwoon\n1回 25万ウォン\n5回 112.5万ウォン（10%割引）\n10回 200万ウォン\nElly・Jiwoon 単独\n1回 15万ウォン\n10回 135万ウォン（10%割引）\n会場費別途（1回1万ウォン）",
+    countBody: "Elly & Jiwoon：1回·5回·10回\n5回-3か月以内、10回-6か月以内\nElly・Jiwoon 単独：1回·10回\n10回-6か月以内",
+    feeBody: "Elly & Jiwoon\n1回 25万ウォン\n5回 112.5万ウォン（10%割引）\n10回 200万ウォン（20%割引）\nElly・Jiwoon 単独\n1回 15万ウォン\n10回 135万ウォン（10%割引）\n会場費別途（1回1万ウォン）",
     who: "対象", whoBody: "1人またはカップルで、短期間にレベルアップしたいすべての方",
     place: "場所", placeBody: "Studio Elly（会場費1万ウォン）または弘大近くの練習室（受講生が予約）",
     apply: "申し込む", teacher: "先生", teacherChoice: "先生を選ぶ（迷っている場合は Jiwoon を選んで、まず相談してください）", countScheduleChoice: "回数・日程を選ぶ（迷っている場合は選ばず、まず相談してください。）", teacherPlaceholder: "先生を選んでください", sessions: (n) => `${n}回`,
@@ -152,7 +152,7 @@ const labels = {
     tuition: "受講料", rental: "会場費", total: "合計", rentalNone: "なし",
     privacyTitle: "個人情報の収集・利用への同意",
     privacyBody: "収集項目：先生・回数・希望日時・場所・お名前（ニックネーム）・携帯電話番号・ご要望 · 目的：個人レッスンの申込受付と日程案内 · 保有期間：申込・案内に必要な期間",
-    agree: "上記に同意します。", submit: "個人レッスンを申し込む", sending: "送信中",
+    agree: "上記に同意します。", submitNote: "申込完了後、すぐにご連絡いたします。", submit: "個人レッスンを申し込む", sending: "送信中",
     required: "先生、お名前、携帯電話番号、個人情報への同意をご確認ください。",
     fail: "申込が届きませんでした。少し待ってからもう一度お送りください。",
     unconfigured: "個人レッスン申込シートの接続を仕上げています。お問い合わせからご連絡ください。",
@@ -165,8 +165,8 @@ const labels = {
   es: {
     contactIntro: "Si el proceso de inscripción a la clase particular te resulta complicado, puedes consultarnos directamente.", jiwoonKakao: "Consultar a Jiwoon por KakaoTalk", ellyKakao: "Consultar a Elly por KakaoTalk",
     count: "Sesiones", time: "Duración", oneHour: "1 hora", fee: "Precio",
-    countBody: "Elly y Jiwoon: 1, 5, 10 sesiones\n(5 en 3 meses · 10 en 6 meses)\nElly o Jiwoon en solitario: 1, 10 sesiones\n(10 en 6 meses)",
-    feeBody: "Elly y Jiwoon\n1 sesión: 250.000 wones\n5 sesiones: 1.125.000 wones (10% dto.)\n10 sesiones: 2.000.000 wones\nElly o Jiwoon en solitario\n1 sesión: 150.000 wones\n10 sesiones: 1.350.000 wones (10% dto.)\nAlquiler aparte: 10.000 wones/sesión",
+    countBody: "Elly y Jiwoon: 1, 5, 10 sesiones\n5 sesiones-en 3 meses, 10 sesiones-en 6 meses\nElly o Jiwoon en solitario: 1, 10 sesiones\n10 sesiones-en 6 meses",
+    feeBody: "Elly y Jiwoon\n1 sesión: 250.000 wones\n5 sesiones: 1.125.000 wones (10% dto.)\n10 sesiones: 2.000.000 wones (20% dto.)\nElly o Jiwoon en solitario\n1 sesión: 150.000 wones\n10 sesiones: 1.350.000 wones (10% dto.)\nAlquiler aparte: 10.000 wones/sesión",
     who: "Para quién", whoBody: "Una persona o una pareja que quiera subir de nivel rápidamente",
     place: "Lugar", placeBody: "Studio Elly (alquiler 10.000 wones) o una sala de práctica cerca de Hongdae reservada por el alumno",
     apply: "Inscribirse", teacher: "Profesor", teacherChoice: "Elige profesor (si no estás seguro, elige a Jiwoon y consúltanos primero)", countScheduleChoice: "Elige sesiones y horario (si no estás seguro, déjalos sin elegir y consúltanos primero.)", teacherPlaceholder: "Elige un profesor", sessions: (n) => (n === 1 ? "1 sesión" : `${n} sesiones`),
@@ -186,7 +186,7 @@ const labels = {
     tuition: "Precio", rental: "Alquiler", total: "Total", rentalNone: "Ninguno",
     privacyTitle: "Consentimiento para recopilar y usar datos personales",
     privacyBody: "Datos: profesor, sesiones, fecha y hora preferidas, lugar, nombre (apodo), móvil y mensaje · Finalidad: recibir tu solicitud de clase particular y acordar el horario · Conservación: el tiempo necesario para la solicitud y la orientación",
-    agree: "Acepto lo anterior.", submit: "Solicitar clase particular", sending: "Enviando",
+    agree: "Acepto lo anterior.", submitNote: "Te contactaremos pronto cuando completes la solicitud.", submit: "Solicitar clase particular", sending: "Enviando",
     required: "Revisa el profesor, tu nombre, tu móvil y el consentimiento.",
     fail: "La solicitud no se entregó. Inténtalo de nuevo en un momento.",
     unconfigured: "Estamos terminando la conexión con la hoja de clases particulares. Escríbenos por contacto.",
@@ -522,8 +522,15 @@ export default function PrivateLessonBooking() {
             <button type="button" className="inquire-btn inquire-line" onClick={openContact}>{L.inquire}</button>
           </div>
         ) : null}
-        <button type="submit" className="inquire-btn private-submit" disabled={status === "sending"}>
-          {status === "sending" ? L.sending : L.submit}
+        <p className="private-submit-note">{L.submitNote}</p>
+        <button type="submit" className="inquire-btn apply-submit-btn private-submit" disabled={status === "sending"}>
+          {status !== "sending" ? (
+            <span className="apply-arrows apply-arrows-left" aria-hidden="true"><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i><i>›</i></span>
+          ) : null}
+          <span>{status === "sending" ? L.sending : L.submit}</span>
+          {status !== "sending" ? (
+            <span className="apply-arrows apply-arrows-right" aria-hidden="true"><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i><i>‹</i></span>
+          ) : null}
         </button>
       </form>
     </section>

@@ -5007,6 +5007,7 @@ dl.meta.private-meta { margin-top: 0; padding: 6px 14px; border: 1px solid var(-
 .private-privacy input { width: 14px; height: 14px; min-height: 0; flex: none; margin: 0; }
 .private-error { border: 1px solid #e3b7bd; background: #fff5f6; padding: 14px 16px; }
 .private-error p { margin: 0 0 12px; line-height: 1.55; }
+.private-submit-note { margin: 0; text-align: center; font-weight: 700; line-height: 1.55; word-break: keep-all; }
 .private-submit { width: 100%; }
 .private-done { margin: 0 0 14px; font-size: calc(17px * var(--ts, 1)); font-weight: 700; line-height: 1.65; word-break: keep-all; }
 @media (max-width: 640px) {
