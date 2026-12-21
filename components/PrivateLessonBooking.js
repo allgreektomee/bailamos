@@ -4,7 +4,8 @@ import { useMemo, useRef, useState } from "react";
 import { useContactDialog } from "@/components/ContactDialog";
 import { useI18n } from "@/components/Language";
 import { lastCalendarMonthFor, monthEvents, monthIndex } from "@/lib/calendar";
-import { calName, longDate, practicaName } from "@/lib/i18n";
+import { calName, longDate, practicaName, text } from "@/lib/i18n";
+import { depositAccount } from "@/lib/apply";
 import {
   privateAmounts,
   privateBlockingEvents,
@@ -26,7 +27,7 @@ const labels = {
   ko: {
     contactIntro: "개인 레슨 신청 과정이 복잡 하신분은 바로 문의 하셔도 됩니다.", jiwoonKakao: "지운 카톡 문의", ellyKakao: "엘리 카톡 문의",
     count: "신청 횟수", time: "시간", oneHour: "1시간", fee: "수강료",
-    countBody: "엘리&지운 1회 · 5회(3개월 이내) · 10회(6개월 이내) / 엘리·지운 단독 1회 · 10회(6개월 이내)",
+    countBody: "엘리&지운 1회 · 5회(3개월 이내) · 10회(6개월 이내)\n엘리·지운 단독 1회 · 10회(6개월 이내)",
     feeBody: "엘리&지운 1회 25만원 · 5회 112만5천원(10% 할인) · 10회 200만원\n엘리·지운 단독 1회 15만원 · 10회 135만원(10% 할인)\n대관료 별도(1회 1만원 · 5회 5만원 · 10회 10만원)",
     who: "수강 대상", whoBody: "1인 혹은 커플, 빠른 시간에 레벨업을 하고 싶은 모든 분",
     place: "장소", placeBody: "스튜디오 엘리(대관료 1만원) 또는 홍대 인근 연습실 대관(수강생이 예약, 대관 시)",
@@ -43,10 +44,10 @@ const labels = {
     selected: "희망 일시", notSelected: "아직 고르지 않았습니다.",
     placeChoice: "장소 선택", studio: "스튜디오 엘리", studioNote: "대관료 1회 1만원 별도",
     hongdae: "홍대 인근 연습실", hongdaeNote: "수강생이 직접 예약",
-    name: "이름(닉네임)", phone: "휴대폰 번호", note: "남기고 싶은 말", optional: "선택",
+    name: "이름(닉네임)", phone: "휴대폰 번호", note: "남기고 싶은 말", optional: "선택", depositor: "입금자명", copyAccount: "계좌 복사", copied: "복사됨", copyNote: "계좌를 복사하셔도 아래 '개인레슨 신청하기' 버튼을 꼭 눌러야 신청이 완료됩니다 👇👇👇",
     tuition: "수강료", rental: "대관료", total: "합계", rentalNone: "없음",
     privacyTitle: "개인정보 수집·이용 동의",
-    privacyBody: "수집 항목: 선생님·횟수·희망 날짜와 시간·장소·이름(닉네임)·휴대폰 번호·남기고 싶은 말 · 목적: 개인레슨 신청 접수와 일정 안내 · 보유 기간: 신청·안내에 필요한 기간",
+    privacyBody: "수집 항목: 선생님·횟수·희망 날짜와 시간·장소·이름(닉네임)·휴대폰 번호·입금자명·남기고 싶은 말 · 목적: 개인레슨 신청 접수와 일정 안내 · 보유 기간: 신청·안내에 필요한 기간",
     agree: "위 내용에 동의합니다.", submit: "개인레슨 신청하기", sending: "보내는 중",
     required: "선생님, 이름, 휴대폰 번호와 개인정보 동의를 확인해 주세요.",
     fail: "접수가 전달되지 않았습니다. 잠시 후 다시 보내 주세요.",
@@ -64,7 +65,7 @@ const labels = {
   en: {
     contactIntro: "If the private-lesson application process feels complicated, feel free to contact us directly.", jiwoonKakao: "Ask Jiwoon on KakaoTalk", ellyKakao: "Ask Elly on KakaoTalk",
     count: "Sessions", time: "Duration", oneHour: "1 hour", fee: "Fee",
-    countBody: "Elly & Jiwoon: 1, 5 (within 3 months), or 10 sessions (within 6 months) / Elly or Jiwoon alone: 1 or 10 sessions (within 6 months)",
+    countBody: "Elly & Jiwoon: 1, 5 (within 3 months), or 10 sessions (within 6 months)\nElly or Jiwoon alone: 1 or 10 sessions (within 6 months)",
     feeBody: "Elly & Jiwoon: 1 session 250,000 won · 5 sessions 1,125,000 won (10% off) · 10 sessions 2,000,000 won\nElly or Jiwoon alone: 1 session 150,000 won · 10 sessions 1,350,000 won (10% off)\nStudio rental extra (1 session 10,000 won · 5 sessions 50,000 won · 10 sessions 100,000 won)",
     who: "Who it is for", whoBody: "One person or a couple who wants to level up quickly",
     place: "Place", placeBody: "Studio Elly (10,000 won rental) or a practice room near Hongdae booked by the student",
@@ -81,10 +82,10 @@ const labels = {
     selected: "Preferred date and time", notSelected: "Not selected yet.",
     placeChoice: "Place", studio: "Studio Elly", studioNote: "10,000 won rental per session extra",
     hongdae: "Practice room near Hongdae", hongdaeNote: "Booked by the student",
-    name: "Name (nickname)", phone: "Mobile number", note: "Anything you want to tell us", optional: "optional",
+    name: "Name (nickname)", phone: "Mobile number", note: "Anything you want to tell us", optional: "optional", depositor: "Depositor name", copyAccount: "Copy account", copied: "Copied", copyNote: "Copying the account does not send your application. Please also press the 'Apply for a private lesson' button below 👇👇👇",
     tuition: "Tuition", rental: "Rental", total: "Total", rentalNone: "None",
     privacyTitle: "Consent to collect and use personal information",
-    privacyBody: "Items: teacher, sessions, preferred date and time, place, name (nickname), mobile number and note · Purpose: receiving your private-lesson application and arranging the schedule · Retention: as long as needed for the application and guidance",
+    privacyBody: "Items: teacher, sessions, preferred date and time, place, name (nickname), mobile number, depositor name and note · Purpose: receiving your private-lesson application and arranging the schedule · Retention: as long as needed for the application and guidance",
     agree: "I agree to the above.", submit: "Apply for a private lesson", sending: "Sending",
     required: "Please check the teacher, your name, mobile number and privacy consent.",
     fail: "Your application was not delivered. Please try again shortly.",
@@ -115,10 +116,10 @@ const labels = {
     selected: "希望日期和时间", notSelected: "尚未选择。",
     placeChoice: "选择地点", studio: "Studio Elly", studioNote: "每次场地费1万韩元另计",
     hongdae: "弘大附近练习室", hongdaeNote: "由学员自行预订",
-    name: "姓名（昵称）", phone: "手机号码", note: "想说的话", optional: "选填",
+    name: "姓名（昵称）", phone: "手机号码", note: "想说的话", optional: "选填", depositor: "汇款人姓名", copyAccount: "复制账号", copied: "已复制", copyNote: "复制账号后，请务必点下方的“申请私教课”按钮，报名才算完成 👇👇👇",
     tuition: "学费", rental: "场地费", total: "合计", rentalNone: "无",
     privacyTitle: "同意收集和使用个人信息",
-    privacyBody: "收集项目：老师、次数、希望日期和时间、地点、姓名（昵称）、手机号码、留言 · 目的：受理私教申请并安排日程 · 保存期间：申请和指导所需期间",
+    privacyBody: "收集项目：老师、次数、希望日期和时间、地点、姓名（昵称）、手机号码、汇款人姓名、留言 · 目的：受理私教申请并安排日程 · 保存期间：申请和指导所需期间",
     agree: "我同意以上内容。", submit: "申请私教课", sending: "发送中",
     required: "请确认老师、姓名、手机号码及个人信息同意。",
     fail: "申请未送达。请稍后再试。",
@@ -149,10 +150,10 @@ const labels = {
     selected: "希望日時", notSelected: "まだ選んでいません。",
     placeChoice: "場所", studio: "Studio Elly", studioNote: "会場費1回1万ウォン別途",
     hongdae: "弘大近くの練習室", hongdaeNote: "受講生が予約",
-    name: "お名前（ニックネーム）", phone: "携帯電話番号", note: "伝えたいこと", optional: "任意",
+    name: "お名前（ニックネーム）", phone: "携帯電話番号", note: "伝えたいこと", optional: "任意", depositor: "振込人の名前", copyAccount: "口座をコピー", copied: "コピー済み", copyNote: "口座をコピーしただけでは申し込みは完了しません。下の「個人レッスンを申し込む」を必ず押してください 👇👇👇",
     tuition: "受講料", rental: "会場費", total: "合計", rentalNone: "なし",
     privacyTitle: "個人情報の収集・利用への同意",
-    privacyBody: "収集項目：先生・回数・希望日時・場所・お名前（ニックネーム）・携帯電話番号・ご要望 · 目的：個人レッスンの申込受付と日程案内 · 保有期間：申込・案内に必要な期間",
+    privacyBody: "収集項目：先生・回数・希望日時・場所・お名前（ニックネーム）・携帯電話番号・振込名義・ご要望 · 目的：個人レッスンの申込受付と日程案内 · 保有期間：申込・案内に必要な期間",
     agree: "上記に同意します。", submit: "個人レッスンを申し込む", sending: "送信中",
     required: "先生、お名前、携帯電話番号、個人情報への同意をご確認ください。",
     fail: "申込が届きませんでした。少し待ってからもう一度お送りください。",
@@ -166,7 +167,7 @@ const labels = {
   es: {
     contactIntro: "Si el proceso de inscripción a la clase particular te resulta complicado, puedes consultarnos directamente.", jiwoonKakao: "Consultar a Jiwoon por KakaoTalk", ellyKakao: "Consultar a Elly por KakaoTalk",
     count: "Sesiones", time: "Duración", oneHour: "1 hora", fee: "Precio",
-    countBody: "Elly y Jiwoon: 1, 5 (en 3 meses) o 10 sesiones (en 6 meses) / Elly o Jiwoon en solitario: 1 o 10 sesiones (en 6 meses)",
+    countBody: "Elly y Jiwoon: 1, 5 (en 3 meses) o 10 sesiones (en 6 meses)\nElly o Jiwoon en solitario: 1 o 10 sesiones (en 6 meses)",
     feeBody: "Elly y Jiwoon: 1 sesión 250.000 wones · 5 sesiones 1.125.000 wones (10% de descuento) · 10 sesiones 2.000.000 wones\nElly o Jiwoon en solitario: 1 sesión 150.000 wones · 10 sesiones 1.350.000 wones (10% de descuento)\nAlquiler aparte (1 sesión 10.000 wones · 5 sesiones 50.000 wones · 10 sesiones 100.000 wones)",
     who: "Para quién", whoBody: "Una persona o una pareja que quiera subir de nivel rápidamente",
     place: "Lugar", placeBody: "Studio Elly (alquiler 10.000 wones) o una sala de práctica cerca de Hongdae reservada por el alumno",
@@ -183,10 +184,10 @@ const labels = {
     selected: "Fecha y hora preferidas", notSelected: "Aún no elegido.",
     placeChoice: "Lugar", studio: "Studio Elly", studioNote: "Alquiler de 10.000 wones por sesión aparte",
     hongdae: "Sala de práctica cerca de Hongdae", hongdaeNote: "Reservada por el alumno",
-    name: "Nombre (apodo)", phone: "Número de móvil", note: "Algo que quieras decirnos", optional: "opcional",
+    name: "Nombre (apodo)", phone: "Número de móvil", note: "Algo que quieras decirnos", optional: "opcional", depositor: "Nombre del depósito", copyAccount: "Copiar cuenta", copied: "Copiado", copyNote: "Copiar la cuenta no envía la inscripción. Pulsa el botón «Solicitar clase particular» de abajo 👇👇👇",
     tuition: "Precio", rental: "Alquiler", total: "Total", rentalNone: "Ninguno",
     privacyTitle: "Consentimiento para recopilar y usar datos personales",
-    privacyBody: "Datos: profesor, sesiones, fecha y hora preferidas, lugar, nombre (apodo), móvil y mensaje · Finalidad: recibir tu solicitud de clase particular y acordar el horario · Conservación: el tiempo necesario para la solicitud y la orientación",
+    privacyBody: "Datos: profesor, sesiones, fecha y hora preferidas, lugar, nombre (apodo), móvil, nombre del depositante y mensaje · Finalidad: recibir tu solicitud de clase particular y acordar el horario · Conservación: el tiempo necesario para la solicitud y la orientación",
     agree: "Acepto lo anterior.", submit: "Solicitar clase particular", sending: "Enviando",
     required: "Revisa el profesor, tu nombre, tu móvil y el consentimiento.",
     fail: "La solicitud no se entregó. Inténtalo de nuevo en un momento.",
@@ -227,6 +228,8 @@ export default function PrivateLessonBooking() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+  const [depositor, setDepositor] = useState("");
+  const [copied, setCopied] = useState(false);
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
@@ -276,6 +279,27 @@ export default function PrivateLessonBooking() {
     }
   }
 
+  async function copyAccount() {
+    const wrote = await Promise.race([
+      navigator.clipboard.writeText(depositAccount).then(() => true).catch(() => false),
+      new Promise((resolve) => window.setTimeout(() => resolve(false), 400)),
+    ]);
+    if (!wrote) {
+      const field = document.createElement("textarea");
+      field.value = depositAccount;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.left = "-9999px";
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand("copy");
+      field.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+    trackEvent("copy_account", { course: "private" });
+  }
+
   async function onSubmit(event) {
     event.preventDefault();
     if (!teacher || !name.trim() || !phone.trim() || !consent) {
@@ -288,7 +312,7 @@ export default function PrivateLessonBooking() {
       const response = await fetch("/api/private-apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ teacher, count, date, startTime, place, name: name.trim(), phone: phone.trim(), note: note.trim(), consent }),
+        body: JSON.stringify({ teacher, count, date, startTime, place, name: name.trim(), phone: phone.trim(), depositor: depositor.trim(), note: note.trim(), consent }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.ok !== true) {
@@ -487,6 +511,15 @@ export default function PrivateLessonBooking() {
             <span>{L.phone} <em className="apply-req">*</em></span>
             <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" required />
           </label>
+        </div>
+
+        <div className="apply-field">
+          <span>{L.depositor} <small>{L.optional}</small> <em className="apply-hint">{text(lang, "applyDepositHint")}</em></span>
+          <input value={depositor} onChange={(event) => setDepositor(event.target.value)} autoComplete="name" maxLength={80} aria-label={L.depositor} />
+          <button type="button" className="apply-copy" onClick={copyAccount}>
+            {copied ? L.copied : L.copyAccount}
+          </button>
+          <p className="apply-copy-note">{L.copyNote}</p>
         </div>
 
         <label className="apply-field">

@@ -4928,27 +4928,28 @@ html[lang="es"] .section-techtree .section-head h2 {
 
 /* 개인레슨 신청·달력(2026-12-22 지운 님 지시) */
 .private-booking { margin-top: 18px; }
-.private-contact-box { margin-bottom: 22px; padding: 16px; border: 1px solid #cdb9e2; background: var(--accent-soft); }
+.private-contact-box { margin-bottom: 14px; padding: 14px 16px; border: 1px solid #cdb9e2; background: var(--accent-soft); }
 .private-contact-box p { margin: 0; line-height: 1.65; word-break: keep-all; font-weight: 700; }
-.private-contact-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.private-contact-actions a { min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 10px 12px; border: 1px solid #f0d800; background: #fee500; color: #3c1e1e; font-weight: 800; text-align: center; text-decoration: none; word-break: keep-all; }
+.private-contact-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.private-contact-actions a { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 10px 12px; border: 1px solid #f0d800; background: #fee500; color: #3c1e1e; font-weight: 800; text-align: center; text-decoration: none; word-break: keep-all; }
 .private-contact-actions a:hover, .private-contact-actions a:focus-visible { border-color: #e6c900; background: #f7dc00; }
-.private-meta { margin-top: 0; }
-.private-meta dt, .private-meta dd { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
-.private-meta dd { white-space: pre-line; }
+dl.meta.private-meta { margin-top: 0; padding: 14px 16px; border: 1px solid var(--line); background: #fbf9fc; grid-template-columns: 76px 1fr; gap: 9px 12px; font-size: calc(15px * var(--ts, 1)); line-height: 1.5; }
+.private-meta dt { white-space: nowrap; }
+.private-meta dt, .private-meta dd { min-width: 0; overflow-wrap: anywhere; }
+.private-meta dd { white-space: pre-line; word-break: keep-all; text-align: left; }
 .private-count-hint { margin: 0; color: var(--muted); line-height: 1.55; }
-.private-price-lines { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; color: var(--muted); font-size: calc(13.5px * var(--ts, 1)); line-height: 1.5; word-break: keep-all; }
+.private-price-lines { margin: 5px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; color: var(--muted); font-size: calc(13px * var(--ts, 1)); line-height: 1.4; word-break: keep-all; }
 .private-calendar-head h3 small { color: var(--muted); font-size: calc(12px * var(--ts, 1)); font-weight: 400; }
 .private-form { margin-top: 24px; }
 .private-guide { margin: 0; padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); line-height: 1.65; word-break: keep-all; }
-.private-teacher-grid { margin-top: 0; }
+.private-teacher-grid { margin-top: 0; gap: 6px; }
 .private-teacher-card.is-selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
-.private-teacher-grid > li { display: flex; }
-.lesson-card.private-teacher-card { display: flex !important; flex-direction: column; align-items: stretch; width: 100%; height: 100%; min-height: 252px; text-align: left; }
+.private-teacher-grid > li { display: block; }
+.lesson-card.private-teacher-card { display: flex !important; flex-direction: column; align-items: stretch; width: 100%; height: auto; min-height: 0; padding: 10px 14px; text-align: left; }
 .lesson-card.private-teacher-card > h3, .lesson-card.private-teacher-card > .private-price-lines, .lesson-card.private-teacher-card > .teacher-more { width: 100%; margin-left: 0; text-align: left; }
-.lesson-card.private-teacher-card > .private-price-lines { flex: 1; }
+.lesson-card.private-teacher-card > .private-price-lines { flex: none; }
 .lesson-card.private-teacher-card > .private-price-lines li { text-align: left; }
-.lesson-card.private-teacher-card > .teacher-more { margin-top: auto; padding-top: 12px; }
+.lesson-card.private-teacher-card > .teacher-more { margin-top: 6px; padding-top: 0; }
 .private-calendar { border: 1px solid var(--line); padding: 16px; background: #fff; scroll-margin-top: 90px; }
 .private-calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .private-calendar-head h3 { margin: 0; font-family: var(--display); font-size: calc(20px * var(--ts, 1)); }
