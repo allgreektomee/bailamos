@@ -4603,7 +4603,8 @@ html[lang="ko"] .tt-hint, html[lang="ko"] .tt-sub { word-break: keep-all; }
 .catalog-fold[open] { background: #fdfcff; }
 .catalog-fold[open] summary { background: #f4eef9; border-bottom: 1px solid #e2d4f0; border-radius: 8px 8px 0 0; }
 /* 홈 개인레슨 박스(2026-12-22 지운 님 지시): 전체 보기 박스보다 조금 더 진하게,
-   아래 화살표 없이 연한 금빛 >>> 자세히 <<<를 두고 누르면 상세로 바로 간다. */
+   아래 화살표 없이 >>> 자세히 <<<를 두고 누르면 상세로 바로 간다.
+   '자세히'는 왼쪽 문구와 같은 색, 화살표만 신청 버튼처럼 연한 금빛이 흐른다. */
 .private-class-box {
   display: flex;
   align-items: center;
@@ -4624,12 +4625,39 @@ html[lang="ko"] .tt-hint, html[lang="ko"] .tt-sub { word-break: keep-all; }
 .private-class-box:focus-visible { border-color: #9d72bd; background: #dcc9ef; }
 .private-class-box > span:first-child { min-width: 0; }
 .private-class-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex: none;
-  color: #ad7608;
+  color: inherit;
   font-size: calc(13.5px * var(--ts, 1));
   font-weight: 800;
   letter-spacing: 0.01em;
   white-space: nowrap;
+}
+.private-class-more-label { color: inherit; }
+.private-class-arrows {
+  display: inline-flex;
+  flex: none;
+  gap: 1px;
+  color: #d9a92e;
+  font-size: calc(15px * var(--ts, 1));
+  line-height: 1;
+}
+.private-class-arrows i {
+  font-style: normal;
+  opacity: 0.65;
+  animation: apply-arrow-in 1.4s ease-in-out infinite;
+}
+/* 신청 버튼과 같은 방향: 왼쪽은 바깥→안쪽, 오른쪽은 반 박자 뒤 바깥→안쪽. */
+.private-class-arrows-left i:nth-child(1) { animation-delay: 0s; }
+.private-class-arrows-left i:nth-child(2) { animation-delay: 0.12s; }
+.private-class-arrows-left i:nth-child(3) { animation-delay: 0.24s; }
+.private-class-arrows-right i:nth-child(1) { animation-delay: 0.86s; }
+.private-class-arrows-right i:nth-child(2) { animation-delay: 0.74s; }
+.private-class-arrows-right i:nth-child(3) { animation-delay: 0.62s; }
+@media (prefers-reduced-motion: reduce) {
+  .private-class-arrows i { animation: none; opacity: 0.9; }
 }
 .apply-map .tt { margin: 0; padding: 18px 16px 20px; }
 

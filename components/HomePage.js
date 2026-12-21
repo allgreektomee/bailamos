@@ -206,7 +206,8 @@ function Stairs({ items, dateQuery, lang, today }) {
 
 /** 개인레슨 란(2026-12-22 지운 님 지시): 정규 수업·특강처럼 별도 섹션으로 만든다.
  *  위치는 정규 수업 전체 보기 아래, 워크숍(특강) 위. 박스는 접지 않고 누르면
- *  개인레슨 페이지로 바로 넘어간다. 아래 화살표 대신 연한 금빛 >>> 자세히 <<<를 둔다. */
+ *  개인레슨 페이지로 바로 넘어간다. '자세히'는 왼쪽 문구와 같은 색으로 두고,
+ *  양쪽 화살표만 신청 버튼처럼 연한 금빛이 순서대로 흐르게 한다. */
 function PrivateLessonSection({ item, dateQuery, lang }) {
   const { t } = useI18n();
   if (!item) return null;
@@ -223,7 +224,17 @@ function PrivateLessonSection({ item, dateQuery, lang }) {
       <Link href={detailHref} className="private-class-box">
         <span>{t("privateClassBox")}</span>
         <span className="private-class-more" aria-hidden="true">
-          {`>>> ${t("privateClassMore")} <<<`}
+          <span className="private-class-arrows private-class-arrows-left">
+            <i>&gt;</i>
+            <i>&gt;</i>
+            <i>&gt;</i>
+          </span>
+          <span className="private-class-more-label">{t("privateClassMore")}</span>
+          <span className="private-class-arrows private-class-arrows-right">
+            <i>&lt;</i>
+            <i>&lt;</i>
+            <i>&lt;</i>
+          </span>
         </span>
       </Link>
     </section>
