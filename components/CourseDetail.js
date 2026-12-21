@@ -4,14 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import CourseName from "@/components/CourseName";
 import { useContactDialog } from "@/components/ContactDialog";
-import PrivateLessons from "@/components/PrivateLessons";
+import PrivateLessonBooking from "@/components/PrivateLessonBooking";
 import { useI18n } from "@/components/Language";
 import { classState, hasClassFrame, openingFor, resolveCourse, showsWhen } from "@/lib/curriculum";
 import { applyHref, applyPrices, applyWindow, noticeCourses } from "@/lib/apply";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
 import { photoAlt } from "@/lib/photoAlts";
 import { nextOpening, openingAfter } from "@/lib/calendar";
-import { privateLessons } from "@/lib/teachers";
 import { trackEvent } from "@/lib/analytics";
 
 // '수업 오실 때 준비사항' 항목별 장식 아이콘. 순서(신발 → 복장 → 준비물)로 붙이고
@@ -360,9 +359,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
   // 정규 수업 라벨: 초급·초중급·중급·중상급은 어느 반인지까지 붙여 보여 준다.
   const regularLabel = { beginner: "regularBeginner", "beginner-intermediate": "regularBeginnerIntermediate", intermediate: "regularIntermediate", "upper-intermediate": "regularUpperIntermediate" };
   const label = course.label || (course.track === "special" ? t("specials") : t(regularLabel[course.id] || "regular"));
-  const curriculum = course.private ? (
-    <PrivateLessons lessons={privateLessons} />
-  ) : course.groups || course.weeks.length ? (
+  const curriculum = course.private ? null : course.groups || course.weeks.length ? (
     <WeekList course={course} weekUnit={weekUnit} />
   ) : (
     <p className="note">{t(course.curriculumPending ? "nextPending" : "weeksLater")}</p>
@@ -471,6 +468,8 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           style={{ objectPosition: course.imagePosition || "center" }}
         />
       ) : null}
+      {course.private ? <PrivateLessonBooking /> : (
+        <>
       {/* 모든 수업 공통: 라벨 박스(신청·문의 버튼 포함) → 소개 박스 → 커리큘럼 박스 */}
       <div className="card" style={{ marginTop: 18 }}>
         <div className="top">
@@ -573,6 +572,8 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           <Inquire courseId={course.id} boxed mode={ongoing ? "oneday" : undefined} today={today} location="course_detail_bottom" />
         </div>
       ) : null}
+        </>
+      )}
     </article>
   );
 }

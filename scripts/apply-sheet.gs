@@ -7,12 +7,18 @@
  * 신청은 시트 하나에 쌓인다.
  * 과정 이름·필터·페이지 나누기는 모두 사이트(lib/apply.js, lib/adminFilter.js)가 한다.
  * 그래서 강좌를 추가·삭제해도 이 스크립트는 고칠 필요가 없다.
+ * 개인레슨 신청(type=private)은 같은 시트의 '개인레슨 일정' 탭에만 적는다.
+ * 이 파일을 고친 뒤에는 웹 앱을 새 버전으로 다시 배포해야 개인레슨 접수가 열린다.
  * 관리자 화면이 시트를 읽으려면
  *   프로젝트 설정 → 스크립트 속성 → READ_KEY
  * 값을 서버의 APPLY_READ_KEY 와 같게 넣고, 웹 앱을 새 버전으로 다시 배포한다.
  */
 
 function doGet(e) {
+  // 개인레슨 접수 가능 여부 확인. 개인정보를 돌려주지 않는다.
+  if (e && e.parameter && String(e.parameter.privatePing || "") === "1") {
+    return json_({ ok: true, private: true });
+  }
   const key = e && e.parameter ? String(e.parameter.key || "") : "";
   const expected = PropertiesService.getScriptProperties().getProperty("READ_KEY");
   if (!expected || key !== expected) {
@@ -53,6 +59,27 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const data = JSON.parse(e.postData.contents);
+    if (data.type === "private") {
+      privateSheet_().appendRow([
+        Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"),
+        data.status || "신청",
+        data.teacher || "",
+        data.count || "",
+        data.date || "",
+        data.startTime || "",
+        data.endTime || "",
+        data.place || "",
+        data.name || "",
+        data.phone || "",
+        data.tuition || 0,
+        data.rental || 0,
+        data.total || 0,
+        data.note || "",
+        "",
+        "입금 전",
+      ]);
+      return json_({ ok: true, private: true });
+    }
     const sheet = sheet_();
     sheet.appendRow([
       Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"),
@@ -79,6 +106,17 @@ function sheet_() {
   if (!sheet) {
     sheet = book.insertSheet("신청");
     sheet.appendRow(["접수시각", "신청과정", "포지션", "신청구분", "이름", "입금자명", "휴대폰", "알게된곳", "하고싶은말"]);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function privateSheet_() {
+  const book = SpreadsheetApp.getActive();
+  let sheet = book.getSheetByName("개인레슨 일정");
+  if (!sheet) {
+    sheet = book.insertSheet("개인레슨 일정");
+    sheet.appendRow(["접수시각", "상태", "선생님", "횟수", "희망 날짜", "시작 시간", "종료 시간", "장소", "이름(닉네임)", "휴대폰 번호", "수강료", "대관료", "합계", "남기고 싶은 말", "확정 일정", "입금 확인"]);
     sheet.setFrozenRows(1);
   }
   return sheet;

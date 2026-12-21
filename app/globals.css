@@ -4925,3 +4925,75 @@ html[lang="es"] .section-techtree .section-head h2 {
 .apply-field .apply-course-menu .apply-course-suboption.is-off { color: #a9a29b; cursor: default; }
 .apply-field .apply-course-menu .apply-course-suboption.is-off:hover,
 .apply-field .apply-course-menu .apply-course-suboption.is-off:focus-visible { background: transparent; }
+
+/* 개인레슨 신청·달력(2026-12-22 지운 님 지시) */
+.private-booking { margin-top: 18px; }
+.private-meta { margin-top: 0; }
+.private-form { margin-top: 24px; }
+.private-guide { margin: 0; padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); line-height: 1.65; word-break: keep-all; }
+.private-teacher-grid { margin-top: 0; }
+.private-teacher-card.is-selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.private-calendar { border: 1px solid var(--line); padding: 16px; background: #fff; scroll-margin-top: 90px; }
+.private-calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.private-calendar-head h3 { margin: 0; font-family: var(--display); font-size: calc(20px * var(--ts, 1)); }
+.private-calendar-head button { width: 40px; height: 40px; border: 1px solid var(--line); background: #fff; color: var(--accent); font: inherit; font-size: 24px; cursor: pointer; }
+.private-calendar-head button:disabled { opacity: .35; cursor: default; }
+.private-calendar-note { margin: 10px 0 14px; color: var(--muted); font-size: calc(13px * var(--ts, 1)); line-height: 1.5; }
+.private-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.private-calendar-dow { padding: 6px 0; text-align: center; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.private-calendar-cell { min-height: 76px; padding: 6px; border: 1px solid var(--line); background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
+.private-calendar-cell strong { display: block; margin-bottom: 4px; font-size: calc(14px * var(--ts, 1)); }
+.private-calendar-cell.is-empty { border-color: transparent; background: transparent; cursor: default; }
+.private-calendar-cell.is-today { border-color: var(--accent); }
+.private-calendar-cell.is-selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.private-calendar-cell:disabled { opacity: .38; cursor: default; }
+.private-calendar-event { display: block; margin-top: 3px; padding: 2px 4px; border-radius: 3px; background: #efe7f7; color: #5d3a75; font-size: 10.5px; line-height: 1.25; word-break: keep-all; }
+.private-calendar-event.practica { background: #e3edf8; color: #31597d; }
+.private-calendar-event.milonga, .private-calendar-event.event { background: #f8e3e3; color: #7d3131; }
+.private-calendar-more { display: block; margin-top: 3px; color: var(--muted); font-size: 10.5px; }
+.private-day { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+.private-day h4 { margin: 0 0 12px; font-size: calc(17px * var(--ts, 1)); }
+.private-day-label { margin: 14px 0 8px; font-weight: 700; }
+.private-day-events { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.private-day-events li { padding: 8px 10px; background: #f7f3fa; line-height: 1.45; }
+.private-day-events span { font-weight: 700; color: var(--accent); }
+.private-day-empty, .private-pick-date { margin: 12px 0 0; color: var(--muted); line-height: 1.55; }
+.private-time-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.private-time-grid button { min-height: 58px; padding: 8px 6px; border: 1px solid var(--line); background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.private-time-grid button strong, .private-time-grid button span { display: block; }
+.private-time-grid button strong { font-size: calc(13.5px * var(--ts, 1)); white-space: nowrap; }
+.private-time-grid button span { margin-top: 3px; color: var(--muted); font-size: calc(11.5px * var(--ts, 1)); line-height: 1.3; }
+.private-time-grid button.is-selected { border-color: var(--accent); background: var(--accent); color: #fff; }
+.private-time-grid button.is-selected span { color: #fff; }
+.private-time-grid button:disabled { background: #f5f2ef; color: #aaa19a; cursor: default; }
+.private-selected { margin: 0; padding: 12px 14px; background: #f7f3fa; line-height: 1.55; word-break: keep-all; }
+.private-place-choices { display: grid; grid-template-columns: 1fr 1fr; }
+.private-place-choices .apply-choice { white-space: normal; }
+.private-place-choices .apply-choice span { margin: 0; font-size: inherit; font-weight: inherit; }
+.private-place-choices small { display: block; margin-top: 3px; font-size: calc(12px * var(--ts, 1)); font-weight: 400; opacity: .78; }
+.private-amounts { margin: 0; border: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.private-amounts div { display: flex; justify-content: space-between; gap: 16px; }
+.private-amounts dt { color: var(--muted); }
+.private-amounts dd { margin: 0; font-weight: 700; }
+.private-amounts .is-total { border-top: 1px solid var(--line); padding-top: 10px; font-size: calc(17px * var(--ts, 1)); }
+.private-amounts .is-total dt { color: inherit; font-weight: 800; }
+.private-privacy p { margin: 0 0 8px; color: var(--muted); font-size: calc(12.5px * var(--ts, 1)); line-height: 1.6; word-break: keep-all; }
+.private-privacy label { display: flex; align-items: center; gap: 8px; line-height: 1.5; cursor: pointer; }
+.private-privacy input { width: 14px; height: 14px; min-height: 0; flex: none; margin: 0; }
+.private-error { border: 1px solid #e3b7bd; background: #fff5f6; padding: 14px 16px; }
+.private-error p { margin: 0 0 12px; line-height: 1.55; }
+.private-submit { width: 100%; }
+.private-done { margin: 0 0 14px; font-size: calc(17px * var(--ts, 1)); font-weight: 700; line-height: 1.65; word-break: keep-all; }
+@media (max-width: 640px) {
+  .private-calendar { padding: 12px 8px; }
+  .private-calendar-grid { gap: 3px; }
+  .private-calendar-cell { min-height: 64px; padding: 4px 3px; }
+  .private-calendar-event { font-size: 9.5px; padding: 2px 3px; }
+  .private-time-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .private-place-choices { grid-template-columns: 1fr; }
+}
+@media (min-width: 800px) {
+  .private-teacher-grid { grid-template-columns: repeat(3, 1fr); }
+  .private-calendar-cell { min-height: 92px; }
+  .private-time-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
