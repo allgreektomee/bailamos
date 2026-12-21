@@ -363,6 +363,22 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     items[next].focus();
   }
 
+  // 수업 시간 옆 전체 주차·수업 가격(2026-12-22 지운 님 지시): 모든 신청서 공통.
+  // 주차는 상세 페이지와 같은 기준(duration·weeks·groups·sessions), 가격은 applyPrices 일반 금액.
+  function weeksPriceText(id, source) {
+    const weeksLabel = { ko: (n) => `전체 ${n}주`, en: (n) => `${n} weeks in total`, zh: (n) => `共${n}周`, ja: (n) => `全${n}週`, es: (n) => `${n} semanas en total` };
+    const feeTbd = { ko: "추후 공지", en: "To be announced", zh: "待公布", ja: "後日お知らせ", es: "Por anunciar" };
+    const fromDuration = String(source?.duration || "").match(/(\d+)\s*주/);
+    const weeks = fromDuration ? Number(fromDuration[1]) : source?.weeks?.length || (source?.groups ? 24 : source?.sessions?.length || 0);
+    const row = applyPrices[id];
+    const total = id === "practica" ? row?.pack : row?.open || row?.once || "";
+    const parts = [];
+    if (weeks) parts.push((weeksLabel[lang] || weeksLabel.ko)(weeks));
+    if (total && !/^0+만원$/.test(total)) parts.push(price(total));
+    else if (row) parts.push(feeTbd[lang] || feeTbd.ko);
+    return parts.join(" · ");
+  }
+
   function coursePreview(id) {    if (id === "practica") {
       return {
         image: "/videos/practica-2026-12-06.jpg",
@@ -371,7 +387,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         name: t("practicaName"),
         // 쁘락띠까는 기수 개념이 없어(시즌·패키지) 개강 날짜 없이 요일·시간만 보여 준다.
         opening: "",
-        when: `${t("practicaDay")} · 16:00–19:00`,
+        when: `${t("practicaDay")} · 16:00–19:00 · ${weeksPriceText(id, getCourse(id))}`,
         lead: t("practicaLead"),
       };
     }
@@ -392,7 +408,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       name: item.name,
       opening: raw.private ? "" : opening ? (source.lifecycleResolved && !source.cohortApproved && !oneDayMode && source.status !== "ongoing" ? `${longDate(lang, opening)} · ${t("openingSoon")}` : t("openingOn")(longDate(lang, opening))) : t(item.openingSoon ? "openingSoon" : "openingTbd"),
       // 8주 고정 일정인 특강(대회 준비반)은 요일·시간을 카드에 같이 보여 준다.
-      when: showsWhen(raw) ? `${dayName(lang, item.day)} ${item.time}` : "",
+      // 수업 시간 옆에 전체 주차·수업 가격을 함께 표기한다(시간이 없는 과정은 주차·가격만).
+      when: [showsWhen(raw) ? `${dayName(lang, item.day)} ${item.time}` : "", weeksPriceText(id, source)].filter(Boolean).join(" · "),
       lead: item.lead,
     };
   }
