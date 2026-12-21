@@ -4930,6 +4930,10 @@ html[lang="es"] .section-techtree .section-head h2 {
 .private-booking { margin-top: 18px; }
 .private-meta { margin-top: 0; }
 .private-meta dt, .private-meta dd { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.private-meta dd { white-space: pre-line; }
+.private-count-hint { margin: 0; color: var(--muted); line-height: 1.55; }
+.private-price-lines { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; color: var(--muted); font-size: calc(13.5px * var(--ts, 1)); line-height: 1.5; word-break: keep-all; }
+.private-calendar-head h3 small { color: var(--muted); font-size: calc(12px * var(--ts, 1)); font-weight: 400; }
 .private-form { margin-top: 24px; }
 .private-guide { margin: 0; padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); line-height: 1.65; word-break: keep-all; }
 .private-teacher-grid { margin-top: 0; }
@@ -4968,7 +4972,7 @@ html[lang="es"] .section-techtree .section-head h2 {
 .private-time-grid button.is-selected span { color: #fff; }
 .private-time-grid button:disabled { background: #f5f2ef; color: #aaa19a; cursor: default; }
 .private-selected { margin: 0; padding: 12px 14px; background: #f7f3fa; line-height: 1.55; word-break: keep-all; }
-.private-place-choices { display: grid; grid-template-columns: 1fr 1fr; }
+.private-place-choices { display: grid; grid-template-columns: 1fr 1fr 1fr; }
 .private-place-choices .apply-choice { white-space: normal; }
 .private-place-choices .apply-choice span { margin: 0; font-size: inherit; font-weight: inherit; }
 .private-place-choices small { display: block; margin-top: 3px; font-size: calc(12px * var(--ts, 1)); font-weight: 400; opacity: .78; }

@@ -1,12 +1,13 @@
 import {
   isPrivateSlotAvailable,
+  minutesOf,
   privateAmounts,
   privateCounts,
   privatePlaces,
+  privatePlan,
   privateTeacherById,
   seoulNow,
   timeOf,
-  minutesOf,
 } from "@/lib/privateLesson";
 
 /** 개인레슨 신청 전용 접수(2026-12-22 지운 님 지시).
@@ -27,42 +28,51 @@ export async function POST(request) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
 
-  const teacher = privateTeacherById(body.teacher);
-  const count = Number(body.count);
+  const teacher = body.teacher ? privateTeacherById(body.teacher) : null;
+  const count = body.count === "" || body.count == null ? "" : Number(body.count);
   const date = String(body.date || "");
   const startTime = String(body.startTime || "");
   const place = String(body.place || "");
   const name = clip(body.name, 80);
   const phone = clip(body.phone, 30);
   const note = clip(body.note, 2000);
+  // 이름·휴대폰·개인정보 동의만 필수. 선생님·횟수·날짜·시간·장소는 선택이다.
+  const teacherInvalid = Boolean(body.teacher) && !teacher;
+  const countInvalid = count !== "" && (!privateCounts.includes(count) || (teacher && !privatePlan(teacher.id, count)));
+  const dateInvalid = Boolean(date) && !/^\d{4}-\d{2}-\d{2}$/.test(date);
+  const timeInvalid = Boolean(startTime) && minutesOf(startTime) == null;
+  const placeInvalid = Boolean(place) && !privatePlaces.includes(place);
+  const slotInvalid = Boolean(date && startTime) && !dateInvalid && !timeInvalid &&
+    !isPrivateSlotAvailable(date, startTime, seoulNow());
   if (
-    !teacher ||
-    !privateCounts.includes(count) ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-    !privatePlaces.includes(place) ||
+    teacherInvalid ||
+    countInvalid ||
+    dateInvalid ||
+    timeInvalid ||
+    placeInvalid ||
+    slotInvalid ||
     !name ||
     !phone ||
-    body.consent !== true ||
-    !isPrivateSlotAvailable(date, startTime, seoulNow())
+    body.consent !== true
   ) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
   }
 
-  const amounts = privateAmounts(teacher.id, count, place);
+  const amounts = teacher && count ? privateAmounts(teacher.id, count, place) : null;
   const payload = {
     type: "private",
     status: "신청",
-    teacher: teacher.sheetName,
+    teacher: teacher ? teacher.sheetName : "",
     count,
     date,
     startTime,
-    endTime: timeOf(minutesOf(startTime) + 60),
-    place: place === "studio" ? "스튜디오 엘리" : "홍대 인근 연습실",
+    endTime: startTime ? timeOf(minutesOf(startTime) + 60) : "",
+    place: place === "studio" ? "스튜디오 엘리" : place === "hongdae" ? "홍대 인근 연습실" : "",
     name,
     phone,
-    tuition: amounts.tuition,
-    rental: amounts.rental,
-    total: amounts.total,
+    tuition: amounts ? amounts.tuition : "",
+    rental: amounts ? amounts.rental : "",
+    total: amounts ? amounts.total : "",
     note,
   };
 
