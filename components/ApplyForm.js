@@ -296,6 +296,26 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     setExtraBatches((prev) => ({ ...prev, [next]: prev[next] || defaultExtraBatch(next) }));
   }
 
+  /** 드롭박스 중상급 바로 아래 하위 줄(중상급전용 쁘락패키지 추가)을 켜고/끈다(2026-12-22 지운 님 지시).
+   *  중상급이 아직 안 골라져 있으면 패키지를 누르는 것만으로 중상급까지 함께 골라진다.
+   *  중상급을 빼면 패키지도 꺼진다(toggleCourse·setPrimaryCourse). 기본 과정 중상급 일일수강이면 패키지 불가로 잠긴다. */
+  function togglePackage() {
+    if (hasPackage(course) && batch === applyDayBatch) return;
+    if (hasPackage(course) || extraCourses.some(hasPackage)) {
+      setWithPackage((value) => !value);
+      return;
+    }
+    if (!course) {
+      setPrimaryCourse("upper-intermediate");
+    } else if (oneDay || isMultiExcluded(course)) {
+      return;
+    } else {
+      setExtraCourses([...extraCourses, "upper-intermediate"]);
+      setExtraBatches((prev) => ({ ...prev, "upper-intermediate": prev["upper-intermediate"] || defaultExtraBatch("upper-intermediate") }));
+    }
+    setWithPackage(true);
+  }
+
   // 목록이 펼쳐진 동안: 바깥을 누르거나 Escape 를 치면 닫는다.
   useEffect(() => {
     if (!openMenu) return undefined;
@@ -549,18 +569,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       ? addWon(primaryAmount, ...extraRows.map((row) => row.amount))
       : "";
 
-  // 쁘락띠까 패키지 선택 상자(중상급이 기본 과정이면 신청구분 아래, 추가 과정이면 그 줄 아래에 붙는다).
-  const packageCheckbox = (
-    <label className={withPackage ? "apply-pack is-on" : "apply-pack"}>
-      <input type="checkbox" checked={withPackage} onChange={(event) => setWithPackage(event.target.checked)} />
-      <span className="apply-pack-text">
-        {t("applyPackageAdd")}
-        <em className="apply-pack-hint">{t("applyPackageHint")}</em>
-      </span>
-      <b className="apply-pack-price">{price(packagePriceView)}</b>
-    </label>
-  );
-
   // 수업료 금액: 닉네임·이름 입력칸 위와 신청 완료 화면에서 같은 블록을 쓴다(2026-12-16 지운 님 지시).
   const priceBlock = applyPrices[course] ? (
   <>
@@ -774,6 +782,12 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                         {courseParts(id).name}
                       </span>
                     ))}
+                    {packageOn ? (
+                      <span className="apply-course-extra">
+                        {" + "}
+                        {t("batchPracticaPack")}
+                      </span>
+                    ) : null}
                   </>
                 ) : (
                   t("applyPick")
@@ -833,6 +847,42 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                           {picked ? "✓" : ""}
                         </span>
                       </li>
+                      {hasPackage(item.id) ? (
+                        // 중상급 바로 아래 댓글처럼 들여쓴 하위 줄: 중상급전용 쁘락패키지 추가(2026-12-22 지운 님 지시).
+                        // 누르면 중상급까지 함께 골라지고, 기본 과정 중상급 일일수강이면 잠긴다.
+                        (() => {
+                          const dayLocked = hasPackage(course) && batch === applyDayBatch;
+                          const packDisabled = dayLocked || (!picked && disabled);
+                          return (
+                            <li
+                              role="option"
+                              tabIndex={-1}
+                              aria-selected={packageOn}
+                              aria-disabled={packDisabled ? "true" : undefined}
+                              className={`apply-course-option apply-course-suboption${packageOn ? " is-on" : ""}${packDisabled ? " is-off" : ""}`}
+                              onClick={() => {
+                                if (!packDisabled) togglePackage();
+                              }}
+                              onKeyDown={(event) => {
+                                if (event.key !== "Enter" && event.key !== " ") return;
+                                event.preventDefault();
+                                if (!packDisabled) togglePackage();
+                              }}
+                            >
+                              <span className="apply-course-subcheck" aria-hidden="true">
+                                {packageOn ? "✓" : ""}
+                              </span>
+                              <span className="apply-course-option-text">
+                                <span className="apply-course-subname">↳ {t("applyPackageAdd")}</span>
+                                <span className="apply-course-subhint">
+                                  {dayLocked ? t("applyPackageDayOff") : t("applyPackageHint")}
+                                </span>
+                              </span>
+                              <b className="apply-course-subprice">{price(packagePriceView)}</b>
+                            </li>
+                          );
+                        })()
+                      ) : null}
                     </Fragment>
                   );
                 })}
@@ -862,7 +912,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                         </label>
                       ))}
                     </div>
-                    {hasPackage(id) ? packageCheckbox : null}
                   </div>
                 ))}
             </div>
@@ -958,7 +1007,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               </div>
             ) : null}
             {oneDay && !weekRows.length ? <p className="apply-lock-note">{t("applyNoWeeks")}</p> : null}
-            {hasPackage(course) && batch !== applyDayBatch ? packageCheckbox : null}
           </fieldset>
         ) : null}
 
