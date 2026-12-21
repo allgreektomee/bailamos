@@ -30,8 +30,21 @@ export async function POST(request) {
 
   const teacher = body.teacher ? privateTeacherById(body.teacher) : null;
   const count = body.count === "" || body.count == null ? "" : Number(body.count);
-  const date = String(body.date || "");
-  const startTime = String(body.startTime || "");
+  const rawSchedules = Array.isArray(body.schedules)
+    ? body.schedules
+    : body.date && body.startTime
+      ? [{ date: body.date, startTime: body.startTime }]
+      : [];
+  const schedules = [];
+  const seenSchedules = new Set();
+  for (const item of rawSchedules.slice(0, 11)) {
+    const itemDate = String(item?.date || "");
+    const itemStart = String(item?.startTime || "");
+    const key = `${itemDate} ${itemStart}`;
+    if (seenSchedules.has(key)) continue;
+    seenSchedules.add(key);
+    schedules.push({ date: itemDate, startTime: itemStart });
+  }
   const place = String(body.place || "");
   const name = clip(body.name, 80);
   const phone = clip(body.phone, 30);
@@ -39,18 +52,16 @@ export async function POST(request) {
   // 선생님·이름·휴대폰·개인정보 동의는 필수. 횟수·날짜·시간·장소는 선택이다.
   const teacherInvalid = !teacher;
   const countInvalid = count !== "" && (!privateCounts.includes(count) || (teacher && !privatePlan(teacher.id, count)));
-  const dateInvalid = Boolean(date) && !/^\d{4}-\d{2}-\d{2}$/.test(date);
-  const timeInvalid = Boolean(startTime) && minutesOf(startTime) == null;
+  const schedulesInvalid = rawSchedules.length > 10 || schedules.some((item) =>
+    !/^\d{4}-\d{2}-\d{2}$/.test(item.date) ||
+    minutesOf(item.startTime) == null ||
+    !isPrivateSlotAvailable(item.date, item.startTime, seoulNow()));
   const placeInvalid = Boolean(place) && !privatePlaces.includes(place);
-  const slotInvalid = Boolean(date && startTime) && !dateInvalid && !timeInvalid &&
-    !isPrivateSlotAvailable(date, startTime, seoulNow());
   if (
     teacherInvalid ||
     countInvalid ||
-    dateInvalid ||
-    timeInvalid ||
+    schedulesInvalid ||
     placeInvalid ||
-    slotInvalid ||
     !name ||
     !phone ||
     body.consent !== true
@@ -64,9 +75,9 @@ export async function POST(request) {
     status: "신청",
     teacher: teacher ? teacher.sheetName : "",
     count,
-    date,
-    startTime,
-    endTime: startTime ? timeOf(minutesOf(startTime) + 60) : "",
+    date: schedules.map((item) => item.date).join("\n"),
+    startTime: schedules.map((item) => item.startTime).join("\n"),
+    endTime: schedules.map((item) => timeOf(minutesOf(item.startTime) + 60)).join("\n"),
     place: place === "studio" ? "스튜디오 엘리" : place === "hongdae" ? "홍대 인근 연습실" : "",
     name,
     phone,

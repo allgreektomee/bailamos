@@ -37,9 +37,9 @@ const labels = {
     beforeNoon: "오후 12시 이전과 오전 12시 이후 시간을 원하실때는 문의 바랍니다.",
     calendarConsult: "아래 일정은 상담 후 결정 하셔도 됩니다.",
     groupSchedule: "그룹 수업 일정", noSchedule: "그룹 수업 일정이 없습니다.",
-    pickDate: "날짜를 누르면 선택할 수 있는 시간이 나옵니다.", pickTime: "희망 시간",
+    pickDate: "날짜를 누르면 선택할 수 있는 시간이 나옵니다. 시간은 최대 10개까지 복수로 고를 수 있습니다.", pickTime: "희망 시간",
     available: "신청 가능", past: "지난 시간", schedule: "일정과 겹침", away: "해외 일정",
-    selected: "희망 일시", notSelected: "아직 고르지 않았습니다.",
+    selected: "희망 일시", notSelected: "아직 고르지 않았습니다.", selectedSchedules: "고른 일정", removeSchedule: "일정 지우기", maxSchedules: "일정은 최대 10개까지 고를 수 있습니다.",
     placeChoice: "장소 선택", studio: "스튜디오 엘리", studioNote: "대관료 1회 1만원 별도",
     hongdae: "홍대 인근 연습실", hongdaeNote: "수강생이 직접 예약",
     name: "이름(닉네임)", phone: "휴대폰 번호", note: "남기고 싶은 말", optional: "선택",
@@ -75,9 +75,9 @@ const labels = {
     beforeNoon: "Please contact us if you would like a time before noon or after midnight.",
     calendarConsult: "You may also decide on the schedule below after a consultation.",
     groupSchedule: "Group class schedule", noSchedule: "No group class is scheduled.",
-    pickDate: "Tap a date to see available times.", pickTime: "Preferred time",
+    pickDate: "Tap a date to see available times. You can choose up to 10 times.", pickTime: "Preferred time",
     available: "Available", past: "Past time", schedule: "Conflicts with schedule", away: "Away schedule",
-    selected: "Preferred date and time", notSelected: "Not selected yet.",
+    selected: "Preferred date and time", notSelected: "Not selected yet.", selectedSchedules: "Selected schedules", removeSchedule: "Remove schedule", maxSchedules: "You can choose up to 10 schedules.",
     placeChoice: "Place", studio: "Studio Elly", studioNote: "10,000 won rental per session extra",
     hongdae: "Practice room near Hongdae", hongdaeNote: "Booked by the student",
     name: "Name (nickname)", phone: "Mobile number", note: "Anything you want to tell us", optional: "optional",
@@ -109,9 +109,9 @@ const labels = {
     beforeNoon: "如希望在中午12点之前或午夜12点之后上课，请咨询我们。",
     calendarConsult: "下面的日程也可以在咨询后决定。",
     groupSchedule: "团体课日程", noSchedule: "没有团体课日程。",
-    pickDate: "点击日期即可查看可选择的时间。", pickTime: "希望时间",
+    pickDate: "点击日期即可查看可选择的时间。最多可选择10个时间。", pickTime: "希望时间",
     available: "可申请", past: "已过时间", schedule: "与日程冲突", away: "海外日程",
-    selected: "希望日期和时间", notSelected: "尚未选择。",
+    selected: "希望日期和时间", notSelected: "尚未选择。", selectedSchedules: "已选日程", removeSchedule: "删除日程", maxSchedules: "最多可选择10个日程。",
     placeChoice: "选择地点", studio: "Studio Elly", studioNote: "每次场地费1万韩元另计",
     hongdae: "弘大附近练习室", hongdaeNote: "由学员自行预订",
     name: "姓名（昵称）", phone: "手机号码", note: "想说的话", optional: "选填",
@@ -143,9 +143,9 @@ const labels = {
     beforeNoon: "12時より前、または午前0時以降をご希望の場合はお問い合わせください。",
     calendarConsult: "下記の日程は相談後に決めていただいても構いません。",
     groupSchedule: "グループ授業の日程", noSchedule: "グループ授業の日程はありません。",
-    pickDate: "日付を押すと選べる時間が表示されます。", pickTime: "希望時間",
+    pickDate: "日付を押すと選べる時間が表示されます。時間は最大10個まで選べます。", pickTime: "希望時間",
     available: "申込可能", past: "過ぎた時間", schedule: "日程と重なります", away: "海外日程",
-    selected: "希望日時", notSelected: "まだ選んでいません。",
+    selected: "希望日時", notSelected: "まだ選んでいません。", selectedSchedules: "選んだ日程", removeSchedule: "日程を削除", maxSchedules: "日程は最大10個まで選べます。",
     placeChoice: "場所", studio: "Studio Elly", studioNote: "会場費1回1万ウォン別途",
     hongdae: "弘大近くの練習室", hongdaeNote: "受講生が予約",
     name: "お名前（ニックネーム）", phone: "携帯電話番号", note: "伝えたいこと", optional: "任意",
@@ -177,9 +177,9 @@ const labels = {
     beforeNoon: "Consúltanos si quieres un horario antes de las 12:00 o después de medianoche.",
     calendarConsult: "También puedes decidir el horario siguiente después de una consulta.",
     groupSchedule: "Horario de clases grupales", noSchedule: "No hay clase grupal programada.",
-    pickDate: "Toca una fecha para ver los horarios disponibles.", pickTime: "Horario preferido",
+    pickDate: "Toca una fecha para ver los horarios disponibles. Puedes elegir hasta 10 horarios.", pickTime: "Horario preferido",
     available: "Disponible", past: "Hora pasada", schedule: "Choca con el horario", away: "Horario fuera",
-    selected: "Fecha y hora preferidas", notSelected: "Aún no elegido.",
+    selected: "Fecha y hora preferidas", notSelected: "Aún no elegido.", selectedSchedules: "Horarios elegidos", removeSchedule: "Eliminar horario", maxSchedules: "Puedes elegir hasta 10 horarios.",
     placeChoice: "Lugar", studio: "Studio Elly", studioNote: "Alquiler de 10.000 wones por sesión aparte",
     hongdae: "Sala de práctica cerca de Hongdae", hongdaeNote: "Reservada por el alumno",
     name: "Nombre (apodo)", phone: "Número de móvil", note: "Algo que quieras decirnos", optional: "opcional",
@@ -221,7 +221,8 @@ export default function PrivateLessonBooking() {
     return { year, month };
   });
   const [date, setDate] = useState("");
-  const [startTime, setStartTime] = useState("");
+  const [schedules, setSchedules] = useState([]);
+  const [scheduleError, setScheduleError] = useState("");
   const [place, setPlace] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -273,6 +274,26 @@ export default function PrivateLessonBooking() {
     requestAnimationFrame(() => countRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
+  function toggleSchedule(slot) {
+    const exists = schedules.some((item) => item.date === date && item.startTime === slot.startTime);
+    if (exists) {
+      setSchedules(schedules.filter((item) => !(item.date === date && item.startTime === slot.startTime)));
+      setScheduleError("");
+      return;
+    }
+    if (schedules.length >= 10) {
+      setScheduleError(L.maxSchedules);
+      return;
+    }
+    setScheduleError("");
+    setSchedules([...schedules, { date, startTime: slot.startTime, endTime: slot.endTime }]);
+  }
+
+  function removeSchedule(index) {
+    setSchedules(schedules.filter((_, itemIndex) => itemIndex !== index));
+    setScheduleError("");
+  }
+
   async function onSubmit(event) {
     event.preventDefault();
     if (!teacher || !name.trim() || !phone.trim() || !consent) {
@@ -285,7 +306,7 @@ export default function PrivateLessonBooking() {
       const response = await fetch("/api/private-apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ teacher, count, date, startTime, place, name: name.trim(), phone: phone.trim(), note: note.trim(), consent }),
+        body: JSON.stringify({ teacher, count, schedules, place, name: name.trim(), phone: phone.trim(), note: note.trim(), consent }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.ok !== true) {
@@ -305,7 +326,14 @@ export default function PrivateLessonBooking() {
     return (
       <section className="card private-booking">
         <p className="private-done" role="status">{L.done}</p>
-        <p className="private-selected">{[date && startTime ? `${longDate(lang, date)} ${startTime}` : "", teacher ? L.boxes[teacher] : "", count ? L.sessions(count) : ""].filter(Boolean).join(" · ")}</p>
+        <p className="private-selected">{[teacher ? L.boxes[teacher] : "", count ? L.sessions(count) : ""].filter(Boolean).join(" · ")}</p>
+        {schedules.length ? (
+          <ol className="private-schedule-list">
+            {schedules.map((item, index) => (
+              <li key={`${item.date}-${item.startTime}`}><span className="private-schedule-order">{index + 1}</span>{longDate(lang, item.date)} {item.startTime}–{item.endTime}</li>
+            ))}
+          </ol>
+        ) : null}
       </section>
     );
   }
@@ -408,7 +436,7 @@ export default function PrivateLessonBooking() {
                     disabled={past}
                     className={`private-calendar-cell${date === iso ? " is-selected" : ""}${iso === now.date ? " is-today" : ""}`}
                     aria-pressed={date === iso}
-                    onClick={() => { setDate(iso); setStartTime(""); }}
+                    onClick={() => setDate(iso)}
                   >
                     <strong>{day}</strong>
                     {dayEvents.slice(0, 2).map((item, eventIndex) => (
@@ -437,30 +465,51 @@ export default function PrivateLessonBooking() {
                 ) : <p className="private-day-empty">{L.noSchedule}</p>}
                 <p className="private-day-label">{L.pickTime} <small>{L.optional}</small></p>
                 <div className="private-time-grid">
-                  {slots.map((slot) => (
+                  {slots.map((slot) => {
+                    const order = schedules.findIndex((item) => item.date === date && item.startTime === slot.startTime);
+                    return (
                     <button
                       key={slot.startTime}
                       type="button"
-                      disabled={!slot.available}
-                      className={startTime === slot.startTime ? "is-selected" : ""}
+                      disabled={!slot.available && order < 0}
+                      className={order >= 0 ? "is-selected" : ""}
+                      aria-pressed={order >= 0}
                       title={slot.available ? L.available : L[slot.reason] || L.schedule}
-                      onClick={() => setStartTime(slot.startTime)}
+                      onClick={() => toggleSchedule(slot)}
                     >
+                      {order >= 0 ? <span className="private-slot-order">{order + 1}</span> : null}
                       <strong>{slot.startTime}–{slot.endTime}</strong>
                       <span>{slot.available ? L.available : L[slot.reason] || L.schedule}</span>
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ) : <p className="private-pick-date">{L.pickDate}</p>}
             </div>
+          </>
+            {scheduleError ? <p className="private-schedule-error" role="alert">{scheduleError}</p> : null}
+            {schedules.length ? (
+              <div className="private-schedules">
+                <p className="private-day-label">{L.selectedSchedules} ({schedules.length}/10)</p>
+                <ol className="private-schedule-list">
+                  {schedules.map((item, index) => (
+                    <li key={`${item.date}-${item.startTime}`}>
+                      <span className="private-schedule-order">{index + 1}</span>
+                      <span>{longDate(lang, item.date)} {item.startTime}–{item.endTime}</span>
+                      <button type="button" aria-label={`${index + 1}. ${L.removeSchedule}`} onClick={() => removeSchedule(index)}>×</button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
           </>
         ) : null}
 
         {teacher ? (
         <>
         <p className="private-selected">
-          {L.selected}: {date && startTime ? `${longDate(lang, date)} ${startTime}–${slots.find((slot) => slot.startTime === startTime)?.endTime || ""}` : L.notSelected}
+          {L.selected}: {schedules.length ? schedules.map((item, index) => `${index + 1}. ${longDate(lang, item.date)} ${item.startTime}–${item.endTime}`).join(" · ") : L.notSelected}
         </p>
 
         <fieldset className="apply-field">
