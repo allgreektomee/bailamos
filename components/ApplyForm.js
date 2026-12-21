@@ -51,14 +51,6 @@ const privacyConsentLabels = {
   },
 };
 
-const cartLabels = {
-  ko: { title: "담은 수업", addMore: (n) => `수업 더 담기 (${n}개 담김)`, pickBatch: "신청구분을 골라 주세요", remove: "빼기", totalPending: "신청구분을 고르면 합계가 확정돼요" },
-  en: { title: "Your classes", addMore: (n) => `Add more classes (${n} added)`, pickBatch: "Please choose an enrollment type", remove: "Remove", totalPending: "Choose enrollment types to confirm the total" },
-  zh: { title: "已选课程", addMore: (n) => `继续添加课程（已选 ${n} 门）`, pickBatch: "请选择报名类别", remove: "移除", totalPending: "选择报名类别后确认合计" },
-  ja: { title: "選んだコース", addMore: (n) => `コースを追加（${n}件）`, pickBatch: "申込区分を選んでください", remove: "外す", totalPending: "申込区分を選ぶと合計が確定します" },
-  es: { title: "Tus clases", addMore: (n) => `Añadir más clases (${n})`, pickBatch: "Elige el tipo de inscripción", remove: "Quitar", totalPending: "Elige los tipos de inscripción para confirmar el total" },
-};
-
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
 const batchKey = { "커플 신청": "applyCoupleLabel", "B.T 기수 신청": "batchTerm", 재수강: "batchRetake", "일반 신청": "batchOpen", "일반 재수강": "batchOpenRetake", "일일 참여": "batchPracticaDay", "쁘락띠까 패키지": "batchPracticaPack", "연속 패키지": "batchPracticaRenew", "일일수강 신청": "batchDay", "특강 신청": "batchSpecial" };
 const sourceKey = {
@@ -99,8 +91,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const today = seoulToday(now);
   // 기본은 '과정을 선택하세요'. 수업 상세에서 ?course=... 로 들어올 때만 그 과정이 미리 선택된다.
   const preset = applyCourseById(initialCourse) ? initialCourse : "";
-  // 장바구니형은 초중급 수업 페이지에서 들어온 신청서에만 먼저 적용한다(2026-12-22 지운 님 지시).
-  const cartMode = preset === "beginner-intermediate";
   const [course, setCourse] = useState(preset);
   // 복수신청으로 함께 고른 추가 과정들(기본 과정은 course). 중상급·인텐시브·커플 전용은 여기 들어오지 않는다.
   const [extraCourses, setExtraCourses] = useState([]);
@@ -303,25 +293,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     }
     setExtraCourses([...extraCourses, next]);
     setExtraBatches((prev) => ({ ...prev, [next]: prev[next] || defaultExtraBatch(next) }));
-  }
-
-  /** 장바구니에서 수업 하나를 뺀다. 기본 과정을 빼면 다음 수업이 기본으로 올라오고,
-   *  하나만 담겨 있었으면 선택을 비운다. */
-  function removeCourse(id) {
-    if (extraCourses.includes(id)) {
-      setExtraCourses(extraCourses.filter((item) => item !== id));
-      return;
-    }
-    if (id !== course) return;
-    if (extraCourses.length) {
-      const [promoted, ...rest] = extraCourses;
-      setExtraCourses(rest);
-      setPrimaryCourse(promoted);
-      setBatch(extraBatches[promoted] || "");
-    } else {
-      setPrimaryCourse("");
-      setBatch("");
-    }
   }
 
   // 목록이 펼쳐진 동안: 바깥을 누르거나 Escape 를 치면 닫는다.
@@ -570,26 +541,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       ? addWon(primaryAmount, ...extraRows.map((row) => row.amount))
       : "";
 
-  // 장바구니 줄: 기본 과정 + 추가 과정을 한 목록으로 보여 준다(초중급 신청서만).
-  const cartText = cartLabels[lang] || cartLabels.ko;
-  function cartPriceNote(id, rowBatch) {
-    if (!hasBatch(id)) return t("applyPriceTuition");
-    if (!rowBatch) return cartText.pickBatch;
-    const label = batchLabel(rowBatch, id);
-    if (isSpecialCourse(id)) return `${label} · ${t("applySpecialNoCohortDiscount")}`;
-    if (rowBatch === "B.T 기수 신청") return `${label} · ${t("applyPriceOff10")}`;
-    if (rowBatch === "재수강") return `${label} · ${t("applyPriceOff20")}`;
-    if (rowBatch === applyDayBatch && id === course && dayCount) return `${label} · ${t("applyDayTimes")(dayCount)}`;
-    return label;
-  }
-  const cartRows = cartMode && course
-    ? [
-        { id: course, amount: hasBatch(course) && !batch ? "" : primaryAmount, note: cartPriceNote(course, batch) },
-        ...extraRows.map((row) => ({ id: row.id, amount: row.amount, note: cartPriceNote(row.id, row.batch) })),
-      ]
-    : [];
-  const cartTotal = hasBatch(course) && !batch ? "" : extraRows.length ? multiTotal : primaryAmount;
-
   // 수업료 금액: 닉네임·이름 입력칸 위와 신청 완료 화면에서 같은 블록을 쓴다(2026-12-16 지운 님 지시).
   const priceBlock = applyPrices[course] ? (
   <>
@@ -793,9 +744,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               }}
             >
               <span className={course ? "apply-course-view" : "apply-course-view is-empty"}>
-                {cartMode && course ? (
-                  <span className="apply-course-extra">{cartText.addMore(1 + extraCourses.length)}</span>
-                ) : course ? (
+                {course ? (
                   <>
                     {courseTextView(courseParts(course))}
                     {extraCourses.map((id) => (
@@ -869,32 +818,6 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               </ul>
             ) : null}
           </div>
-          {cartRows.length ? (
-            <div className="apply-cart" aria-label={cartText.title}>
-              <p className="apply-cart-title">{cartText.title} ({cartRows.length})</p>
-              {cartRows.map((row) => {
-                const info = coursePreview(row.id);
-                const when = [info?.opening, info?.when].filter(Boolean).join(" · ");
-                return (
-                  <div key={row.id} className="apply-cart-row">
-                    <div className="apply-cart-main">
-                      <span className="apply-cart-name">{courseParts(row.id).name}</span>
-                      {when ? <span className="apply-cart-when">{when}</span> : null}
-                      <span className="apply-cart-note">{row.note}</span>
-                    </div>
-                    <div className="apply-cart-side">
-                      <b className="apply-cart-amount">{row.amount ? price(row.amount) : "—"}</b>
-                      <button type="button" className="apply-cart-remove" aria-label={`${courseParts(row.id).name} ${cartText.remove}`} onClick={() => removeCourse(row.id)}>×</button>
-                    </div>
-                  </div>
-                );
-              })}
-              <p className="apply-cart-total">
-                <span>{t("applyTotal")}</span>
-                <b>{cartTotal ? price(cartTotal) : cartText.totalPending}</b>
-              </p>
-            </div>
-          ) : null}
           {extraCourses.filter((id) => hasBatch(id)).length ? (
             <div className="apply-extra-batches">
               <p className="apply-extra-head">{t("applyMultiBatch")}</p>
