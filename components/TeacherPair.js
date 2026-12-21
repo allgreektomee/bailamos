@@ -21,9 +21,32 @@ function Block({ title, items }) {
   );
 }
 
+const kakaoCopiedNote = {
+  ko: "카톡 아이디 Toro0423이 복사됐어요. 카카오톡에서 아이디로 검색해 주세요.",
+  en: "KakaoTalk ID Toro0423 copied. Search by ID in KakaoTalk.",
+  zh: "KakaoTalk ID Toro0423 已复制。请在 KakaoTalk 中按 ID 搜索。",
+  ja: "KakaoTalk ID Toro0423 をコピーしました。KakaoTalkでID検索してください。",
+  es: "ID de KakaoTalk Toro0423 copiado. Búscalo por ID en KakaoTalk.",
+};
+
 export default function TeacherPair({ teachers, performances }) {
   const { lang, t } = useI18n();
   const [openId, setOpenId] = useState(null);
+  const [kakaoCopied, setKakaoCopied] = useState(false);
+
+  async function copyKakaoId(id) {
+    try {
+      await navigator.clipboard.writeText(id);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = id;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    setKakaoCopied(true);
+  }
   const bodyRef = useRef(null);
   const ordered = ["elly", "jiwoon"].map((id) => teachers.find((teacher) => teacher.id === id)).filter(Boolean);
 
@@ -87,14 +110,15 @@ export default function TeacherPair({ teachers, performances }) {
                 </div>
                 <div className="pair-actions name-card-actions" onClick={(event) => event.stopPropagation()}>
                   {teacher.kakao ? (
-                    <a className="pair-btn pair-btn-kakao" href={teacher.kakao} target="_blank" rel="noreferrer">
+                    <button type="button" className="pair-btn pair-btn-kakao" onClick={() => copyKakaoId(teacher.kakao)}>
                       <BrandIcon name="chat" /> {lang === "ko" ? "카톡 문의" : t("kakaoTalk")}
-                    </a>
+                    </button>
                   ) : null}
                   <a className="pair-btn pair-btn-facebook" href={teacher.facebook} target="_blank" rel="noreferrer">
                     <BrandIcon name="facebook" /> Facebook
                   </a>
                 </div>
+                {kakaoCopied && teacher.kakao ? <p className="kakao-copied-note" role="status">{kakaoCopiedNote[lang] || kakaoCopiedNote.ko}</p> : null}
                 {open ? <p className="name-card-hint">{t("fold")}</p> : null}
               </div>
               <div className="pair-body" ref={open ? bodyRef : null} hidden={!open} aria-hidden={!open}>
