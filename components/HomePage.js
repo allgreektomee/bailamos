@@ -205,11 +205,10 @@ function Stairs({ items, dateQuery, lang, today }) {
 }
 
 /** 개인레슨 란(2026-12-22 지운 님 지시): 정규 수업·특강처럼 별도 섹션으로 만든다.
- *  위치는 정규 수업 전체 보기 아래, 워크숍(특강) 위. 박스는 위아래 전체 보기와 같은
- *  직사각형 접기 모양이고 아래 화살표가 붙는다. 열면 개인레슨 상세와 문의로 갈 수 있다. */
+ *  위치는 정규 수업 전체 보기 아래, 워크숍(특강) 위. 박스는 접지 않고 누르면
+ *  개인레슨 페이지로 바로 넘어간다. 아래 화살표 대신 연한 금빛 >>> 자세히 <<<를 둔다. */
 function PrivateLessonSection({ item, dateQuery, lang }) {
   const { t } = useI18n();
-  const { openContact } = useContactDialog();
   if (!item) return null;
   const priv = localizeCourse(item, lang);
   const detailHref = `/classes/${priv.id}${dateQuery}`;
@@ -221,23 +220,12 @@ function PrivateLessonSection({ item, dateQuery, lang }) {
         <i />
       </div>
       <p className="section-lead">{t("privateClassLead")}</p>
-      <details className="apply-map catalog-fold" style={{ margin: "22px 0 0" }}>
-        <summary>
-          <span>{t("privateClassBox")}</span>
-          <i aria-hidden="true" />
-        </summary>
-        <div style={{ padding: "2px 16px 22px" }}>
-          <p className="course-lead">{priv.lead}</p>
-          <div className="course-actions">
-            <Link href={detailHref} className="course-btn course-btn-detail">
-              {t("courseDetails")}
-            </Link>
-            <button type="button" className="course-btn course-btn-apply" onClick={openContact}>
-              {t("stairAskName")}
-            </button>
-          </div>
-        </div>
-      </details>
+      <Link href={detailHref} className="private-class-box">
+        <span>{t("privateClassBox")}</span>
+        <span className="private-class-more" aria-hidden="true">
+          {`>>> ${t("privateClassMore")} <<<`}
+        </span>
+      </Link>
     </section>
   );
 }

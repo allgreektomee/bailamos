@@ -4602,6 +4602,35 @@ html[lang="ko"] .tt-hint, html[lang="ko"] .tt-sub { word-break: keep-all; }
 .catalog-fold summary i { border-right-color: #70488a; border-bottom-color: #70488a; }
 .catalog-fold[open] { background: #fdfcff; }
 .catalog-fold[open] summary { background: #f4eef9; border-bottom: 1px solid #e2d4f0; border-radius: 8px 8px 0 0; }
+/* 홈 개인레슨 박스(2026-12-22 지운 님 지시): 전체 보기 박스보다 조금 더 진하게,
+   아래 화살표 없이 연한 금빛 >>> 자세히 <<<를 두고 누르면 상세로 바로 간다. */
+.private-class-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 16px 18px;
+  border: 1.5px solid #b18fcb;
+  border-radius: 10px;
+  background: #e5d7f3;
+  color: #5d3a75;
+  font-size: calc(16px * var(--ts, 1));
+  font-weight: 800;
+  line-height: 1.45;
+  text-decoration: none;
+}
+.private-class-box:hover,
+.private-class-box:focus-visible { border-color: #9d72bd; background: #dcc9ef; }
+.private-class-box > span:first-child { min-width: 0; }
+.private-class-more {
+  flex: none;
+  color: #ad7608;
+  font-size: calc(13.5px * var(--ts, 1));
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
 .apply-map .tt { margin: 0; padding: 18px 16px 20px; }
 
 /* ── 신청 버튼 잠금 (2026-12-07 지운 님 지시) ─────────────────────────────
