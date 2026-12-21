@@ -389,7 +389,7 @@ function OpenNotice({ lang, today, dateQuery }) {
                   <b>
                     {/* ✨ 뒤에 U+FE0F(이모지 표현 선택자)를 붙여야 색이 있는 반짝이로 찍힌다 — 없으면 흑백용 ✦ 모양으로 나온다. */}
                     {featured ? <span className="open-notice-spark" aria-hidden="true">{"\u2728\uFE0F"}</span> : null}
-                    <CourseName name={course.name} />
+                    <CourseName name={lang === "ko" && course.id === "practica" ? "가이드 쁘락띠까 패키지" : course.name} />
                     {/* 모집중인 모든 줄을 '초급(4기) 모집중'처럼 읽히게 상태를 이름 뒤에 붙인다(5개 언어).
                         2026-12-08 지운 님 지시 "상단으로 올라온 개강 수업들 초급 수업 처럼 모집중 추가해줘
                         네온사인은 안해도 되" — 글자만 모든 줄에, ✨·네온 깜빡임은 초급에만. */}
