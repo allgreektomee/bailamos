@@ -4928,14 +4928,12 @@ html[lang="es"] .section-techtree .section-head h2 {
 
 /* 개인레슨 신청·달력(2026-12-22 지운 님 지시) */
 .private-booking { margin-top: 18px; }
-.private-kakao-copied { margin-top: 10px !important; color: #2e1a66; font-size: calc(13.5px * var(--ts, 1)); }
-.kakao-copied-note { margin: 8px 0 0; color: #2e1a66; font-size: calc(13px * var(--ts, 1)); font-weight: 700; line-height: 1.55; word-break: keep-all; }
 button.pair-btn { font: inherit; cursor: pointer; }
 .private-contact-box { margin-bottom: 14px; padding: 14px 16px; border: 1px solid #cdb9e2; background: var(--accent-soft); }
 .private-contact-box p { margin: 0; line-height: 1.65; word-break: keep-all; font-weight: 700; }
 .private-contact-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.private-contact-actions button { font: inherit; cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 10px 12px; border: 1px solid #f0d800; background: #fee500; color: #3c1e1e; font-weight: 800; text-align: center; text-decoration: none; word-break: keep-all; }
-.private-contact-actions button:hover, .private-contact-actions button:focus-visible { border-color: #e6c900; background: #f7dc00; }
+.private-contact-actions a { font: inherit; cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 10px 12px; border: 1px solid #f0d800; background: #fee500; color: #3c1e1e; font-weight: 800; text-align: center; text-decoration: none; word-break: keep-all; }
+.private-contact-actions a:hover, .private-contact-actions a:focus-visible { border-color: #e6c900; background: #f7dc00; }
 dl.meta.private-meta { margin-top: 0; padding: 6px 14px; border: 1px solid var(--line); background: #fbf9fc; grid-template-columns: 68px 1fr; gap: 0 10px; font-size: calc(14px * var(--ts, 1)); line-height: 1.55; }
 .private-meta dt, .private-meta dd { padding: 8px 0; border-bottom: 1px solid #ece3f4; }
 .private-meta dt:last-of-type, .private-meta dd:last-of-type { border-bottom: 0; }

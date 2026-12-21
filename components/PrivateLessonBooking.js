@@ -23,7 +23,7 @@ const boxOrder = ["together", "elly", "jiwoon"];
 
 const labels = {
   ko: {
-    contactIntro: "개인 레슨 신청 과정이 복잡 하신분은 바로 문의 하셔도 됩니다.", jiwoonKakao: "지운 카톡 문의", ellyKakao: "엘리 카톡 문의", kakaoCopied: "카톡 아이디 Toro0423이 복사됐어요. 카카오톡에서 아이디로 검색해 주세요.",
+    contactIntro: "개인 레슨 신청 과정이 복잡 하신분은 바로 문의 하셔도 됩니다.", jiwoonKakao: "지운 카톡 문의", ellyKakao: "엘리 카톡 문의",
     count: "신청 횟수", time: "시간", oneHour: "1시간", fee: "수강료",
     countBody: "엘리&지운 1회·5회·10회\n5회-3개월 이내, 10회-6개월 이내\n엘리·지운 단독 1회·10회\n10회-6개월 이내",
     feeBody: "엘리&지운\n1회 25만원\n5회 112만5천원(10% 할인)\n10회 200만원(20% 할인)\n엘리·지운 단독\n1회 15만원\n10회 135만원(10% 할인)\n대관료 별도(회당 1만원)",
@@ -61,7 +61,7 @@ const labels = {
     rentalSeparate: "대관료 별도", notChosen: "선택 안 함", chooseTeacherFirst: "선생님을 먼저 골라 주세요.", selectedTeacher: "선택됨",
   },
   en: {
-    contactIntro: "If the private-lesson application process feels complicated, feel free to contact us directly.", jiwoonKakao: "Ask Jiwoon on KakaoTalk", ellyKakao: "Ask Elly on KakaoTalk", kakaoCopied: "KakaoTalk ID Toro0423 copied. Search by ID in KakaoTalk.",
+    contactIntro: "If the private-lesson application process feels complicated, feel free to contact us directly.", jiwoonKakao: "Ask Jiwoon on KakaoTalk", ellyKakao: "Ask Elly on KakaoTalk",
     count: "Sessions", time: "Duration", oneHour: "1 hour", fee: "Fee",
     countBody: "Elly & Jiwoon: 1, 5, 10 sessions\n5 sessions-within 3 months, 10 sessions-within 6 months\nElly or Jiwoon alone: 1, 10 sessions\n10 sessions-within 6 months",
     feeBody: "Elly & Jiwoon\n1 session: 250,000 won\n5 sessions: 1,125,000 won (10% off)\n10 sessions: 2,000,000 won (20% off)\nElly or Jiwoon alone\n1 session: 150,000 won\n10 sessions: 1,350,000 won (10% off)\nRental extra: 10,000 won/session",
@@ -95,7 +95,7 @@ const labels = {
     rentalSeparate: "Studio rental extra", notChosen: "Not chosen", chooseTeacherFirst: "Please choose a teacher first.", selectedTeacher: "Selected",
   },
   zh: {
-    contactIntro: "如果私教申请流程太复杂，可以直接咨询我们。", jiwoonKakao: "Jiwoon KakaoTalk 咨询", ellyKakao: "Elly KakaoTalk 咨询", kakaoCopied: "KakaoTalk ID Toro0423 已复制。请在 KakaoTalk 中按 ID 搜索。",
+    contactIntro: "如果私教申请流程太复杂，可以直接咨询我们。", jiwoonKakao: "Jiwoon KakaoTalk 咨询", ellyKakao: "Elly KakaoTalk 咨询",
     count: "申请次数", time: "时间", oneHour: "1小时", fee: "学费",
     countBody: "Elly & Jiwoon：1次·5次·10次\n5次-3个月内，10次-6个月内\nElly 或 Jiwoon 单独：1次·10次\n10次-6个月内",
     feeBody: "Elly & Jiwoon\n1次 25万韩元\n5次 112.5万韩元（9折）\n10次 200万韩元（8折）\nElly 或 Jiwoon 单独\n1次 15万韩元\n10次 135万韩元（9折）\n场地费另计（每次1万韩元）",
@@ -129,7 +129,7 @@ const labels = {
     rentalSeparate: "场地费另计", notChosen: "未选择", chooseTeacherFirst: "请先选择老师。", selectedTeacher: "已选择",
   },
   ja: {
-    contactIntro: "個人レッスンの申込手続きが複雑に感じる方は、直接お問い合わせいただいても構いません。", jiwoonKakao: "Jiwoon KakaoTalkで相談", ellyKakao: "Elly KakaoTalkで相談", kakaoCopied: "KakaoTalk ID Toro0423 をコピーしました。KakaoTalkでID検索してください。",
+    contactIntro: "個人レッスンの申込手続きが複雑に感じる方は、直接お問い合わせいただいても構いません。", jiwoonKakao: "Jiwoon KakaoTalkで相談", ellyKakao: "Elly KakaoTalkで相談",
     count: "申込回数", time: "時間", oneHour: "1時間", fee: "受講料",
     countBody: "Elly & Jiwoon：1回·5回·10回\n5回-3か月以内、10回-6か月以内\nElly・Jiwoon 単独：1回·10回\n10回-6か月以内",
     feeBody: "Elly & Jiwoon\n1回 25万ウォン\n5回 112.5万ウォン（10%割引）\n10回 200万ウォン（20%割引）\nElly・Jiwoon 単独\n1回 15万ウォン\n10回 135万ウォン（10%割引）\n会場費別途（1回1万ウォン）",
@@ -163,7 +163,7 @@ const labels = {
     rentalSeparate: "会場費別途", notChosen: "未選択", chooseTeacherFirst: "まず先生を選んでください。", selectedTeacher: "選択中",
   },
   es: {
-    contactIntro: "Si el proceso de inscripción a la clase particular te resulta complicado, puedes consultarnos directamente.", jiwoonKakao: "Consultar a Jiwoon por KakaoTalk", ellyKakao: "Consultar a Elly por KakaoTalk", kakaoCopied: "ID de KakaoTalk Toro0423 copiado. Búscalo por ID en KakaoTalk.",
+    contactIntro: "Si el proceso de inscripción a la clase particular te resulta complicado, puedes consultarnos directamente.", jiwoonKakao: "Consultar a Jiwoon por KakaoTalk", ellyKakao: "Consultar a Elly por KakaoTalk",
     count: "Sesiones", time: "Duración", oneHour: "1 hora", fee: "Precio",
     countBody: "Elly y Jiwoon: 1, 5, 10 sesiones\n5 sesiones-en 3 meses, 10 sesiones-en 6 meses\nElly o Jiwoon en solitario: 1, 10 sesiones\n10 sesiones-en 6 meses",
     feeBody: "Elly y Jiwoon\n1 sesión: 250.000 wones\n5 sesiones: 1.125.000 wones (10% dto.)\n10 sesiones: 2.000.000 wones (20% dto.)\nElly o Jiwoon en solitario\n1 sesión: 150.000 wones\n10 sesiones: 1.350.000 wones (10% dto.)\nAlquiler aparte: 10.000 wones/sesión",
@@ -211,7 +211,7 @@ export default function PrivateLessonBooking() {
   const { lang } = useI18n();
   const { openContact } = useContactDialog();
   const L = labels[lang] || labels.ko;
-  const kakaoId = teachers.find((teacher) => teacher.id === "jiwoon")?.kakao;
+  const kakaoHref = teachers.find((teacher) => teacher.id === "jiwoon")?.kakao;
   const [now] = useState(() => seoulNow());
   const [teacher, setTeacher] = useState("");
   const [count, setCount] = useState("");
@@ -223,7 +223,6 @@ export default function PrivateLessonBooking() {
   const [date, setDate] = useState("");
   const [schedules, setSchedules] = useState([]);
   const [scheduleError, setScheduleError] = useState("");
-  const [kakaoCopied, setKakaoCopied] = useState(false);
   const [place, setPlace] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -275,19 +274,6 @@ export default function PrivateLessonBooking() {
     requestAnimationFrame(() => countRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
-  async function copyKakaoId() {
-    try {
-      await navigator.clipboard.writeText(kakaoId);
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = kakaoId;
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      area.remove();
-    }
-    setKakaoCopied(true);
-  }
 
   function toggleSchedule(slot) {
     const exists = schedules.some((item) => item.date === date && item.startTime === slot.startTime);
@@ -358,10 +344,9 @@ export default function PrivateLessonBooking() {
       <div className="private-contact-box">
         <p>{L.contactIntro}</p>
         <div className="private-contact-actions">
-          <button type="button" onClick={copyKakaoId}>{L.jiwoonKakao}</button>
-          <button type="button" onClick={copyKakaoId}>{L.ellyKakao}</button>
+          <a href={kakaoHref}>{L.jiwoonKakao}</a>
+          <a href={kakaoHref}>{L.ellyKakao}</a>
         </div>
-        {kakaoCopied ? <p className="private-kakao-copied" role="status">{L.kakaoCopied}</p> : null}
       </div>
       <dl className="meta private-meta">
         <dt>{L.count}</dt><dd>{L.countBody}</dd>
