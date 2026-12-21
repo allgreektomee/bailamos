@@ -16,6 +16,7 @@ import {
   seoulNow,
 } from "@/lib/privateLesson";
 import { trackEvent } from "@/lib/analytics";
+import { teachers } from "@/lib/teachers";
 
 const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", ja: "ja-JP", es: "es-ES" };
 const DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
@@ -23,6 +24,7 @@ const boxOrder = ["together", "elly", "jiwoon"];
 
 const labels = {
   ko: {
+    contactIntro: "개인 레슨 신청 과정이 복잡 하신분은 바로 문의 하셔도 됩니다.", jiwoonKakao: "지운 카톡 문의", ellyKakao: "엘리 카톡 문의",
     count: "신청 횟수", time: "시간", oneHour: "1시간", fee: "수강료",
     countBody: "엘리&지운 1회 · 5회(3개월 이내) · 10회(6개월 이내) / 엘리·지운 단독 1회 · 10회(6개월 이내)",
     feeBody: "엘리&지운 1회 25만원 · 5회 112만5천원(10% 할인) · 10회 200만원\n엘리·지운 단독 1회 15만원 · 10회 135만원(10% 할인)\n대관료 별도(1회 1만원 · 5회 5만원 · 10회 10만원)",
@@ -60,6 +62,7 @@ const labels = {
     rentalSeparate: "대관료 별도", notChosen: "선택 안 함", chooseTeacherFirst: "선생님을 먼저 골라 주세요.",
   },
   en: {
+    contactIntro: "If the private-lesson application process feels complicated, feel free to contact us directly.", jiwoonKakao: "Ask Jiwoon on KakaoTalk", ellyKakao: "Ask Elly on KakaoTalk",
     count: "Sessions", time: "Duration", oneHour: "1 hour", fee: "Fee",
     countBody: "Elly & Jiwoon: 1, 5 (within 3 months), or 10 sessions (within 6 months) / Elly or Jiwoon alone: 1 or 10 sessions (within 6 months)",
     feeBody: "Elly & Jiwoon: 1 session 250,000 won · 5 sessions 1,125,000 won (10% off) · 10 sessions 2,000,000 won\nElly or Jiwoon alone: 1 session 150,000 won · 10 sessions 1,350,000 won (10% off)\nStudio rental extra (1 session 10,000 won · 5 sessions 50,000 won · 10 sessions 100,000 won)",
@@ -93,6 +96,7 @@ const labels = {
     rentalSeparate: "Studio rental extra", notChosen: "Not chosen", chooseTeacherFirst: "Please choose a teacher first.",
   },
   zh: {
+    contactIntro: "如果私教申请流程太复杂，可以直接咨询我们。", jiwoonKakao: "Jiwoon KakaoTalk 咨询", ellyKakao: "Elly KakaoTalk 咨询",
     count: "申请次数", time: "时间", oneHour: "1小时", fee: "学费",
     countBody: "Elly & Jiwoon：1次 · 5次（3个月内）· 10次（6个月内）/ Elly 或 Jiwoon 单独：1次 · 10次（6个月内）",
     feeBody: "Elly & Jiwoon：1次25万韩元 · 5次112.5万韩元（9折）· 10次200万韩元\nElly 或 Jiwoon 单独：1次15万韩元 · 10次135万韩元（9折）\n场地费另计（1次1万韩元 · 5次5万韩元 · 10次10万韩元）",
@@ -126,6 +130,7 @@ const labels = {
     rentalSeparate: "场地费另计", notChosen: "未选择", chooseTeacherFirst: "请先选择老师。",
   },
   ja: {
+    contactIntro: "個人レッスンの申込手続きが複雑に感じる方は、直接お問い合わせいただいても構いません。", jiwoonKakao: "Jiwoon KakaoTalkで相談", ellyKakao: "Elly KakaoTalkで相談",
     count: "申込回数", time: "時間", oneHour: "1時間", fee: "受講料",
     countBody: "Elly & Jiwoon：1回 · 5回（3か月以内）· 10回（6か月以内）/ Elly・Jiwoon 単独：1回 · 10回（6か月以内）",
     feeBody: "Elly & Jiwoon：1回25万ウォン · 5回112.5万ウォン（10%割引）· 10回200万ウォン\nElly・Jiwoon 単独：1回15万ウォン · 10回135万ウォン（10%割引）\n会場費別途（1回1万ウォン · 5回5万ウォン · 10回10万ウォン）",
@@ -159,6 +164,7 @@ const labels = {
     rentalSeparate: "会場費別途", notChosen: "未選択", chooseTeacherFirst: "まず先生を選んでください。",
   },
   es: {
+    contactIntro: "Si el proceso de inscripción a la clase particular te resulta complicado, puedes consultarnos directamente.", jiwoonKakao: "Consultar a Jiwoon por KakaoTalk", ellyKakao: "Consultar a Elly por KakaoTalk",
     count: "Sesiones", time: "Duración", oneHour: "1 hora", fee: "Precio",
     countBody: "Elly y Jiwoon: 1, 5 (en 3 meses) o 10 sesiones (en 6 meses) / Elly o Jiwoon en solitario: 1 o 10 sesiones (en 6 meses)",
     feeBody: "Elly y Jiwoon: 1 sesión 250.000 wones · 5 sesiones 1.125.000 wones (10% de descuento) · 10 sesiones 2.000.000 wones\nElly o Jiwoon en solitario: 1 sesión 150.000 wones · 10 sesiones 1.350.000 wones (10% de descuento)\nAlquiler aparte (1 sesión 10.000 wones · 5 sesiones 50.000 wones · 10 sesiones 100.000 wones)",
@@ -206,6 +212,7 @@ export default function PrivateLessonBooking() {
   const { lang } = useI18n();
   const { openContact } = useContactDialog();
   const L = labels[lang] || labels.ko;
+  const kakaoHref = teachers.find((teacher) => teacher.id === "jiwoon")?.kakao;
   const [now] = useState(() => seoulNow());
   const [teacher, setTeacher] = useState("");
   const [count, setCount] = useState("");
@@ -308,6 +315,13 @@ export default function PrivateLessonBooking() {
 
   return (
     <section className="card private-booking">
+      <div className="private-contact-box">
+        <p>{L.contactIntro}</p>
+        <div className="private-contact-actions">
+          <a href={kakaoHref} target="_blank" rel="noreferrer">{L.jiwoonKakao}</a>
+          <a href={kakaoHref} target="_blank" rel="noreferrer">{L.ellyKakao}</a>
+        </div>
+      </div>
       <dl className="meta private-meta">
         <dt>{L.count}</dt><dd>{L.countBody}</dd>
         <dt>{L.time}</dt><dd>{L.oneHour}</dd>
