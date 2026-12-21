@@ -4699,7 +4699,7 @@ html[lang="es"] .section-techtree .section-head h2 {
 /* 복수신청(2026-12-16): 드롭박스 위 작은 안내, 추가 과정 신청구분, 과정별 금액 줄 */
 .apply-multi-note { margin: 0 0 1px; font-size: calc(12px * var(--ts, 1)); color: var(--muted); line-height: 1.45; word-break: keep-all; text-align: center; }
 .apply-multi-note strong { color: var(--accent); font-weight: 800; }
-.apply-multi-note-line { display: block; margin-top: 1px; font-size: calc(9.5px * var(--ts, 1)); line-height: 1.25; }
+.apply-multi-note .apply-multi-note-line { display: block; margin-top: 1px; font-size: calc(8px * var(--ts, 1)); line-height: 1.2; }
 .apply-field .apply-course-box .apply-course-extra { display: inline; margin: 0; font-size: calc(13px * var(--ts, 1)); font-weight: 700; color: var(--accent); }
 .apply-extra-batches { margin-top: 12px; }
 .apply-extra-head { margin: 0 0 8px; font-size: calc(13px * var(--ts, 1)); font-weight: 700; color: var(--muted); }

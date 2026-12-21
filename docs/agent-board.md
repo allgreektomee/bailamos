@@ -1440,3 +1440,8 @@
 - 지운 님 지시: 마지막 줄 글자 크기를 설명글보다 작게 하고 아래 박스에 최대한 가깝게 붙인다.
 - 수정: `app/globals.css` `.apply-multi-note-line` 10.5px→9.5px(설명글 12px보다 작게), 줄 간격 1.25. `.apply-multi-note` 아래 여백 6px→1px로 줄여 마지막 줄이 드롭박스에 붙게 했다.
 - 실제 신청 제출 테스트 안 함.
+
+### 2026-12-22 02:07 · SISI (신청서 복수신청 마지막 줄 눈에 띄게 축소)
+- 지운 님 지적: 마지막 줄이 설명글보다 작은 크기로 보이지 않는다.
+- 수정: `app/globals.css` `.apply-multi-note-line` 9.5px→8px로 줄여 설명글 12px와 차이가 실제 화면에서 눈에 띄게 했다. 선택자도 `.apply-multi-note .apply-multi-note-line`으로 구체화했다.
+- 실제 신청 제출 테스트 안 함.
