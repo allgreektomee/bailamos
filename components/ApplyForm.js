@@ -584,11 +584,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   }
   const cartRows = cartMode && course
     ? [
-        { id: course, amount: primaryAmount, note: cartPriceNote(course, batch) },
+        { id: course, amount: hasBatch(course) && !batch ? "" : primaryAmount, note: cartPriceNote(course, batch) },
         ...extraRows.map((row) => ({ id: row.id, amount: row.amount, note: cartPriceNote(row.id, row.batch) })),
       ]
     : [];
-  const cartTotal = extraRows.length ? multiTotal : primaryAmount;
+  const cartTotal = hasBatch(course) && !batch ? "" : extraRows.length ? multiTotal : primaryAmount;
 
   // 수업료 금액: 닉네임·이름 입력칸 위와 신청 완료 화면에서 같은 블록을 쓴다(2026-12-16 지운 님 지시).
   const priceBlock = applyPrices[course] ? (
