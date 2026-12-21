@@ -204,58 +204,41 @@ function Stairs({ items, dateQuery, lang, today }) {
   );
 }
 
-/** 개인레슨 박스(2026-12-22 지운 님 지시): 정규 수업 전체 보기 접기 안에 있던 박스를
- *  접기 바로 아래, 워크숍(특강) 섹션 바로 위로 꺼냈다. 내용·링크·크기는 그대로 두고
- *  위치만 옮겼다. 모바일은 stair-solo 알약, PC 는 course-card-private 카드로 보인다. */
-function PrivateLessonBox({ item, dateQuery, lang }) {
+/** 개인레슨 란(2026-12-22 지운 님 지시): 정규 수업·특강처럼 별도 섹션으로 만든다.
+ *  위치는 정규 수업 전체 보기 아래, 워크숍(특강) 위. 박스는 위아래 전체 보기와 같은
+ *  직사각형 접기 모양이고 아래 화살표가 붙는다. 열면 개인레슨 상세와 문의로 갈 수 있다. */
+function PrivateLessonSection({ item, dateQuery, lang }) {
   const { t } = useI18n();
+  const { openContact } = useContactDialog();
   if (!item) return null;
   const priv = localizeCourse(item, lang);
   const detailHref = `/classes/${priv.id}${dateQuery}`;
   return (
-    <>
-      <div className="stairs" style={{ marginBottom: 0 }}>
-        <Link href={detailHref} className="stair stair-solo">
-          <span className="stair-solo-text">
-            <span className="stair-name">
-              <span className="private-tag" aria-hidden="true">
-                1:1
-              </span>
-              {priv.name}
-            </span>
-            <span className="stair-sub">{priv.lead}</span>
-          </span>
-          <span className="stair-ask">{t("stairAskName")} ›</span>
-        </Link>
+    <section className="section" id="private">
+      <div className="section-head">
+        <p>Private class</p>
+        <h2>{t("privateClassTitle")}</h2>
+        <i />
       </div>
-      <ul className="course-grid course-grid-3">
-        <li className="course-private-item">
-          <Link href={detailHref} className="course-card course-card-private">
-            <div className="course-visual">
-              <span className="private-badge" aria-hidden="true">
-                1:1
-              </span>
-              {priv.image ? (
-                <img src={priv.image} alt={photoAlt(priv.image, lang, priv.name)} style={{ objectPosition: priv.imagePosition || "center" }} />
-              ) : (
-                <span className="course-mark">{priv.name}</span>
-              )}
-            </div>
-            <div className="course-text">
-              <p className="course-kicker">
-                <span className="course-no">07</span>
-                <span className="course-kind"> · {t("regular")}</span>
-              </p>
-              <p className="course-name">
-                <RegularCardName course={priv} />
-              </p>
-              <p className="course-lead">{priv.lead}</p>
-            </div>
-            <span className="private-ask">{t("stairAskName")} ›</span>
-          </Link>
-        </li>
-      </ul>
-    </>
+      <p className="section-lead">{t("privateClassLead")}</p>
+      <details className="apply-map catalog-fold" style={{ margin: "22px 0 0" }}>
+        <summary>
+          <span>{t("privateClassBox")}</span>
+          <i aria-hidden="true" />
+        </summary>
+        <div style={{ padding: "2px 16px 22px" }}>
+          <p className="course-lead">{priv.lead}</p>
+          <div className="course-actions">
+            <Link href={detailHref} className="course-btn course-btn-detail">
+              {t("courseDetails")}
+            </Link>
+            <button type="button" className="course-btn course-btn-apply" onClick={openContact}>
+              {t("stairAskName")}
+            </button>
+          </div>
+        </div>
+      </details>
+    </section>
   );
 }
 
@@ -689,8 +672,9 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
         <CatalogFold label={(catalogFoldLabels[lang] || catalogFoldLabels.ko)[0]} count={regularFold.length}>
           <CourseList items={regularFold} kicker={t("regular")} dateQuery={dateQuery} lang={lang} columns={3} cover={{ src: "/teachers/couple.jpg?v=2", position: "center 28%" }} today={today} />
         </CatalogFold>
-        <PrivateLessonBox item={privateLesson} dateQuery={dateQuery} lang={lang} />
       </section>
+
+      <PrivateLessonSection item={privateLesson} dateQuery={dateQuery} lang={lang} />
 
       <section className="section" id="specials">
         <div className="section-head">
