@@ -36,8 +36,8 @@ export async function POST(request) {
   const name = clip(body.name, 80);
   const phone = clip(body.phone, 30);
   const note = clip(body.note, 2000);
-  // 이름·휴대폰·개인정보 동의만 필수. 선생님·횟수·날짜·시간·장소는 선택이다.
-  const teacherInvalid = Boolean(body.teacher) && !teacher;
+  // 선생님·이름·휴대폰·개인정보 동의는 필수. 횟수·날짜·시간·장소는 선택이다.
+  const teacherInvalid = !teacher;
   const countInvalid = count !== "" && (!privateCounts.includes(count) || (teacher && !privatePlan(teacher.id, count)));
   const dateInvalid = Boolean(date) && !/^\d{4}-\d{2}-\d{2}$/.test(date);
   const timeInvalid = Boolean(startTime) && minutesOf(startTime) == null;
