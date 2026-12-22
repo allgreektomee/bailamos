@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useContactDialog } from "@/components/ContactDialog";
 import { useI18n } from "@/components/Language";
 import { lastCalendarMonthFor, monthEvents, monthIndex } from "@/lib/calendar";
@@ -40,7 +40,7 @@ const labels = {
     wednesdayLimit: "수요일은 18:00 시작이 마지막입니다. 매월 첫째 수요일은 밤 12시까지 가능하고, 19:00부터는 본인 대관으로만 신청할 수 있습니다.", ownRentalOnly: "본인 대관만", ownRentalNote: "첫째 수요일 19:00부터는 본인 대관으로만 신청할 수 있어 스튜디오 엘리는 고를 수 없습니다.",
     groupSchedule: "그룹 수업 일정", noSchedule: "그룹 수업 일정이 없습니다.",
     pickDate: "날짜를 누르면 선택할 수 있는 시간이 나옵니다. 시간은 최대 10개까지 복수로 고를 수 있습니다.", pickTime: "희망 시간",
-    available: "신청 가능", past: "지난 시간", schedule: "일정과 겹침", away: "해외 일정", wednesday: "수요일 18:00 마지막",
+    available: "신청 가능", past: "지난 시간", schedule: "일정과 겹침", away: "해외 일정", wednesday: "수요일 18:00 마지막", booked: "이미 신청됨",
     selected: "희망 일시", notSelected: "아직 고르지 않았습니다.", selectedSchedules: "고른 일정", removeSchedule: "일정 지우기", maxSchedules: "일정은 최대 10개까지 고를 수 있습니다.",
     placeChoice: "장소 선택", studio: "스튜디오 엘리", studioNote: "대관료 1회 1만원 별도",
     hongdae: "홍대 인근 연습실", hongdaeNote: "수강생이 직접 예약",
@@ -80,7 +80,7 @@ const labels = {
     wednesdayLimit: "On Wednesdays, the last lesson starts at 18:00. On the first Wednesday of each month, lessons run until midnight, and from 19:00 only with your own rental.", ownRentalOnly: "Own rental only", ownRentalNote: "From 19:00 on the first Wednesday, only your own rental is available, so Studio Elly cannot be selected.",
     groupSchedule: "Group class schedule", noSchedule: "No group class is scheduled.",
     pickDate: "Tap a date to see available times. You can choose up to 10 times.", pickTime: "Preferred time",
-    available: "Available", past: "Past time", schedule: "Conflicts with schedule", away: "Away schedule", wednesday: "Wed last start 18:00",
+    available: "Available", past: "Past time", schedule: "Conflicts with schedule", away: "Away schedule", wednesday: "Wed last start 18:00", booked: "Already booked",
     selected: "Preferred date and time", notSelected: "Not selected yet.", selectedSchedules: "Selected schedules", removeSchedule: "Remove schedule", maxSchedules: "You can choose up to 10 schedules.",
     placeChoice: "Place", studio: "Studio Elly", studioNote: "10,000 won rental per session extra",
     hongdae: "Practice room near Hongdae", hongdaeNote: "Booked by the student",
@@ -116,7 +116,7 @@ const labels = {
     wednesdayLimit: "周三最后一节18:00开始。每月第一个周三可至午夜，19:00起仅限自行预订场地。", ownRentalOnly: "仅限自行预订", ownRentalNote: "每月第一个周三19:00起仅限自行预订场地，不能选择Studio Elly。",
     groupSchedule: "团体课日程", noSchedule: "没有团体课日程。",
     pickDate: "点击日期即可查看可选择的时间。最多可选择10个时间。", pickTime: "希望时间",
-    available: "可申请", past: "已过时间", schedule: "与日程冲突", away: "海外日程", wednesday: "周三最后18:00",
+    available: "可申请", past: "已过时间", schedule: "与日程冲突", away: "海外日程", wednesday: "周三最后18:00", booked: "已被申请",
     selected: "希望日期和时间", notSelected: "尚未选择。", selectedSchedules: "已选日程", removeSchedule: "删除日程", maxSchedules: "最多可选择10个日程。",
     placeChoice: "选择地点", studio: "Studio Elly", studioNote: "每次场地费1万韩元另计",
     hongdae: "弘大附近练习室", hongdaeNote: "由学员自行预订",
@@ -152,7 +152,7 @@ const labels = {
     wednesdayLimit: "水曜日は18:00開始が最後です。毎月第1水曜日は24時まで可能で、19:00からはご自身での会場予約のみです。", ownRentalOnly: "自己予約のみ", ownRentalNote: "第1水曜日19:00からは自己予約のみのため、Studio Ellyは選べません。",
     groupSchedule: "グループ授業の日程", noSchedule: "グループ授業の日程はありません。",
     pickDate: "日付を押すと選べる時間が表示されます。時間は最大10個まで選べます。", pickTime: "希望時間",
-    available: "申込可能", past: "過ぎた時間", schedule: "日程と重なります", away: "海外日程", wednesday: "水曜最後18:00",
+    available: "申込可能", past: "過ぎた時間", schedule: "日程と重なります", away: "海外日程", wednesday: "水曜最後18:00", booked: "申込済み",
     selected: "希望日時", notSelected: "まだ選んでいません。", selectedSchedules: "選んだ日程", removeSchedule: "日程を削除", maxSchedules: "日程は最大10個まで選べます。",
     placeChoice: "場所", studio: "Studio Elly", studioNote: "会場費1回1万ウォン別途",
     hongdae: "弘大近くの練習室", hongdaeNote: "受講生が予約",
@@ -188,7 +188,7 @@ const labels = {
     wednesdayLimit: "Los miércoles la última clase empieza a las 18:00. El primer miércoles de cada mes hay clases hasta medianoche, y desde las 19:00 solo con alquiler propio.", ownRentalOnly: "Solo alquiler propio", ownRentalNote: "Desde las 19:00 del primer miércoles solo se puede con alquiler propio, por lo que Studio Elly no está disponible.",
     groupSchedule: "Horario de clases grupales", noSchedule: "No hay clase grupal programada.",
     pickDate: "Toca una fecha para ver los horarios disponibles. Puedes elegir hasta 10 horarios.", pickTime: "Horario preferido",
-    available: "Disponible", past: "Hora pasada", schedule: "Choca con el horario", away: "Horario fuera", wednesday: "Mié última 18:00",
+    available: "Disponible", past: "Hora pasada", schedule: "Choca con el horario", away: "Horario fuera", wednesday: "Mié última 18:00", booked: "Ya reservado",
     selected: "Fecha y hora preferidas", notSelected: "Aún no elegido.", selectedSchedules: "Horarios elegidos", removeSchedule: "Eliminar horario", maxSchedules: "Puedes elegir hasta 10 horarios.",
     placeChoice: "Lugar", studio: "Studio Elly", studioNote: "Alquiler de 10.000 wones por sesión aparte",
     hongdae: "Sala de práctica cerca de Hongdae", hongdaeNote: "Reservada por el alumno",
@@ -251,8 +251,18 @@ export default function PrivateLessonBooking() {
   const [note, setNote] = useState("");
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState("idle");
+  const [booked, setBooked] = useState([]);
   const [error, setError] = useState("");
   const countRef = useRef(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/private-booked")
+      .then((response) => response.json())
+      .then((data) => { if (alive && data?.ok && Array.isArray(data.booked)) setBooked(data.booked); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   const amounts = teacher && count ? privateAmounts(teacher, count, place) : null;
   const countOptions = privateCountsForTeacher(teacher);
@@ -268,7 +278,7 @@ export default function PrivateLessonBooking() {
     return map;
   }, [monthCursor]);
   const selectedEvents = date ? privateBlockingEvents(date) : [];
-  const slots = date ? privateTimeSlots(date, now) : [];
+  const slots = date ? privateTimeSlots(date, now, booked, teacher) : [];
   const needsOwnRental = schedules.some((item) => item.ownRentalOnly);
   const firstMonth = monthIndex(Number(now.date.slice(0, 4)), Number(now.date.slice(5, 7)));
   const cursorIndex = monthIndex(monthCursor.year, monthCursor.month);

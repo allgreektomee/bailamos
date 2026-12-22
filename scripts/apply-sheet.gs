@@ -19,6 +19,31 @@ function doGet(e) {
   if (e && e.parameter && String(e.parameter.privatePing || "") === "1") {
     return json_({ ok: true, private: true });
   }
+  // 이미 신청된 개인레슨 시간만 돌려준다(달력 비활성화용, 개인정보 없음).
+  if (e && e.parameter && String(e.parameter.privateBooked || "") === "1") {
+    const values = privateSheet_().getDataRange().getValues();
+    const booked = [];
+    for (let index = 1; index < values.length; index += 1) {
+      const row = values[index];
+      const status = cell_(row[1]);
+      if (status === "취소") continue;
+      const dates = dateCell_(row[4]).split("\n");
+      const starts = timeCell_(row[5]).split("\n");
+      const ends = timeCell_(row[6]).split("\n");
+      for (let slot = 0; slot < dates.length; slot += 1) {
+        const date = dates[slot].trim().slice(0, 10);
+        const startTime = (starts[slot] || "").trim().slice(0, 5);
+        if (!date || !startTime) continue;
+        booked.push({
+          teacher: cell_(row[2]),
+          date: date,
+          startTime: startTime,
+          endTime: (ends[slot] || "").trim().slice(0, 5),
+        });
+      }
+    }
+    return json_({ ok: true, private: true, booked: booked });
+  }
   const key = e && e.parameter ? String(e.parameter.key || "") : "";
   const expected = PropertiesService.getScriptProperties().getProperty("READ_KEY");
   if (!expected || key !== expected) {
@@ -31,6 +56,20 @@ function doGet(e) {
     rows.push(record_(values[index]));
   }
   return json_({ ok: true, rows: rows });
+}
+
+function dateCell_(value) {
+  if (Object.prototype.toString.call(value) === "[object Date]") {
+    return Utilities.formatDate(value, "Asia/Seoul", "yyyy-MM-dd");
+  }
+  return value == null ? "" : String(value);
+}
+
+function timeCell_(value) {
+  if (Object.prototype.toString.call(value) === "[object Date]") {
+    return Utilities.formatDate(value, "Asia/Seoul", "HH:mm");
+  }
+  return value == null ? "" : String(value);
 }
 
 function record_(row) {

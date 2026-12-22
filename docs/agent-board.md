@@ -1647,3 +1647,8 @@
 ### 2026-12-22 18:23 · SISI (인텐시브 상단 목록 제외·신청 비활성화)
 - 지운 님 지시: 홈페이지 상단 개강 수업 목록에서 인텐시브를 내리고 신청 버튼을 비활성화한다.
 - 수정: `lib/apply.js`에 INTENSIVE_APPLY_CLOSED=true를 둬 applyWindow가 인텐시브 신청을 닫는다. 상단 개강 목록(noticeCourses)은 신청 열린 과정만 올리므로 인텐시브가 빠지고, 상세·신청서·서버 신청도 같은 함수로 막힌다. 다시 열 때는 이 값을 false로 바꾼다.
+
+### 2026-12-22 19:00 · SISI (개인레슨 신청된 시간 비활성화)
+- 지운 님 지시: 개인레슨 달력에서 이미 신청된 시간과 겹치는 시간은 신청 불가로 비활성화한다.
+- 수정: `lib/privateLesson.js` isBookedSlot 추가(지운 신청은 지운·엘리&지운, 엘리 신청은 엘리·엘리&지운, 함께 신청은 모두 차단). `components/PrivateLessonBooking.js`가 /api/private-booked로 신청된 시간을 받아 겹치는 칸을 '이미 신청됨'으로 비활성화(5개 언어). `app/api/private-apply/route.js`도 서버에서 겹침을 거부한다. 신청된 시간은 Apps Script 웹 앱 privateBooked 응답(선생님·날짜·시간만, 개인정보 없음)에서 읽는다.
+- Apps Script(`scripts/apply-sheet.gs`)에 privateBooked 처리를 추가했으니 웹 앱 새 버전 배포가 필요하다. 배포 전에는 신청된 시간이 비어 있어 기존처럼 동작한다.

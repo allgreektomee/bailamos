@@ -1,4 +1,6 @@
+import { fetchPrivateBooked } from "@/lib/privateBooked";
 import {
+  isBookedSlot,
   isOwnRentalOnlySlot,
   isPrivateSlotAvailable,
   minutesOf,
@@ -90,6 +92,10 @@ export async function POST(request) {
   };
 
   try {
+    const booked = schedules.length ? await fetchPrivateBooked() : [];
+    if (schedules.some((item) => isBookedSlot(item.date, item.startTime, booked, teacher?.id))) {
+      return Response.json({ ok: false, error: "booked" }, { status: 409 });
+    }
     if (!(await supportsPrivateSheet(url))) {
       return Response.json({ ok: false, error: "sheet_unconfigured" }, { status: 503 });
     }
