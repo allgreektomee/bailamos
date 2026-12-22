@@ -372,9 +372,19 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     const weeks = fromDuration ? Number(fromDuration[1]) : source?.weeks?.length || (source?.groups ? 24 : source?.sessions?.length || 0);
     const row = applyPrices[id];
     const total = id === "practica" ? row?.pack : row?.open || row?.once || "";
+    // 쁘락띠까는 1회 가격도 함께 보여 준다(2026-12-22 지운 님 지시): '1회 1만4천원 · 12주 13만원'.
+    if (id === "practica" && row?.day && total) {
+      const onceLabel = { ko: "1회", en: "1 session", zh: "单次", ja: "1回", es: "1 sesión" };
+      const weeksPart = weeks ? `${(weeksLabel[lang] || weeksLabel.ko)(weeks)} ` : "";
+      return `${onceLabel[lang] || onceLabel.ko} ${price(row.day)} · ${weeksPart}${price(total)}`;
+    }
     const parts = [];
     if (weeks) parts.push((weeksLabel[lang] || weeksLabel.ko)(weeks));
-    if (total && !/^0+만원$/.test(total)) parts.push(price(total));
+    if (total && !/^0+만원$/.test(total)) {
+      // 대회 준비반 금액은 커플 기준임을 드러낸다(2026-12-22 지운 님 지시): '56만원(커플)'.
+      const coupleLabel = { ko: "(커플)", en: " (per couple)", zh: "（双人）", ja: "（カップル）", es: " (por pareja)" };
+      parts.push(id === "competition" ? `${price(total)}${coupleLabel[lang] || coupleLabel.ko}` : price(total));
+    }
     else if (row) parts.push(feeTbd[lang] || feeTbd.ko);
     return parts.join(" · ");
   }
