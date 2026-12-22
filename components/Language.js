@@ -13,6 +13,17 @@ export function LanguageProvider({ children }) {
   const [lang, setLangState] = useState("ko");
 
   useEffect(() => {
+    // 주소에 ?lang=zh 처럼 언어가 붙어 오면 그 언어로 열고 저장한다.
+    // 레드노트 프로필처럼 특정 언어 주소로 바로 안내할 때 쓴다.
+    const fromUrl = new URLSearchParams(window.location.search)
+      .get("lang")
+      ?.toLowerCase()
+      .split("-")[0];
+    if (LANGS.some((item) => item.id === fromUrl)) {
+      setLangState(fromUrl);
+      window.localStorage.setItem("bailamos-lang", fromUrl);
+      return;
+    }
     const saved = window.localStorage.getItem("bailamos-lang");
     if (LANGS.some((item) => item.id === saved)) setLangState(saved);
   }, []);
