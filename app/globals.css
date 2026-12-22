@@ -2969,6 +2969,7 @@ fieldset.apply-field { display: block; }
 }
 .apply-preview .course-kicker { margin-top: 20px; }
 .apply-preview .course-name { margin-top: 10px; }
+.apply-preview .course-when { word-break: keep-all; }
 .apply-preview .course-opening,
 .apply-preview .course-when,
 .apply-preview .course-lead { margin-top: 10px; }
