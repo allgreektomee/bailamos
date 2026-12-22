@@ -375,8 +375,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     // 쁘락띠까는 1회 가격도 함께 보여 준다(2026-12-22 지운 님 지시): '1회 1만4천원 · 12주 13만원'.
     if (id === "practica" && row?.day && total) {
       const onceLabel = { ko: "1회", en: "1 session", zh: "单次", ja: "1回", es: "1 sesión" };
-      const weeksPart = weeks ? `${(weeksLabel[lang] || weeksLabel.ko)(weeks)} ` : "";
-      return `${onceLabel[lang] || onceLabel.ko} ${price(row.day)} · ${weeksPart}${price(total)}`;
+      const weeksPart = weeks ? `${(weeksLabel[lang] || weeksLabel.ko)(weeks)}\u00A0` : "";
+      return `${onceLabel[lang] || onceLabel.ko}\u00A0${price(row.day)} · ${weeksPart}${price(total)}`;
     }
     const parts = [];
     if (weeks) parts.push((weeksLabel[lang] || weeksLabel.ko)(weeks));
@@ -775,7 +775,10 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               </p>
               {preview.opening ? <p className="course-opening">{preview.opening}</p> : null}
               {preview.when ? <p className="course-when">{preview.when}</p> : null}
-              <p className="course-lead">{preview.lead}</p>
+              {/* 한 줄 설명 자리에는 상세 페이지 버튼을 둔다(2026-12-22 지운 님 지시). 고른 수업의 상세로 연결한다. */}
+              <Link className="apply-detail-btn" href={`/classes/${course}`}>
+                {{ ko: "상세 페이지 확인하기", en: "View class details", zh: "查看课程详情", ja: "詳細ページを見る", es: "Ver detalles de la clase" }[lang] || "상세 페이지 확인하기"}
+              </Link>
             </div>
           ) : null}
           {/* 신청과정: 네이티브 <select> 대신 커스텀 드롭다운. 박스를 누르면 바로 아래로 흰 카드형 목록(role="listbox")이 펼쳐진다.
