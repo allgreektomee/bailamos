@@ -1,4 +1,5 @@
 import {
+  isOwnRentalOnlySlot,
   isPrivateSlotAvailable,
   minutesOf,
   privateAmounts,
@@ -56,7 +57,8 @@ export async function POST(request) {
     !/^\d{4}-\d{2}-\d{2}$/.test(item.date) ||
     minutesOf(item.startTime) == null ||
     !isPrivateSlotAvailable(item.date, item.startTime, seoulNow()));
-  const placeInvalid = Boolean(place) && !privatePlaces.includes(place);
+  const placeInvalid = (Boolean(place) && !privatePlaces.includes(place)) ||
+    (schedules.some((item) => isOwnRentalOnlySlot(item.date, item.startTime)) && place !== "hongdae");
   if (
     teacherInvalid ||
     countInvalid ||

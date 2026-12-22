@@ -37,7 +37,7 @@ const labels = {
     perSession: (price) => `1회 ${price}`, calendar: "희망 날짜 선택", prevMonth: "이전 달", nextMonth: "다음 달",
     beforeNoon: "오후 12시 이전과 오전 12시 이후 시간을 원하실때는 문의 바랍니다.",
     calendarConsult: "아래 일정은 상담 후 결정 하셔도 됩니다.",
-    wednesdayLimit: "수요일은 18:00 시작이 마지막입니다.",
+    wednesdayLimit: "수요일은 18:00 시작이 마지막입니다. 매월 첫째 수요일은 밤 12시까지 가능하고, 19:00부터는 본인 대관으로만 신청할 수 있습니다.", ownRentalOnly: "본인 대관만", ownRentalNote: "첫째 수요일 19:00부터는 본인 대관으로만 신청할 수 있어 스튜디오 엘리는 고를 수 없습니다.",
     groupSchedule: "그룹 수업 일정", noSchedule: "그룹 수업 일정이 없습니다.",
     pickDate: "날짜를 누르면 선택할 수 있는 시간이 나옵니다. 시간은 최대 10개까지 복수로 고를 수 있습니다.", pickTime: "희망 시간",
     available: "신청 가능", past: "지난 시간", schedule: "일정과 겹침", away: "해외 일정", wednesday: "수요일 18:00 마지막",
@@ -77,7 +77,7 @@ const labels = {
     perSession: (price) => `${price} per session`, calendar: "Choose a date", prevMonth: "Previous month", nextMonth: "Next month",
     beforeNoon: "Please contact us if you would like a time before noon or after midnight.",
     calendarConsult: "You may also decide on the schedule below after a consultation.",
-    wednesdayLimit: "On Wednesdays, the last lesson starts at 18:00.",
+    wednesdayLimit: "On Wednesdays, the last lesson starts at 18:00. On the first Wednesday of each month, lessons run until midnight, and from 19:00 only with your own rental.", ownRentalOnly: "Own rental only", ownRentalNote: "From 19:00 on the first Wednesday, only your own rental is available, so Studio Elly cannot be selected.",
     groupSchedule: "Group class schedule", noSchedule: "No group class is scheduled.",
     pickDate: "Tap a date to see available times. You can choose up to 10 times.", pickTime: "Preferred time",
     available: "Available", past: "Past time", schedule: "Conflicts with schedule", away: "Away schedule", wednesday: "Wed last start 18:00",
@@ -113,7 +113,7 @@ const labels = {
     perSession: (price) => `每次 ${price}`, calendar: "选择希望日期", prevMonth: "上个月", nextMonth: "下个月",
     beforeNoon: "如希望在中午12点之前或午夜12点之后上课，请咨询我们。",
     calendarConsult: "下面的日程也可以在咨询后决定。",
-    wednesdayLimit: "周三最后一节18:00开始。",
+    wednesdayLimit: "周三最后一节18:00开始。每月第一个周三可至午夜，19:00起仅限自行预订场地。", ownRentalOnly: "仅限自行预订", ownRentalNote: "每月第一个周三19:00起仅限自行预订场地，不能选择Studio Elly。",
     groupSchedule: "团体课日程", noSchedule: "没有团体课日程。",
     pickDate: "点击日期即可查看可选择的时间。最多可选择10个时间。", pickTime: "希望时间",
     available: "可申请", past: "已过时间", schedule: "与日程冲突", away: "海外日程", wednesday: "周三最后18:00",
@@ -149,7 +149,7 @@ const labels = {
     perSession: (price) => `1回 ${price}`, calendar: "希望日を選ぶ", prevMonth: "前の月", nextMonth: "次の月",
     beforeNoon: "12時より前、または午前0時以降をご希望の場合はお問い合わせください。",
     calendarConsult: "下記の日程は相談後に決めていただいても構いません。",
-    wednesdayLimit: "水曜日は18:00開始が最後です。",
+    wednesdayLimit: "水曜日は18:00開始が最後です。毎月第1水曜日は24時まで可能で、19:00からはご自身での会場予約のみです。", ownRentalOnly: "自己予約のみ", ownRentalNote: "第1水曜日19:00からは自己予約のみのため、Studio Ellyは選べません。",
     groupSchedule: "グループ授業の日程", noSchedule: "グループ授業の日程はありません。",
     pickDate: "日付を押すと選べる時間が表示されます。時間は最大10個まで選べます。", pickTime: "希望時間",
     available: "申込可能", past: "過ぎた時間", schedule: "日程と重なります", away: "海外日程", wednesday: "水曜最後18:00",
@@ -185,7 +185,7 @@ const labels = {
     perSession: (price) => `${price} por sesión`, calendar: "Elige una fecha", prevMonth: "Mes anterior", nextMonth: "Mes siguiente",
     beforeNoon: "Consúltanos si quieres un horario antes de las 12:00 o después de medianoche.",
     calendarConsult: "También puedes decidir el horario siguiente después de una consulta.",
-    wednesdayLimit: "Los miércoles la última clase empieza a las 18:00.",
+    wednesdayLimit: "Los miércoles la última clase empieza a las 18:00. El primer miércoles de cada mes hay clases hasta medianoche, y desde las 19:00 solo con alquiler propio.", ownRentalOnly: "Solo alquiler propio", ownRentalNote: "Desde las 19:00 del primer miércoles solo se puede con alquiler propio, por lo que Studio Elly no está disponible.",
     groupSchedule: "Horario de clases grupales", noSchedule: "No hay clase grupal programada.",
     pickDate: "Toca una fecha para ver los horarios disponibles. Puedes elegir hasta 10 horarios.", pickTime: "Horario preferido",
     available: "Disponible", past: "Hora pasada", schedule: "Choca con el horario", away: "Horario fuera", wednesday: "Mié última 18:00",
@@ -269,6 +269,7 @@ export default function PrivateLessonBooking() {
   }, [monthCursor]);
   const selectedEvents = date ? privateBlockingEvents(date) : [];
   const slots = date ? privateTimeSlots(date, now) : [];
+  const needsOwnRental = schedules.some((item) => item.ownRentalOnly);
   const firstMonth = monthIndex(Number(now.date.slice(0, 4)), Number(now.date.slice(5, 7)));
   const cursorIndex = monthIndex(monthCursor.year, monthCursor.month);
   const lastMonth = lastCalendarMonthFor(now.date);
@@ -309,7 +310,8 @@ export default function PrivateLessonBooking() {
       return;
     }
     setScheduleError("");
-    setSchedules([...schedules, { date, startTime: slot.startTime, endTime: slot.endTime }]);
+    setSchedules([...schedules, { date, startTime: slot.startTime, endTime: slot.endTime, ownRentalOnly: Boolean(slot.ownRentalOnly) }]);
+    if (slot.ownRentalOnly) setPlace("hongdae");
   }
 
   function removeSchedule(index) {
@@ -502,7 +504,7 @@ export default function PrivateLessonBooking() {
                     >
                       {order >= 0 ? <span className="private-slot-order">{order + 1}</span> : null}
                       <strong>{slot.startTime}–{slot.endTime}</strong>
-                      <span>{slot.available ? L.available : L[slot.reason] || L.schedule}</span>
+                      <span>{slot.available ? (slot.ownRentalOnly ? L.ownRentalOnly : L.available) : L[slot.reason] || L.schedule}</span>
                     </button>
                     );
                   })}
@@ -537,19 +539,20 @@ export default function PrivateLessonBooking() {
         <fieldset className="apply-field">
           <legend>{L.placeChoice} <small>{L.optional}</small></legend>
           <div className="apply-choices private-place-choices">
-            <label className={place === "studio" ? "apply-choice is-on" : "apply-choice"}>
-              <input type="radio" name="privatePlace" value="studio" checked={place === "studio"} onChange={() => setPlace("studio")} />
+            <label className={needsOwnRental ? "apply-choice is-locked" : place === "studio" ? "apply-choice is-on" : "apply-choice"}>
+              <input type="radio" name="privatePlace" value="studio" checked={place === "studio"} disabled={needsOwnRental} onChange={() => setPlace("studio")} />
               <span>{L.studio}<small>{L.studioNote}</small></span>
             </label>
             <label className={place === "hongdae" ? "apply-choice is-on" : "apply-choice"}>
               <input type="radio" name="privatePlace" value="hongdae" checked={place === "hongdae"} onChange={() => setPlace("hongdae")} />
               <span>{L.hongdae}<small>{L.hongdaeNote}</small></span>
             </label>
-            <label className={place === "" ? "apply-choice is-on" : "apply-choice"}>
-              <input type="radio" name="privatePlace" value="" checked={place === ""} onChange={() => setPlace("")} />
+            <label className={needsOwnRental ? "apply-choice is-locked" : place === "" ? "apply-choice is-on" : "apply-choice"}>
+              <input type="radio" name="privatePlace" value="" checked={place === ""} disabled={needsOwnRental} onChange={() => setPlace("")} />
               <span>{L.notChosen}</span>
             </label>
           </div>
+          {needsOwnRental ? <p className="private-schedule-error" role="note">{L.ownRentalNote}</p> : null}
         </fieldset>
         </>
         ) : null}
