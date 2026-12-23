@@ -89,6 +89,7 @@ export default function PwaInstallPage() {
           </>
         )}
         <p className="pwa-install-note">{words.note}</p>
+        <Link className="pwa-install-home" href="/member-demo">수강생 앱 시험판 둘러보기</Link>
         <Link className="pwa-install-home" href="/">{words.home}</Link>
       </section>
     </main>
