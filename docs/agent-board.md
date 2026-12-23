@@ -1652,3 +1652,9 @@
 - 지운 님 지시: 개인레슨 달력에서 이미 신청된 시간과 겹치는 시간은 신청 불가로 비활성화한다.
 - 수정: `lib/privateLesson.js` isBookedSlot 추가(지운 신청은 지운·엘리&지운, 엘리 신청은 엘리·엘리&지운, 함께 신청은 모두 차단). `components/PrivateLessonBooking.js`가 /api/private-booked로 신청된 시간을 받아 겹치는 칸을 '이미 신청됨'으로 비활성화(5개 언어). `app/api/private-apply/route.js`도 서버에서 겹침을 거부한다. 신청된 시간은 Apps Script 웹 앱 privateBooked 응답(선생님·날짜·시간만, 개인정보 없음)에서 읽는다.
 - Apps Script(`scripts/apply-sheet.gs`)에 privateBooked 처리를 추가했으니 웹 앱 새 버전 배포가 필요하다. 배포 전에는 신청된 시간이 비어 있어 기존처럼 동작한다.
+
+### 2026-12-23 16:53 · Dot (홈 화면 설치형 PWA)
+- 지운 님이 홈 화면에 설치하는 앱(PWA)을 먼저 제작하는 방향을 선택하셨다. 기존 웹사이트를 그대로 사용하며 앱스토어 출시는 별도 단계.
+- 흰 바탕 기존 브랜드 로고를 사용한 192/512 및 maskable 아이콘, Apple 터치 아이콘, standalone manifest, 모바일 메뉴의 앱 설치 안내(/install, 5개 언어), 수업 일정/신청/명랑만화 바로가기를 추가.
+- 서비스 워커는 정적 오프라인 안내만 저장하고 수업 신청·출석부/API·관리자·개인 신청 또는 POST는 가로채거나 저장하지 않는다. 새 알림/외부 발송은 추가하지 않았다.
+- 전체 Next.js 빌드와 PWA 단위 테스트 2개 통과. 기존 cohort-lifecycle 테스트 1개는 변경하지 않은 기존 과정 데이터 판정에서 실패한다. 실제 신청 제출은 하지 않음.

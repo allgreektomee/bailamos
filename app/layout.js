@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/components/Language";
 import { ContactProvider } from "@/components/ContactDialog";
 import SiteNav from "@/components/SiteNav";
+import { PwaProvider } from "@/components/PwaInstall";
 import CampaignAttribution from "@/components/CampaignAttribution";
 import { SITE_DESCRIPTION, SITE_TITLE, danceSchoolLd, graphJson, webSiteLd } from "@/lib/seo";
 import "./globals.css";
@@ -29,7 +30,7 @@ export const metadata = {
   // 파비콘은 흰 바탕 로고(2026-12-16 지운 님 지시 — 보라 배경은 옛 로고).
   icons: {
     icon: { url: "/icon.png?v=20261219", type: "image/png", sizes: "192x192" },
-    apple: { url: "/icon.png?v=20261219", type: "image/png", sizes: "192x192" },
+    apple: { url: "/pwa/apple-touch-icon.png", type: "image/png", sizes: "180x180" },
   },
   openGraph: {
     type: "website",
@@ -88,15 +89,17 @@ gtag('config', '${GA_MEASUREMENT_ID}');`}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd }} />
         <CampaignAttribution />
         <LanguageProvider>
-          <ContactProvider>
-            <header className="topbar">
-              <a className="logo" href="/" aria-label="BAILAMOS TANGO">
-                <img src="/wordmark-color.png" alt="BAILAMOS TANGO" />
-              </a>
-              <SiteNav />
-            </header>
-            {children}
-          </ContactProvider>
+          <PwaProvider>
+            <ContactProvider>
+              <header className="topbar">
+                <a className="logo" href="/" aria-label="BAILAMOS TANGO">
+                  <img src="/wordmark-color.png" alt="BAILAMOS TANGO" />
+                </a>
+                <SiteNav />
+              </header>
+              {children}
+            </ContactProvider>
+          </PwaProvider>
         </LanguageProvider>
         {/* Vercel Web Analytics — Vercel 프로젝트에서 Analytics 를 켜면 그때부터 집계된다(2026-12-10). */}
         <Analytics />
