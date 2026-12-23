@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { openOnPhone } from "@/components/ContactLinks";
 import { useContactDialog } from "@/components/ContactDialog";
 import { LangSwitch, useI18n } from "@/components/Language";
+import { PwaNavLink } from "@/components/PwaInstall";
 
 export default function SiteNav() {
   const { t } = useI18n();
@@ -64,6 +65,7 @@ export default function SiteNav() {
           ),
         )}
         <a className="nav-comics-mobile" href="/comics" onClick={() => setOpen(false)}>{t("navComics")}</a>
+        <PwaNavLink onClick={() => setOpen(false)} />
         <LangSwitch variant="menu" />
         <TextSize />
       </nav>
