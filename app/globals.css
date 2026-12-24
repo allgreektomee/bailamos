@@ -488,6 +488,8 @@ code { background: #eee7df; padding: 1px 5px; border-radius: 4px; }
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
   }
   .topbar nav a,
   .topbar nav .nav-contact {
@@ -4791,6 +4793,60 @@ html[lang="es"] .section-techtree .section-head h2 {
   .topbar nav.open a.nav-comics-mobile {
     display: flex; grid-column: 1 / -1;
     color: var(--accent); background: var(--accent-soft);
+  }
+}
+
+/* 홈 바로가기: 모바일 메뉴에서만 보인다. */
+.nav-home { display: none; }
+@media (max-width: 799px) {
+  .topbar nav.open .nav-home {
+    display: block;
+    grid-column: 1 / -1;
+  }
+  .nav-home-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .nav-home-btn img {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #fff;
+    object-fit: contain;
+  }
+  .nav-home-btn span { display: flex; flex-direction: column; gap: 2px; }
+  .nav-home-btn b { font-size: calc(15px * var(--ts, 1)); font-weight: 700; color: var(--accent); }
+  .nav-home-btn em { font-style: normal; font-size: calc(12.5px * var(--ts, 1)); color: var(--muted); }
+  .nav-home-btn:disabled { opacity: 0.72; cursor: default; }
+  .nav-home-guide {
+    margin: 8px 2px 0;
+    color: var(--ink);
+    font-size: calc(13.5px * var(--ts, 1));
+    line-height: 1.55;
+  }
+  .nav-home-ios p { margin: 0 0 4px; }
+  .nav-home-ios p:last-child { margin-bottom: 0; }
+  .nav-home-share {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-home-share-icon {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    color: #007aff;
   }
 }
 .comic-home { --comic-paper: #fff8eb; }

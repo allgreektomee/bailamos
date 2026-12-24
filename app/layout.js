@@ -31,6 +31,11 @@ export const metadata = {
     icon: { url: "/icon.png?v=20261219", type: "image/png", sizes: "192x192" },
     apple: { url: "/icon.png?v=20261219", type: "image/png", sizes: "192x192" },
   },
+  appleWebApp: {
+    capable: true,
+    title: "BAILAMOS",
+    statusBarStyle: "default",
+  },
   openGraph: {
     type: "website",
     url: "/",

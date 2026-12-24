@@ -66,6 +66,7 @@ export default function SiteNav() {
         <a className="nav-comics-mobile" href="/comics" onClick={() => setOpen(false)}>{t("navComics")}</a>
         <LangSwitch variant="menu" />
         <TextSize />
+        <HomeShortcut />
       </nav>
       <LangSwitch />
       <button
@@ -80,6 +81,91 @@ export default function SiteNav() {
       </button>
     </div>
   );
+}
+
+/** 모바일 메뉴에서 홈 화면 바로가기를 추가한다.
+ *  안드로이드는 설치 창만 띄우고, 아이폰은 공유 버튼과 홈 화면 추가 안내를 보여 준다. */
+function HomeShortcut() {
+  const { t } = useI18n();
+  const [promptEvent, setPromptEvent] = useState(null);
+  const [guide, setGuide] = useState(false);
+  const [inApp, setInApp] = useState(false);
+  const [installed, setInstalled] = useState(false);
+
+  useEffect(() => {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    setInstalled(standalone);
+    function onPrompt(event) {
+      event.preventDefault();
+      setPromptEvent(event);
+    }
+    function onInstalled() {
+      setInstalled(true);
+      setPromptEvent(null);
+      setGuide(false);
+    }
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  async function add() {
+    if (installed) return;
+    if (promptEvent) {
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      setPromptEvent(null);
+      if (choice.outcome === "accepted") setInstalled(true);
+      return;
+    }
+    if (!isIos()) return;
+    setInApp(isInAppBrowser());
+    setGuide(true);
+  }
+
+  return (
+    <div className="nav-home">
+      <button type="button" className="nav-home-btn" onClick={add} disabled={installed}>
+        <img src="/icon.png?v=20261219" alt="" width="36" height="36" />
+        <span>
+          <b>{installed ? t("homeShortcutDone") : t("homeShortcut")}</b>
+          <em>{t("homeShortcutHint")}</em>
+        </span>
+      </button>
+      {guide ? (
+        <div className="nav-home-guide nav-home-ios">
+          <p className="nav-home-share">
+            <SafariShareIcon />
+            <span>{inApp ? t("homeShortcutIosOpen") : t("homeShortcutIosStep1")}</span>
+          </p>
+          <p>{t("homeShortcutIosStep2")}</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function SafariShareIcon() {
+  return (
+    <svg className="nav-home-share-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3.2v10.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M8.4 6.6 12 3.1l3.6 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M7.2 10.2v8.2h9.6v-8.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function isIos() {
+  const ua = window.navigator.userAgent;
+  if (/iphone|ipad|ipod/i.test(ua)) return true;
+  return window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1;
+}
+
+function isInAppBrowser() {
+  return /KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\/|DaumApps|MicroMessenger/i.test(window.navigator.userAgent);
 }
 
 function TextSize() {
