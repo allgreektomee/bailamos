@@ -4829,25 +4829,89 @@ html[lang="es"] .section-techtree .section-head h2 {
   .nav-home-btn b { font-size: calc(15px * var(--ts, 1)); font-weight: 700; color: var(--accent); }
   .nav-home-btn em { font-style: normal; font-size: calc(12.5px * var(--ts, 1)); color: var(--muted); }
   .nav-home-btn:disabled { opacity: 0.72; cursor: default; }
-  .nav-home-guide {
-    margin: 8px 2px 0;
-    color: var(--ink);
-    font-size: calc(13.5px * var(--ts, 1));
-    line-height: 1.55;
-  }
-  .nav-home-ios p { margin: 0 0 4px; }
-  .nav-home-ios p:last-child { margin-bottom: 0; }
-  .nav-home-share {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .nav-home-share-icon {
-    flex: 0 0 auto;
-    width: 22px;
-    height: 22px;
-    color: #007aff;
-  }
+}
+.nav-home-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(35, 31, 29, 0.42);
+}
+.nav-home-pop-card {
+  position: relative;
+  width: min(100%, 390px);
+  padding: 22px 18px 16px;
+  border-radius: 20px 20px 16px 16px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(35, 31, 29, 0.18);
+  text-align: center;
+}
+.nav-home-pop-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nav-home-pop-card img {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+.nav-home-pop-card b {
+  display: block;
+  margin: 10px 0 12px;
+  color: var(--accent);
+  font-size: calc(17px * var(--ts, 1));
+}
+.nav-home-pop-card p {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: calc(15px * var(--ts, 1));
+  line-height: 1.5;
+  text-align: left;
+}
+.nav-home-pop-card .nav-home-latest {
+  margin-top: 10px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.nav-home-share {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.nav-home-icons {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+.nav-home-share-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  color: #007aff;
+}
+.nav-home-pop-ok {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 .comic-home { --comic-paper: #fff8eb; }
 .comic-series, .comic-reader { --comic-paper: #fff8eb; max-width: 760px; }

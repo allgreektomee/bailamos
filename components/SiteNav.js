@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { openOnPhone } from "@/components/ContactLinks";
 import { useContactDialog } from "@/components/ContactDialog";
 import { LangSwitch, useI18n } from "@/components/Language";
@@ -112,6 +113,20 @@ function HomeShortcut() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!guide) return;
+    function onKey(event) {
+      if (event.key === "Escape") setGuide(false);
+    }
+    document.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [guide]);
+
   async function add() {
     if (installed) return;
     if (promptEvent) {
@@ -135,16 +150,81 @@ function HomeShortcut() {
           <em>{t("homeShortcutHint")}</em>
         </span>
       </button>
-      {guide ? (
-        <div className="nav-home-guide nav-home-ios">
-          <p className="nav-home-share">
-            <SafariShareIcon />
-            <span>{inApp ? t("homeShortcutIosOpen") : t("homeShortcutIosStep1")}</span>
-          </p>
-          <p>{t("homeShortcutIosStep2")}</p>
-        </div>
+      {guide ? createPortal(
+        <div className="nav-home-pop" onClick={() => setGuide(false)}>
+          <div
+            className="nav-home-pop-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="nav-home-pop-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button type="button" className="nav-home-pop-close" aria-label={t("close")} onClick={() => setGuide(false)}>
+              ×
+            </button>
+            <img src="/icon.png?v=20261219" alt="" width="48" height="48" />
+            <b id="nav-home-pop-title">{t("homeShortcut")}</b>
+            {inApp ? <p>{t("homeShortcutIosOpen")}</p> : null}
+            <p className="nav-home-share">
+              <SafariShareIcon />
+              <span>{t("homeShortcutIosStep1")}</span>
+            </p>
+            <p className="nav-home-share">
+              <SafariAddIcon />
+              <span>{t("homeShortcutIosStep2")}</span>
+            </p>
+            <p className="nav-home-latest">{t("homeShortcutIosLatest")}</p>
+            <p className="nav-home-share">
+              <SafariMenuIcon />
+              <span>{t("homeShortcutIosLatest1")}</span>
+            </p>
+            <p className="nav-home-share">
+              <SafariShareIcon />
+              <span>{t("homeShortcutIosLatest2")}</span>
+            </p>
+            <p className="nav-home-share">
+              <span className="nav-home-icons">
+                <SafariMoreIcon />
+                <SafariAddIcon />
+              </span>
+              <span>{t("homeShortcutIosLatest3")}</span>
+            </p>
+            <button type="button" className="nav-home-pop-ok" onClick={() => setGuide(false)}>
+              {t("close")}
+            </button>
+          </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
+  );
+}
+
+function SafariMenuIcon() {
+  return (
+    <svg className="nav-home-share-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function SafariMoreIcon() {
+  return (
+    <svg className="nav-home-share-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="8.4" cy="12" r="1.15" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.15" fill="currentColor" />
+      <circle cx="15.6" cy="12" r="1.15" fill="currentColor" />
+    </svg>
+  );
+}
+
+function SafariAddIcon() {
+  return (
+    <svg className="nav-home-share-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4.4" y="4.4" width="15.2" height="15.2" rx="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 8.2v7.6M8.2 12h7.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
   );
 }
 
