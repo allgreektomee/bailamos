@@ -1,5 +1,14 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { decodePublicAssets } from "./scripts/decode-public-assets.mjs";
+
+// public/ 아래 .b64 텍스트로 올린 영상 등 바이너리를 빌드 시작 때 복원한다.
+// (GitHub 커넥터가 UTF-8 텍스트만 push할 수 있어 만든 길, 2026-12-25)
+try {
+  decodePublicAssets(path.dirname(fileURLToPath(import.meta.url)));
+} catch {
+  // 복원 실패가 빌드 전체를 막지 않게 둔다. build 스크립트에서도 한 번 더 돈다.
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

@@ -1652,3 +1652,11 @@
 - 지운 님 지시: 개인레슨 달력에서 이미 신청된 시간과 겹치는 시간은 신청 불가로 비활성화한다.
 - 수정: `lib/privateLesson.js` isBookedSlot 추가(지운 신청은 지운·엘리&지운, 엘리 신청은 엘리·엘리&지운, 함께 신청은 모두 차단). `components/PrivateLessonBooking.js`가 /api/private-booked로 신청된 시간을 받아 겹치는 칸을 '이미 신청됨'으로 비활성화(5개 언어). `app/api/private-apply/route.js`도 서버에서 겹침을 거부한다. 신청된 시간은 Apps Script 웹 앱 privateBooked 응답(선생님·날짜·시간만, 개인정보 없음)에서 읽는다.
 - Apps Script(`scripts/apply-sheet.gs`)에 privateBooked 처리를 추가했으니 웹 앱 새 버전 배포가 필요하다. 배포 전에는 신청된 시간이 비어 있어 기존처럼 동작한다.
+
+### 2026-12-25 01:08 · SISI (인무땅의 밤 2026-12-23 영상 추가)
+- 지운 님 지시: 인무땅 페이지 '인무땅의 밤 보기'에 2026-12-23 촬영 편집 영상을 추가하고, 날짜별로 영상 만들어진 날들만 정리해 올린다.
+- 수정: `lib/inmudangGallery.js` 맨 앞에 2026-12-23 항목(영상 1, 사진 없음, 제목 5개 언어) 추가. 기존 2026-11-25 항목(유튜브 영상 1·사진 5)은 그대로다. 날짜별 구조와 날짜 칩은 기존 그대로 쓴다.
+- 수정: `components/InmuGallery.js`가 유튜브 임베드와 함께 `src` mp4 영상도 재생한다. 사진 없는 날짜는 `is-video-only`로 영상만 전체 너비로 보여 준다.
+- 수정: `app/globals.css`에 `.is-video-only`(1열), `.inmu-video-frame.is-wide`(16:9), video 요소 스타일 추가. 기존 9:16 유튜브 프레임은 그대로다.
+- 영상 파일: `public/videos/inmudang-2026-12-23.mp4`(1280×720, 63.6초, 약 7.5MB로 압축)와 포스터 `public/videos/inmudang-2026-12-23.jpg`.
+- 바이너리 업로드 길 (2026-12-25): GitHub 커넥터 push가 UTF-8 텍스트만 받아 mp4·jpg가 거부됐다. 영상·포스터를 `public/videos/*.b64`(base64 텍스트)로 올리고, `scripts/decode-public-assets.mjs`가 빌드 시작 때(`package.json` build/dev와 `next.config.mjs` 로드 시) 원래 바이너리로 복원하게 했다. 다음 영상도 같은 방식으로 `.b64`로 올리면 된다.

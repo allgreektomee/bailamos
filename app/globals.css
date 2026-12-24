@@ -2604,6 +2604,7 @@ a.inquire-btn { text-decoration: none; }
 .inmu-day-video { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .inmu-day-body .inmu-photo-grid { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .inmu-day-body.is-photos-only { grid-template-columns: minmax(0, 1fr); }
+.inmu-day-body.is-video-only { grid-template-columns: minmax(0, 1fr); }
 .inmu-day-body.is-photos-only .inmu-photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* 영상 설명과 운영시간·장소는 영상 아래 한 줄로 깔아 카드 오른쪽 빈칸을 남기지 않는다. */
 .inmu-day-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin: 16px 0 0; padding-top: 12px; border-top: 1px dashed rgba(126, 17, 25, 0.14); }
@@ -2623,7 +2624,8 @@ a.inquire-btn { text-decoration: none; }
 .inmu-video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 300px)); justify-content: start; gap: 16px; }
 .inmu-video-card { margin: 0; padding: 8px; border: 1px solid rgba(200, 160, 82, 0.35); background: linear-gradient(150deg, #5a1115, #28070a); }
 .inmu-video-frame { aspect-ratio: 9 / 16; background: #1d0507; }
-.inmu-video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.inmu-video-frame.is-wide { aspect-ratio: 16 / 9; }
+.inmu-video-frame iframe, .inmu-video-frame video { display: block; width: 100%; height: 100%; border: 0; }
 .inmu-photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
 .inmu-photo { position: relative; display: block; width: 100%; padding: 0; border: 1px solid rgba(126, 17, 25, 0.18); background: #2a0b0d; cursor: zoom-in; overflow: hidden; }
 .inmu-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.45s ease; }
@@ -5178,3 +5180,4 @@ dl.meta.private-meta { margin-top: 0; padding: 6px 14px; border: 1px solid var(-
 .private-meta-head { font-weight: 800; }
 .private-meta-head.is-together { color: #6d28a8; }
 .private-meta-head.is-solo { color: #0f766e; }
+

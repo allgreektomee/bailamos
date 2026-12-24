@@ -99,20 +99,39 @@ export default function InmuGallery() {
                     <p className="inmu-day-count">{galleryCounts(entry, t)}</p>
                   </header>
 
-                  <div className={`inmu-day-body${entry.videos?.length ? "" : " is-photos-only"}`}>
+                  <div
+                    className={`inmu-day-body${
+                      entry.videos?.length && !entry.photos?.length
+                        ? " is-video-only"
+                        : entry.videos?.length
+                          ? ""
+                          : " is-photos-only"
+                    }`}
+                  >
                     {entry.videos?.length ? (
                       <div className="inmu-day-video">
                         {entry.videos.map((item) => (
                           <figure key={item.id} className="inmu-video-card">
-                            <div className="inmu-video-frame">
-                              <iframe
-                                src={`https://www.youtube.com/embed/${item.youtube}`}
-                                title={entry.title?.[lang] || t("inmuGalleryTitle")}
-                                loading="lazy"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                referrerPolicy="strict-origin-when-cross-origin"
-                                allowFullScreen
-                              />
+                            <div className={`inmu-video-frame${item.src ? " is-wide" : ""}`}>
+                              {item.src ? (
+                                <video
+                                  src={item.src}
+                                  poster={item.poster}
+                                  controls
+                                  playsInline
+                                  preload="metadata"
+                                  aria-label={entry.title?.[lang] || t("inmuGalleryTitle")}
+                                />
+                              ) : (
+                                <iframe
+                                  src={`https://www.youtube.com/embed/${item.youtube}`}
+                                  title={entry.title?.[lang] || t("inmuGalleryTitle")}
+                                  loading="lazy"
+                                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                  referrerPolicy="strict-origin-when-cross-origin"
+                                  allowFullScreen
+                                />
+                              )}
                             </div>
                           </figure>
                         ))}
@@ -230,3 +249,4 @@ export default function InmuGallery() {
     </article>
   );
 }
+
