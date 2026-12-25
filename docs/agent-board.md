@@ -1660,3 +1660,8 @@
 - 수정: `app/globals.css`에 `.is-video-only`(1열), `.inmu-video-frame.is-wide`(16:9), video 요소 스타일 추가. 기존 9:16 유튜브 프레임은 그대로다.
 - 영상 파일: `public/videos/inmudang-2026-12-23.mp4`(1280×720, 63.6초, 약 7.5MB로 압축)와 포스터 `public/videos/inmudang-2026-12-23.jpg`.
 - 바이너리 업로드 길 (2026-12-25): GitHub 커넥터 push가 UTF-8 텍스트만 받아 mp4·jpg가 거부됐다. 영상·포스터를 `public/videos/*.b64`(base64 텍스트)로 올리고, `scripts/decode-public-assets.mjs`가 빌드 시작 때(`package.json` build/dev와 `next.config.mjs` 로드 시) 원래 바이너리로 복원하게 했다. 다음 영상도 같은 방식으로 `.b64`로 올리면 된다.
+
+### 2026-12-26 01:14 · SISI (상세페이지 '다음 개강 수업 안내' 문구)
+- 지운 님 지시: 상세페이지 전체에서 '다음 수업 미리보기' 문구를 '다음 개강 수업 안내'로 변경한다. 지금 하는 수업인지 이번 개강 수업인지 애매하다는 이유다.
+- 수정: 상세페이지 공통 라벨 `nextPreview`를 바꿨다(`lib/i18n.js` 한국어 '다음 개강 수업 안내', 같은 뜻으로 중국어 '下期开课信息'·일본어 '次回開講案内'·스페인어 'Información de la próxima clase', `lib/en.js` 영어 'Upcoming class guide'). 공통 라벨이라 이 버튼이 있는 모든 수업 상세페이지에 함께 적용된다. 버튼 동작·펼침 내용·날짜는 그대로다.
+- 확인: 커밋 60f9279가 main에 올라간 뒤 원격 `lib/i18n.js`에서 새 문구 1건, 옛 라벨 0건을 확인했다. 라이브 상세페이지(초급·중급·발스 특강)는 새로 읽어 정상 로드를 확인했으나, 버튼 문구는 페이지 텍스트 추출에 잡히지 않아 눈으로 본 확인은 하지 못했다.
