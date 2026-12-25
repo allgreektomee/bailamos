@@ -742,11 +742,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         const steps = en ? [
           ["Choose classes", "Tap a class title box to apply for it together with other classes you want (multiple classes). Some classes are exceptions: intensive and couple-only classes must be applied for separately."],
           ["Complete required fields", "Choose your role and fill in the required fields. Please also select how you heard about the class — it really helps us know which channel brought you here."],
-          ["Check tuition and apply", intensive ? "Submit your application, then follow the group chat payment instructions." : "Check the amount and select Apply. The total and a copy-account button appear after you apply."],
+          ["Check tuition and apply", intensive ? "Submit your application, then follow the group chat payment instructions." : "Select the apply button, check the total amount, copy the bank account, and then make your payment."],
         ] : [
           ["수업 선택", "수업 제목 박스를 누르면 원하시는 다른 수업과 함께(복수) 신청 가능해요. 예외의 수업도 있어요. 인텐시브반·커플신청만 가능한 수업은 별도로 신청해 주세요."],
           ["필수 항목 입력", "역할을 고르고 필수 칸을 채워 주세요. 유입경로도 꼭 골라 주세요. 어떤 채널이 도움이 됐는지 알 수 있어 큰 도움이 됩니다."],
-          ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "수업료를 확인하고 ‘수업 신청’을 눌러 주세요. 신청하시면 총 금액과 계좌복사 버튼이 나옵니다."],
+          ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "신청 완료 버튼을 누르시고 총 금액을 확인후 계좌 복사를 하신 후 입금 하시면 됩니다."],
         ];
         return (
           <section aria-labelledby="apply-steps-title" style={{ margin: "10px 0 12px", padding: "10px 12px", border: "1px solid #d2c2ea", borderLeft: "3px solid #653f8f", borderRadius: 10, backgroundColor: "#f7f2fc", color: "#2e1d42", fontSize: "0.82rem", lineHeight: 1.42 }}>
@@ -760,7 +760,12 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
               ))}
             </ol>
             {!intensive ? (
-              <p style={{ margin: "5px 0 0", fontSize: "0.75rem", lineHeight: 1.35, color: "#504062" }}>{en ? "You can check tuition and copy the bank details again after submitting." : "※ 제출 후에도 수업료 확인과 계좌 복사가 가능해요."}</p>
+              <>
+                <p style={{ margin: "5px 0 0", fontSize: "0.75rem", lineHeight: 1.35, color: "#504062" }}>{en ? "※ If you forgot to copy the bank account or could not press the button, copy it again here." : "※ 계좌 복사를 잊거나 누르지 못하셨을 경우 이곳에서 다시 복사 하세요."}</p>
+                <button type="button" className="apply-copy" onClick={copyAccount} style={{ marginTop: 6 }}>
+                  {copied ? t("applyCopied") : t("applyCopy")}
+                </button>
+              </>
             ) : null}
           </section>
         );
