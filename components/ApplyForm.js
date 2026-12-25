@@ -746,7 +746,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         ] : [
           ["수업 선택", "수업 제목 박스를 누르면 원하시는 다른 수업과 함께(복수) 신청 가능해요. 예외의 수업도 있어요. 인텐시브반·커플신청만 가능한 수업은 별도로 신청해 주세요."],
           ["필수 항목 입력", "역할을 고르고 필수 칸을 채워 주세요. 유입경로도 꼭 골라 주세요. 어떤 채널이 도움이 됐는지 알 수 있어 큰 도움이 됩니다."],
-          ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "신청 완료 버튼을 누르시고 총 금액을 확인후 계좌 복사를 하신 후 입금 하시면 됩니다."],
+          ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "신청 완료 버튼을 누르시고 총 금액을 확인, 계좌를 복사하신 후 입금 하시면 됩니다."],
         ];
         return (
           <section aria-labelledby="apply-steps-title" style={{ margin: "10px 0 12px", padding: "10px 12px", border: "1px solid #d2c2ea", borderLeft: "3px solid #653f8f", borderRadius: 10, backgroundColor: "#f7f2fc", color: "#2e1d42", fontSize: "0.82rem", lineHeight: 1.42 }}>
