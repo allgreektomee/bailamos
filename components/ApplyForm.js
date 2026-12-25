@@ -7,7 +7,7 @@ import { useI18n } from "@/components/Language";
 import StudioLocation from "@/components/StudioLocation";
 import { classes, getCourse, openingFor, resolveCourse, seoulToday, showsWhen } from "@/lib/curriculum";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
-import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, depositAccount, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, isSpecialCourse } from "@/lib/apply";
+import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, applyOtherSources, depositAccount, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, isSpecialCourse } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 import { photoAlt } from "@/lib/photoAlts";
 import { trackSignupEvent } from "@/lib/analytics";
@@ -86,6 +86,10 @@ const sourceKey = {
   "네이버 검색": "sourceNaverSearch",
   "구글 검색": "sourceGoogleSearch",
   기타: "sourceOther",
+  직접입력: "sourceDirect",
+  틱톡: "sourceTiktok",
+  티스토리: "sourceTistory",
+  레드노트: "sourceRednote",
 };
 
 /** GA4 에 신청 흐름의 클릭을 남긴다 — 계좌 복사·신청 제출(2026-12-10).
@@ -139,6 +143,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const [phone, setPhone] = useState("");
   const [source, setSource] = useState("");
   const [sourceOther, setSourceOther] = useState("");
+  const [sourceOtherChoice, setSourceOtherChoice] = useState("직접입력");
   const [note, setNote] = useState("");
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -472,7 +477,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       setError(t("applyRequired"));
       return;
     }
-    if (!source || (source === "기타" && !sourceOther.trim())) {
+    if (!source || (source === "기타" && sourceOtherChoice === "직접입력" && !sourceOther.trim())) {
       setError(t("applyRequired"));
       return;
     }
@@ -529,7 +534,7 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           depositor,
           phone,
           source,
-          sourceOther,
+          sourceOther: source === "기타" && sourceOtherChoice !== "직접입력" ? sourceOtherChoice : sourceOther,
           note,
         }),
       });
@@ -543,10 +548,10 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       trackSignupEvent("apply_success", { course, mode: oneDay || batch === applyDayBatch ? "day" : "regular" });
       track("apply_submit", { course });
       // 유입경로 선택값만 GA로 보낸다. 기타 직접 입력·이름·전화 등 개인정보는 보내지 않는다.
-      track("generate_lead", { course, lead_source: source });
+      track("generate_lead", { course, lead_source: source === "기타" && sourceOtherChoice !== "직접입력" ? sourceOtherChoice : source });
       for (const id of extraCourses) {
         track("apply_submit", { course: id });
-        track("generate_lead", { course: id, lead_source: source });
+        track("generate_lead", { course: id, lead_source: source === "기타" && sourceOtherChoice !== "직접입력" ? sourceOtherChoice : source });
       }
     } catch {
       setStatus("idle");
@@ -1173,15 +1178,26 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             ))}
           </div>
           {source === "기타" ? (
-            <input
-              name="sourceOther"
-              {...markField(!sourceOther.trim())}
-              value={sourceOther}
-              required
-              maxLength={80}
-              placeholder={t("applyOther")}
-              onChange={(event) => setSourceOther(event.target.value)}
-            />
+            <>
+              <select name="sourceOtherChoice" value={sourceOtherChoice} onChange={(event) => setSourceOtherChoice(event.target.value)}>
+                {applyOtherSources.map((value) => (
+                  <option key={value} value={value}>
+                    {t(sourceKey[value])}
+                  </option>
+                ))}
+              </select>
+              {sourceOtherChoice === "직접입력" ? (
+                <input
+                  name="sourceOther"
+                  {...markField(!sourceOther.trim())}
+                  value={sourceOther}
+                  required
+                  maxLength={80}
+                  placeholder={t("applyOther")}
+                  onChange={(event) => setSourceOther(event.target.value)}
+                />
+              ) : null}
+            </>
           ) : null}
         </fieldset>
 
