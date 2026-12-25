@@ -27,28 +27,41 @@ const privacyConsentLabels = {
   ko: {
     title: "개인정보 수집·이용 동의",
     body: "수집 항목: 이름(닉네임), 휴대폰 번호, 입금자명, 유입경로, 남기고 싶은 말 · 목적: 수업 신청 접수와 안내 · 보유 기간: 신청·안내에 필요한 기간",
+    refund: "환불 규정: 수업 시작 전 전액 환불, 시작 후에는 문의해 주세요.",
     agree: "위 내용에 동의합니다.",
   },
   en: {
     title: "Consent to collect and use personal information",
     body: "Items: name (nickname), mobile number, depositor name, how you heard about us, and your note · Purpose: receiving and guiding your class application · Retention: as long as needed for the application and guidance",
+    refund: "Refund policy: full refund before the class starts; please ask us after it starts.",
     agree: "I agree to the above.",
   },
   zh: {
     title: "同意收集和使用个人信息",
     body: "收集项目：姓名（昵称）、手机号码、汇款人姓名、了解渠道、留言 · 目的：受理课程申请并提供指导 · 保存期限：申请和指导所需期间",
+    refund: "退款规定：开课前全额退款，开课后请咨询。",
     agree: "我同意以上内容。",
   },
   ja: {
     title: "個人情報の収集・利用への同意",
     body: "収集項目：お名前（ニックネーム）、携帯電話番号、振込名義、知ったきっかけ、ご要望 · 目的：授業のお申し込み受付とご案内 · 保有期間：お申し込みとご案内に必要な期間",
+    refund: "返金規定：授業開始前は全額返金、開始後はお問い合わせください。",
     agree: "上記に同意します。",
   },
   es: {
     title: "Consentimiento para recopilar y usar datos personales",
     body: "Datos: nombre (apodo), número de móvil, nombre del depositante, cómo nos conociste y tu mensaje · Finalidad: recibir y guiar tu inscripción · Conservación: el tiempo necesario para la inscripción y la orientación",
+    refund: "Reembolso: reembolso completo antes de empezar la clase; consúltanos después de que empiece.",
     agree: "Acepto lo anterior.",
   },
+};
+
+const submitNoteLabels = {
+  ko: "신청하기를 누르시면 총 금액과 계좌복사 버튼이 나옵니다",
+  en: "After you apply, the total amount and a copy-account button will appear",
+  zh: "点击报名后会显示总金额和复制账号按钮",
+  ja: "お申し込みを押すと、合計金額と口座コピーボタンが表示されます",
+  es: "Al inscribirte aparecerán el importe total y el botón para copiar la cuenta",
 };
 
 const roleKey = { 리더: "roleLeader", 팔로워: "roleFollower", 커플: "roleCouple" };
@@ -729,11 +742,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         const steps = en ? [
           ["Choose classes", "Tap a class title box to apply for it together with other classes you want (multiple classes). Some classes are exceptions: intensive and couple-only classes must be applied for separately."],
           ["Complete required fields", "Choose your role and fill in the required fields. Please also select how you heard about the class — it really helps us know which channel brought you here."],
-          ["Check tuition and apply", intensive ? "Submit your application, then follow the group chat payment instructions." : "Check the amount, copy the bank details, then select Apply."],
+          ["Check tuition and apply", intensive ? "Submit your application, then follow the group chat payment instructions." : "Check the amount and select Apply. The total and a copy-account button appear after you apply."],
         ] : [
           ["수업 선택", "수업 제목 박스를 누르면 원하시는 다른 수업과 함께(복수) 신청 가능해요. 예외의 수업도 있어요. 인텐시브반·커플신청만 가능한 수업은 별도로 신청해 주세요."],
           ["필수 항목 입력", "역할을 고르고 필수 칸을 채워 주세요. 유입경로도 꼭 골라 주세요. 어떤 채널이 도움이 됐는지 알 수 있어 큰 도움이 됩니다."],
-          ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "수업료를 확인하고 계좌를 복사한 뒤 ‘수업 신청’을 눌러 주세요."],
+          ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "수업료를 확인하고 ‘수업 신청’을 눌러 주세요. 신청하시면 총 금액과 계좌복사 버튼이 나옵니다."],
         ];
         return (
           <section aria-labelledby="apply-steps-title" style={{ margin: "10px 0 12px", padding: "10px 12px", border: "1px solid #d2c2ea", borderLeft: "3px solid #653f8f", borderRadius: 10, backgroundColor: "#f7f2fc", color: "#2e1d42", fontSize: "0.82rem", lineHeight: 1.42 }}>
@@ -1136,28 +1149,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             {/* 커플 각자 입금 안내는 입금자명 라벨 바로 밑줄(입력칸 위)에 둔다. */}
             {includesBeginnerRegular ? null : <p className="apply-depositor-hint">{t("applyDepositorHint")}</p>}
             <input name="depositor" {...markField(!depositor.trim())} aria-label={t("applyDepositor")} value={depositor} required maxLength={80} onChange={(event) => setDepositor(event.target.value)} />
-            <button type="button" className="apply-copy" onClick={copyAccount}>
-              {copied ? t("applyCopied") : t("applyCopy")}
-            </button>
-            {/* 계좌만 복사하고 신청 버튼을 누르지 않는 일이 없도록, 버튼 이름을 그대로 넣어 알린다. */}
-            <p className="apply-copy-note">
-              {t("applyCopyNote")(course === "practica" ? t("applyPackage") : t("applySend"))}
-            </p>
           </div>
         )}
-
-        <fieldset className="apply-field" style={{ gap: 0, ...(missingField(!privacyConsent) ? missingRing : {}) }}>
-          <legend>
-            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).title} <em className="apply-req">*</em>
-          </legend>
-          <p style={{ margin: 0, fontSize: "0.75rem", lineHeight: 1.5, color: "#504062" }}>
-            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).body}
-          </p>
-          <label style={{ display: "flex", alignItems: "center", gap: "6px", margin: 0, fontSize: "0.8rem", lineHeight: 1.5, cursor: "pointer" }}>
-            <input type="checkbox" name="privacyConsent" required checked={privacyConsent} onChange={(event) => setPrivacyConsent(event.target.checked)} style={{ width: "14px", height: "14px", flex: "none", margin: 0 }} />
-            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).agree}
-          </label>
-        </fieldset>
 
         <fieldset className="apply-field">
           <legend>
@@ -1184,8 +1177,28 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           ) : null}
         </fieldset>
 
+        <fieldset className="apply-field" style={{ gap: 0, ...(missingField(!privacyConsent) ? missingRing : {}) }}>
+          <legend>
+            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).title} <em className="apply-req">*</em>
+          </legend>
+          <p style={{ margin: 0, fontSize: "0.75rem", lineHeight: 1.5, color: "#504062" }}>
+            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).body}
+          </p>
+          <p style={{ margin: 0, fontSize: "0.75rem", lineHeight: 1.5, color: "#504062" }}>
+            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).refund}
+          </p>
+          <label style={{ display: "flex", alignItems: "center", gap: "6px", margin: 0, fontSize: "0.8rem", lineHeight: 1.5, cursor: "pointer" }}>
+            <input type="checkbox" name="privacyConsent" required checked={privacyConsent} onChange={(event) => setPrivacyConsent(event.target.checked)} style={{ width: "14px", height: "14px", flex: "none", margin: 0 }} />
+            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).agree}
+          </label>
+        </fieldset>
+
         {error ? <p className="apply-error">{error}</p> : null}
         {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
+        {/* 계좌 복사 버튼은 신청 완료 화면에만 둔다. 신청 바 위 보라 알약으로 미리 알린다(인텐시브 제외). */}
+        {course === "intensive" ? null : (
+          <p className="apply-copy-note">{submitNoteLabels[lang] || submitNoteLabels.ko}</p>
+        )}
         <button type="submit" className={applyClosed ? "inquire-btn apply-submit-btn is-off" : "inquire-btn apply-submit-btn"} disabled={status === "sending" || applyClosed}>
           {/* 양쪽 화살표 10개씩이 번갈아 안쪽으로 반짝이며 신청 버튼으로 모인다(2026-12-17 지운 님 지시). */}
           {status !== "sending" && !applyClosed ? (
