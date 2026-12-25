@@ -576,6 +576,8 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   // 중상급(기본·추가 과정 모두)에서 쁘락띠까 패키지를 함께 고를 수 있다(2026-12-22 복수신청 허용).
   // 기본 과정이 중상급 일일수강이면 패키지는 붙지 않는다. 추가 과정 중상급은 일일수강이 없어 항상 고를 수 있다.
   const upperPicked = hasPackage(course) || extraCourses.some(hasPackage);
+  // 중상급 수업만 2026-12-26 신청서 수정 전 모습으로 복구한다(지운 님 지시). 기본 과정이 중상급일 때만이다.
+  const restoreUpper = course === "upper-intermediate";
   const packageOn = upperPicked && withPackage && !(hasPackage(course) && batch === applyDayBatch);
   const packagePriceView = coupleTotal(course, practicaPackagePrice, twoPeople);
   const packageTotal = packageOn && hasPackage(course) && batchPrice ? coupleTotal(course, addWon(batchPrice, practicaPackagePrice), twoPeople) : "";
@@ -701,6 +703,53 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   </>
 ) : null;
 
+  // 유입경로·개인정보 칸: 중상급만 수정 전 순서(개인정보 → 유입경로), 나머지는 유입경로 → 개인정보.
+  const sourceFieldset = (
+        <fieldset className="apply-field">
+          <legend>
+            {t("applySource")} <em className="apply-req">*</em>
+          </legend>
+          <div className="apply-choices apply-sources">
+            {applySources.map((value) => (
+              <label key={value} className={source === value ? "apply-choice is-on" : "apply-choice"}>
+                <input type="radio" name="source" value={value} required checked={source === value} onChange={() => setSource(value)} />
+                {t(sourceKey[value])}
+              </label>
+            ))}
+          </div>
+          {source === "기타" ? (
+            <input
+              name="sourceOther"
+              {...markField(!sourceOther.trim())}
+              value={sourceOther}
+              required
+              maxLength={80}
+              placeholder={t("applyOther")}
+              onChange={(event) => setSourceOther(event.target.value)}
+            />
+          ) : null}
+        </fieldset>
+  );
+  const privacyFieldset = (
+        <fieldset className="apply-field" style={{ gap: 0, ...(missingField(!privacyConsent) ? missingRing : {}) }}>
+          <legend>
+            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).title} <em className="apply-req">*</em>
+          </legend>
+          <p style={{ margin: 0, fontSize: "0.75rem", lineHeight: 1.5, color: "#504062" }}>
+            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).body}
+          </p>
+          {restoreUpper ? null : (
+            <p style={{ margin: 0, fontSize: "0.75rem", lineHeight: 1.5, color: "#504062" }}>
+              {(privacyConsentLabels[lang] || privacyConsentLabels.ko).refund}
+            </p>
+          )}
+          <label style={{ display: "flex", alignItems: "center", gap: "6px", margin: 0, fontSize: "0.8rem", lineHeight: 1.5, cursor: "pointer" }}>
+            <input type="checkbox" name="privacyConsent" required checked={privacyConsent} onChange={(event) => setPrivacyConsent(event.target.checked)} style={{ width: "14px", height: "14px", flex: "none", margin: 0 }} />
+            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).agree}
+          </label>
+        </fieldset>
+  );
+
   if (status === "sent") {
     return (
       <article className="detail apply">
@@ -742,11 +791,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         const steps = en ? [
           ["Choose classes", "Tap a class title box to apply for it together with other classes you want (multiple classes). Some classes are exceptions: intensive and couple-only classes must be applied for separately."],
           ["Complete required fields", "Choose your role and fill in the required fields. Please also select how you heard about the class — it really helps us know which channel brought you here."],
-          ["Check tuition and apply", intensive ? "Submit your application, then follow the group chat payment instructions." : "Select the apply button, check the total amount, copy the bank account, and then make your payment."],
+          ["Check tuition and apply", intensive ? "Submit your application, then follow the group chat payment instructions." : restoreUpper ? "Check the amount, copy the bank details, then select Apply." : "Select the apply button, check the total amount, copy the bank account, and then make your payment."],
         ] : [
           ["수업 선택", "수업 제목 박스를 누르면 원하시는 다른 수업과 함께(복수) 신청 가능해요. 예외의 수업도 있어요. 인텐시브반·커플신청만 가능한 수업은 별도로 신청해 주세요."],
           ["필수 항목 입력", "역할을 고르고 필수 칸을 채워 주세요. 유입경로도 꼭 골라 주세요. 어떤 채널이 도움이 됐는지 알 수 있어 큰 도움이 됩니다."],
-          ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : "신청 완료 버튼을 누르시고 총 금액을 확인, 계좌를 복사하신 후 입금 하시면 됩니다."],
+          ["수업료 확인·신청", intensive ? "수업료를 확인하고 신청을 누른 뒤, 단톡방의 입금 안내를 따라 주세요." : restoreUpper ? "수업료를 확인하고 계좌를 복사한 뒤 ‘수업 신청’을 눌러 주세요." : "신청 완료 버튼을 누르시고 총 금액을 확인, 계좌를 복사하신 후 입금 하시면 됩니다."],
         ];
         return (
           <section aria-labelledby="apply-steps-title" style={{ margin: "10px 0 12px", padding: "10px 12px", border: "1px solid #d2c2ea", borderLeft: "3px solid #653f8f", borderRadius: 10, backgroundColor: "#f7f2fc", color: "#2e1d42", fontSize: "0.82rem", lineHeight: 1.42 }}>
@@ -759,7 +808,9 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
                 </li>
               ))}
             </ol>
-            {!intensive ? (
+            {!intensive ? restoreUpper ? (
+              <p style={{ margin: "5px 0 0", fontSize: "0.75rem", lineHeight: 1.35, color: "#504062" }}>{en ? "You can check tuition and copy the bank details again after submitting." : "※ 제출 후에도 수업료 확인과 계좌 복사가 가능해요."}</p>
+            ) : (
               <>
                 <p style={{ margin: "5px 0 0", fontSize: "0.75rem", lineHeight: 1.35, color: "#504062" }}>{en ? "※ If you forgot to copy the bank account or could not press the button, copy it again here." : "※ 계좌 복사를 잊거나 누르지 못하셨을 경우 이곳에서 다시 복사 하세요."}</p>
                 <button type="button" className="apply-copy" onClick={copyAccount} style={{ marginTop: 6 }}>
@@ -1149,59 +1200,41 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         ) : (
           <div className="apply-field">
             <span>
-              {t("applyDepositor")} <em className="apply-req">*</em> <em className="apply-hint">{t("applyDepositHint")}</em>
+              {t("applyDepositor")} <em className="apply-req">*</em> <em className="apply-hint">{restoreUpper ? t("applyDepositHint").replace("7942-**-***30", depositAccount) : t("applyDepositHint")}</em>
             </span>
             {/* 커플 각자 입금 안내는 입금자명 라벨 바로 밑줄(입력칸 위)에 둔다. */}
             {includesBeginnerRegular ? null : <p className="apply-depositor-hint">{t("applyDepositorHint")}</p>}
             <input name="depositor" {...markField(!depositor.trim())} aria-label={t("applyDepositor")} value={depositor} required maxLength={80} onChange={(event) => setDepositor(event.target.value)} />
+            {restoreUpper ? (
+              <>
+                <button type="button" className="apply-copy" onClick={copyAccount}>
+                  {copied ? t("applyCopied") : t("applyCopy")}
+                </button>
+                {/* 계좌만 복사하고 신청 버튼을 누르지 않는 일이 없도록, 버튼 이름을 그대로 넣어 알린다. */}
+                <p className="apply-copy-note">
+                  {t("applyCopyNote")(course === "practica" ? t("applyPackage") : t("applySend"))}
+                </p>
+              </>
+            ) : null}
           </div>
         )}
 
-        <fieldset className="apply-field">
-          <legend>
-            {t("applySource")} <em className="apply-req">*</em>
-          </legend>
-          <div className="apply-choices apply-sources">
-            {applySources.map((value) => (
-              <label key={value} className={source === value ? "apply-choice is-on" : "apply-choice"}>
-                <input type="radio" name="source" value={value} required checked={source === value} onChange={() => setSource(value)} />
-                {t(sourceKey[value])}
-              </label>
-            ))}
-          </div>
-          {source === "기타" ? (
-            <input
-              name="sourceOther"
-              {...markField(!sourceOther.trim())}
-              value={sourceOther}
-              required
-              maxLength={80}
-              placeholder={t("applyOther")}
-              onChange={(event) => setSourceOther(event.target.value)}
-            />
-          ) : null}
-        </fieldset>
-
-        <fieldset className="apply-field" style={{ gap: 0, ...(missingField(!privacyConsent) ? missingRing : {}) }}>
-          <legend>
-            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).title} <em className="apply-req">*</em>
-          </legend>
-          <p style={{ margin: 0, fontSize: "0.75rem", lineHeight: 1.5, color: "#504062" }}>
-            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).body}
-          </p>
-          <p style={{ margin: 0, fontSize: "0.75rem", lineHeight: 1.5, color: "#504062" }}>
-            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).refund}
-          </p>
-          <label style={{ display: "flex", alignItems: "center", gap: "6px", margin: 0, fontSize: "0.8rem", lineHeight: 1.5, cursor: "pointer" }}>
-            <input type="checkbox" name="privacyConsent" required checked={privacyConsent} onChange={(event) => setPrivacyConsent(event.target.checked)} style={{ width: "14px", height: "14px", flex: "none", margin: 0 }} />
-            {(privacyConsentLabels[lang] || privacyConsentLabels.ko).agree}
-          </label>
-        </fieldset>
+        {restoreUpper ? (
+          <>
+            {privacyFieldset}
+            {sourceFieldset}
+          </>
+        ) : (
+          <>
+            {sourceFieldset}
+            {privacyFieldset}
+          </>
+        )}
 
         {error ? <p className="apply-error">{error}</p> : null}
         {applyClosed ? <p className="apply-closed-note">{t("applyClosed")}</p> : null}
         {/* 계좌 복사 버튼은 신청 완료 화면에만 둔다. 신청 바 위 보라 알약으로 미리 알린다(인텐시브 제외). */}
-        {course === "intensive" ? null : (
+        {course === "intensive" || restoreUpper ? null : (
           <p className="apply-copy-note">{submitNoteLabels[lang] || submitNoteLabels.ko}</p>
         )}
         <button type="submit" className={applyClosed ? "inquire-btn apply-submit-btn is-off" : "inquire-btn apply-submit-btn"} disabled={status === "sending" || applyClosed}>
