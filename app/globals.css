@@ -3016,6 +3016,8 @@ fieldset.apply-field { display: block; }
 }
 .apply-price-note { margin: 8px 0 18px; text-align: center; font-size: calc(13px * var(--ts, 1)); color: var(--muted); }
 .apply-price .is-on { font-size: calc(18px * var(--ts, 1)); font-weight: 700; }
+/* 기수자·재수강처럼 긴 신청구분은 글자를 다 쓰고 금액은 아랫줄에 보여 준다(2026-12-26 지운 님 지시). */
+.apply-price-stack { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; white-space: normal; text-align: center; word-break: keep-all; }
 .apply-price .is-dim { filter: blur(1.5px); }
 /* 인텐시브 수업료 안내: 신청 페이지에서 인텐시브를 골랐을 때만. */
 .apply-fee { margin: 0; padding: 18px 18px 16px; border: 1px solid var(--line, #e5ddd3); border-radius: 14px; background: var(--card, #fff); font-size: calc(15px * var(--ts, 1)); line-height: 1.7; word-break: keep-all; }

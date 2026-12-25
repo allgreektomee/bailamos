@@ -639,14 +639,16 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         // 신청구분이 있는 모든 과정: 고르기 전에는 '수업료'만, 고르면 그 구분의 라벨과 금액만 보여 준다.
         batch ? (
           <>
-            <span className="is-on">
-              {batchLabel(batch)} {price(batchPriceView)}
+            <span className="is-on apply-price-stack">
+              <span>{batchLabel(batch)}</span>
+              <span>{price(batchPriceView)}</span>
             </span>
             {packageOn && hasPackage(course) ? (
               <>
                 <span className="apply-price-op">+</span>
-                <span className="is-on">
-                  {t("batchPracticaPack")} {price(packagePriceView)}
+                <span className="is-on apply-price-stack">
+                  <span>{t("batchPracticaPack")}</span>
+                  <span>{price(packagePriceView)}</span>
                 </span>
               </>
             ) : null}
@@ -656,12 +658,14 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         )
       ) : (
         <>
-          <span className={batch === "B.T 기수 신청" || batch === "재수강" ? "is-on" : batch ? "is-dim" : ""}>
-            {t("applyPriceCohort")} · {t("applyPriceRetake")} {price(coupleTotal(course, applyPrices[course].cohort, twoPeople))}
+          <span className={`${batch === "B.T 기수 신청" || batch === "재수강" ? "is-on" : batch ? "is-dim" : ""} apply-price-stack`}>
+            <span>{t("applyPriceCohort")} · {t("applyPriceRetake")}</span>
+            <span>{price(coupleTotal(course, applyPrices[course].cohort, twoPeople))}</span>
           </span>
           <span className="apply-price-mark" aria-hidden="true" />
-          <span className={batch === "일반 신청" ? "is-on" : batch ? "is-dim" : ""}>
-            {t("applyPriceOpen")} {price(coupleTotal(course, applyPrices[course].open, twoPeople))}
+          <span className={`${batch === "일반 신청" ? "is-on" : batch ? "is-dim" : ""} apply-price-stack`}>
+            <span>{t("applyPriceOpen")}</span>
+            <span>{price(coupleTotal(course, applyPrices[course].open, twoPeople))}</span>
           </span>
         </>
       )}
