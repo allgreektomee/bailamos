@@ -610,9 +610,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       : "";
 
   // 수업료 금액: 신청하기 버튼 아래와 신청 완료 화면에서 같은 블록을 쓴다(2026-12-26 지운 님 지시).
+  // 단독 신청일 때만 금액을 아랫줄에 쌓고, 복수 신청일 때는 글자 폭을 줄여 한 줄로 보여 준다.
+  const priceStackClass = extraRows.length ? "" : " apply-price-stack";
   const priceBlock = applyPrices[course] ? (
   <>
-    <p className="apply-price">
+    <p className={extraRows.length ? "apply-price apply-price-multi" : "apply-price"}>
       {course === "competition" ? (
         // 대회 준비반은 커플 신청(8주)과 일일수강 신청(1회) 두 금액을 나란히 두고, 고른 쪽만 진하게 보여 준다.
         <>
@@ -639,14 +641,14 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         // 신청구분이 있는 모든 과정: 고르기 전에는 '수업료'만, 고르면 그 구분의 라벨과 금액만 보여 준다.
         batch ? (
           <>
-            <span className="is-on apply-price-stack">
+            <span className={`is-on${priceStackClass}`}>
               <span>{batchLabel(batch)}</span>
               <span>{price(batchPriceView)}</span>
             </span>
             {packageOn && hasPackage(course) ? (
               <>
                 <span className="apply-price-op">+</span>
-                <span className="is-on apply-price-stack">
+                <span className={`is-on${priceStackClass}`}>
                   <span>{t("batchPracticaPack")}</span>
                   <span>{price(packagePriceView)}</span>
                 </span>
@@ -658,12 +660,12 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         )
       ) : (
         <>
-          <span className={`${batch === "B.T 기수 신청" || batch === "재수강" ? "is-on" : batch ? "is-dim" : ""} apply-price-stack`}>
+          <span className={`${batch === "B.T 기수 신청" || batch === "재수강" ? "is-on" : batch ? "is-dim" : ""} ${priceStackClass}`}>
             <span>{t("applyPriceCohort")} · {t("applyPriceRetake")}</span>
             <span>{price(coupleTotal(course, applyPrices[course].cohort, twoPeople))}</span>
           </span>
           <span className="apply-price-mark" aria-hidden="true" />
-          <span className={`${batch === "일반 신청" ? "is-on" : batch ? "is-dim" : ""} apply-price-stack`}>
+          <span className={`${batch === "일반 신청" ? "is-on" : batch ? "is-dim" : ""} ${priceStackClass}`}>
             <span>{t("applyPriceOpen")}</span>
             <span>{price(coupleTotal(course, applyPrices[course].open, twoPeople))}</span>
           </span>
