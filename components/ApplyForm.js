@@ -148,6 +148,41 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("idle");
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installDone, setInstallDone] = useState(false);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
+
+  // 홈페이지 바로가기(앱 설치): 설치 프롬프트를 잡아 두고, 서비스워커를 등록해 설치 조건을 갖춘다.
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    const onPrompt = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    const onInstalled = () => {
+      setInstallDone(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  async function installShortcut() {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice.catch(() => null);
+      if (choice && choice.outcome === "accepted") setInstallDone(true);
+      setInstallPrompt(null);
+      return;
+    }
+    setShowInstallGuide(true);
+  }
   const [error, setError] = useState("");
   const [validationAttempt, setValidationAttempt] = useState(0);
   const formRef = useRef(null);
@@ -729,13 +764,17 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             </button>
           )}
         </div>
-        <p className="apply-chat">{t("applyChat")}</p>
-        <a className="inquire-btn apply-chat-btn" href={contacts.find((item) => item.icon === "chat").href} target="_blank" rel="noreferrer">
-          {t("applyChatBtn")}
-        </a>
-        <p className="apply-chat-note">
-          {t("applyChatCode")} {contacts.find((item) => item.icon === "chat").note}
-        </p>
+        <p className="apply-chat">{{ ko: "홈페이지 바로가기를 만들어 두시면 다음에 바로 들어오실 수 있어요.", en: "Add a shortcut to our homepage so you can come back in one tap.", zh: "把主页添加到主屏幕，下次一键就能打开。", ja: "ホームページのショートカットを作っておくと、次回すぐ開けます。", es: "Crea un acceso directo a nuestra página para volver con un toque." }[lang]}</p>
+        <button type="button" className="inquire-btn apply-chat-btn" onClick={installShortcut}>
+          {installDone
+            ? { ko: "바로가기가 만들어졌어요", en: "Shortcut added", zh: "已添加快捷方式", ja: "ショートカットを作成しました", es: "Acceso directo creado" }[lang]
+            : { ko: "홈페이지 바로가기 만들기", en: "Add homepage shortcut", zh: "添加主页快捷方式", ja: "ホームページのショートカットを作る", es: "Crear acceso directo" }[lang]}
+        </button>
+        {showInstallGuide && !installDone ? (
+          <p className="apply-chat-note">
+            {{ ko: "안드로이드 크롬: 오른쪽 위 ⋮ 메뉴 → 앱 설치 또는 홈 화면에 추가 / 아이폰 사파리: 공유 버튼 → 홈 화면에 추가", en: "Android Chrome: ⋮ menu → Install app or Add to Home screen / iPhone Safari: Share → Add to Home Screen", zh: "安卓 Chrome：右上角 ⋮ → 安装应用或添加到主屏幕 / iPhone Safari：分享 → 添加到主屏幕", ja: "Android Chrome：右上 ⋮ → アプリをインストール／ホーム画面に追加／iPhone Safari：共有 → ホーム画面に追加", es: "Chrome Android: menú ⋮ → Instalar app o Añadir a pantalla de inicio / Safari iPhone: Compartir → Añadir a pantalla de inicio" }[lang]}
+          </p>
+        ) : null}
       </article>
     );
   }
