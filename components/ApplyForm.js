@@ -150,9 +150,12 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   const [status, setStatus] = useState("idle");
   const [installPrompt, setInstallPrompt] = useState(null);
   const [installDone, setInstallDone] = useState(false);
+  const [installAccepted, setInstallAccepted] = useState(false);
+  const installInFlight = useRef(false);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [installEnv, setInstallEnv] = useState({ platform: "other", inApp: false, isSafari: false });
   const [linkCopied, setLinkCopied] = useState(false);
+  const [linkCopyFailed, setLinkCopyFailed] = useState(false);
 
   // 홈페이지 바로가기(앱 설치): 설치 프롬프트를 잡아 두고, 서비스워커를 등록해 설치 조건을 갖춘다.
   useEffect(() => {
@@ -161,15 +164,13 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     }
     // 다른 화면에서 먼저 잡아 둔 설치 신호가 있으면 그대로 쓴다.
     if (window.__bailamosInstallPrompt) setInstallPrompt(window.__bailamosInstallPrompt);
-    if (window.__bailamosInstalled) setInstallDone(true);
-    // 기기·브라우저를 가려 그 기기에 맞는 안내만 보여 준다.
-    // 카카오톡·인스타그램 등 앱 안 브라우저에서는 설치 창이 뜨지 않고,
-    // 아이폰은 사파리에서만 공유 버튼으로 홈 화면에 추가할 수 있다.
+    if (window.__bailamosInstalled || window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) setInstallDone(true);
+    // iPad의 데스크톱 웹사이트 모드와 앱 내부 브라우저도 구별한다.
     const ua = navigator.userAgent || "";
-    const isIOS = /iPhone|iPad|iPod/.test(ua);
-    const isAndroid = /Android/.test(ua);
-    const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\/|; wv\)/.test(ua);
-    const isSafari = isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua) && !inApp;
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\/|Threads|; wv\)/i.test(ua);
+    const isSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|YaBrowser|GSA/i.test(ua) && !inApp;
     setInstallEnv({ platform: isIOS ? "ios" : isAndroid ? "android" : "other", inApp, isSafari });
     if (isIOS || inApp) setShowInstallGuide(true);
     const onPrompt = (event) => {
@@ -178,8 +179,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
       setInstallPrompt(event);
     };
     const onInstalled = () => {
+      window.__bailamosInstallPrompt = null;
+      window.__bailamosInstalled = true;
       setInstallDone(true);
       setInstallPrompt(null);
+      setShowInstallGuide(false);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
@@ -190,22 +194,38 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   }, []);
 
   async function installShortcut() {
+    if (installDone || installInFlight.current) return;
     const promptEvent = installPrompt || window.__bailamosInstallPrompt;
     if (promptEvent) {
-      promptEvent.prompt();
-      const choice = await promptEvent.userChoice.catch(() => null);
-      if (choice && choice.outcome === "accepted") setInstallDone(true);
+      // 설치 이벤트는 1회용: 취소·실패·연속 클릭에도 같은 이벤트를 재사용하지 않는다.
+      installInFlight.current = true;
       window.__bailamosInstallPrompt = null;
       setInstallPrompt(null);
-      return;
+      try {
+        const result = await promptEvent.prompt();
+        const choice = result?.outcome ? result : await promptEvent.userChoice;
+        if (choice?.outcome === "accepted") {
+          setInstallAccepted(true);
+          setShowInstallGuide(false);
+          return;
+        }
+      } catch {
+        // 브라우저가 설치 창을 막았을 때도 바로 아래의 수동 안내로 이동한다.
+      } finally {
+        installInFlight.current = false;
+      }
     }
     setShowInstallGuide(true);
   }
   async function copyHomepageLink() {
+    setLinkCopied(false);
+    setLinkCopyFailed(false);
     try {
-      await navigator.clipboard.writeText("https://btstango.com");
+      await navigator.clipboard.writeText("https://btstango.com/");
       setLinkCopied(true);
-    } catch {}
+    } catch {
+      setLinkCopyFailed(true);
+    }
   }
   const [error, setError] = useState("");
   const [validationAttempt, setValidationAttempt] = useState(0);
@@ -795,46 +815,55 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
           )}
         </div>
         <p className="apply-chat">{{ ko: "홈페이지 바로가기를 만들어 두시면 다음에 바로 들어오실 수 있어요.", en: "Add a shortcut to our homepage so you can come back in one tap.", zh: "把主页添加到主屏幕，下次一键就能打开。", ja: "ホームページのショートカットを作っておくと、次回すぐ開けます。", es: "Crea un acceso directo a nuestra página para volver con un toque." }[lang]}</p>
-        <button type="button" className="inquire-btn apply-chat-btn" onClick={installShortcut}>
+        <button type="button" className="inquire-btn apply-chat-btn" onClick={installShortcut} disabled={installDone}>
           {installDone
             ? { ko: "바로가기가 만들어졌어요", en: "Shortcut added", zh: "已添加快捷方式", ja: "ショートカットを作成しました", es: "Acceso directo creado" }[lang]
-            : { ko: "홈페이지 바로가기 만들기", en: "Add homepage shortcut", zh: "添加主页快捷方式", ja: "ホームページのショートカットを作る", es: "Crear acceso directo" }[lang]}
+            : installAccepted
+              ? { ko: "설치 요청 확인됨 · 안내 다시 보기", en: "Install requested · show instructions", zh: "已请求安装 · 查看说明", ja: "インストールをリクエスト済み · 手順を見る", es: "Instalación solicitada · ver instrucciones" }[lang]
+              : { ko: "홈페이지 바로가기 만들기", en: "Add homepage shortcut", zh: "添加主页快捷方式", ja: "ホームページのショートカットを作る", es: "Crear acceso directo" }[lang]}
         </button>
         {showInstallGuide && !installDone ? (
           <div className="apply-chat-note" style={{ textAlign: "left", lineHeight: 1.6 }}>
-            {installEnv.platform === "ios" && installEnv.isSafari ? (
+            {installEnv.platform === "ios" ? (
               <>
-                <p style={{ margin: "0 0 4px", fontWeight: 700 }}>{{ ko: "아이폰은 이렇게 해요", en: "On iPhone, do this", zh: "iPhone 这样操作", ja: "iPhoneではこうします", es: "En iPhone, haz esto" }[lang]}</p>
+                <p style={{ margin: "0 0 4px", fontWeight: 700 }}>{{ ko: "아이폰·아이패드 홈 화면에 추가", en: "Add to Home Screen on iPhone or iPad", zh: "添加到 iPhone 或 iPad 主屏幕", ja: "iPhone・iPadのホーム画面に追加", es: "Añadir a inicio en iPhone o iPad" }[lang]}</p>
+                {!installEnv.isSafari ? (
+                  <p style={{ margin: "0 0 6px" }}>{{ ko: "아래 홈페이지 주소를 복사한 뒤 Safari(사파리)를 열어 주소창에 붙여넣으세요. 앱 안에서 열었거나 공유 메뉴에 '홈 화면에 추가'가 없을 때에도 이 방법을 이용하세요.", en: "Copy the homepage address below and paste it into Safari. Use this method if you are inside an app or the share menu lacks Add to Home Screen.", zh: "复制下方主页地址，在 Safari 地址栏粘贴。如果在应用内或分享菜单没有“添加到主屏幕”，也请使用此方法。", ja: "下のURLをコピーしてSafariのアドレス欄に貼り付けます。アプリ内や共有メニューに「ホーム画面に追加」がない場合もこの方法を使ってください。", es: "Copia la dirección de abajo y pégala en Safari. Usa este método si estás dentro de una app o no aparece Añadir a pantalla de inicio." }[lang]}</p>
+                ) : (
+                  <p style={{ margin: "0 0 6px" }}>{{ ko: "아래 '홈페이지 열기'로 메인 화면을 먼저 여세요. 신청은 이미 접수되었으니 다시 신청하지 않아도 됩니다.", en: "Open our homepage first using the link below. Your application has already been received; do not submit it again.", zh: "先用下方链接打开主页。报名已收到，无需再次提交。", ja: "下のリンクから先にトップページを開いてください。申し込みは受付済みです。", es: "Abre primero la página principal con el enlace de abajo. Tu solicitud ya se ha recibido; no la envíes de nuevo." }[lang]}</p>
+                )}
                 <p style={{ margin: 0 }}>
-                  {{ ko: "1. 화면 아래 가운데 공유 버튼", en: "1. Tap the Share button at the bottom center", zh: "1. 点屏幕下方中间的分享按钮", ja: "1. 画面下中央の共有ボタン", es: "1. Toca el botón Compartir abajo en el centro" }[lang]}{" "}
-                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ verticalAlign: "-3px" }}><path d="M12 3v12M7 8l5-5 5 5M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7" /></svg>{" "}
-                  {{ ko: "(네모에서 화살표가 올라가는 그림)을 눌러요.", en: "(box with an arrow pointing up).", zh: "（方框加向上箭头）。", ja: "（四角から矢印が出る絵）を押します。", es: "(cuadro con una flecha hacia arriba)." }[lang]}
-                  <br />{{ ko: "2. 목록에서 '홈 화면에 추가'를 눌러요.", en: "2. Choose 'Add to Home Screen'.", zh: "2. 选择“添加到主屏幕”。", ja: "2.「ホーム画面に追加」を押します。", es: "2. Elige 'Añadir a pantalla de inicio'." }[lang]}
-                  <br />{{ ko: "3. 오른쪽 위 '추가'를 누르면 끝이에요.", en: "3. Tap 'Add' at the top right.", zh: "3. 点右上角“添加”即可。", ja: "3. 右上の「追加」を押せば完了です。", es: "3. Toca 'Añadir' arriba a la derecha." }[lang]}
+                  {{ ko: "1. Safari에서 공유 버튼(네모+위 화살표)을 누르세요. 안 보이면 페이지 메뉴(···)에서 '공유'를 선택하세요.", en: "1. In Safari, tap Share (box with up arrow). If it is hidden, choose Share in the page menu (···).", zh: "1. 在 Safari 点分享（方框加向上箭头）；若未显示，从页面菜单（···）选分享。", ja: "1. Safariで共有（四角と上矢印）を押します。表示されなければページメニュー（···）から共有を選びます。", es: "1. En Safari, pulsa Compartir (cuadro con flecha hacia arriba). Si no aparece, elígelo en el menú de página (···)." }[lang]}
+                  <br />{{ ko: "2. '홈 화면에 추가'를 선택하세요. 없으면 공유 메뉴 맨 아래의 '동작 편집'에서 추가하세요.", en: "2. Choose Add to Home Screen. If missing, add it using Edit Actions at the bottom of the share menu.", zh: "2. 选“添加到主屏幕”。如未显示，可在分享菜单底部“编辑操作”中添加。", ja: "2. 「ホーム画面に追加」を選びます。なければ共有メニュー下部の「アクションを編集」で追加します。", es: "2. Elige Añadir a pantalla de inicio. Si no aparece, añádelo desde Editar acciones al final del menú Compartir." }[lang]}
+                  <br />{{ ko: "3. '웹 앱으로 열기' 옵션이 보이면 켜고, 오른쪽 위 '추가'를 누르세요.", en: "3. Turn on Open as Web App if shown, then tap Add.", zh: "3. 如果显示“作为 Web App 打开”，将其开启，然后点“添加”。", ja: "3. 「Webアプリとして開く」が表示される場合はオンにし、「追加」を押します。", es: "3. Activa Abrir como app web si aparece y pulsa Añadir." }[lang]}
                 </p>
-              </>
-            ) : installEnv.platform === "ios" ? (
-              <>
-                <p style={{ margin: "0 0 4px", fontWeight: 700 }}>{{ ko: "지금은 사파리가 아니에요", en: "This is not Safari", zh: "现在不是 Safari", ja: "今はSafariではありません", es: "Esto no es Safari" }[lang]}</p>
-                <p style={{ margin: 0 }}>{{ ko: "아이폰은 사파리에서만 홈 화면에 추가할 수 있어요. 지금 화면에는 공유 버튼이 없어요. 아래 버튼으로 주소를 복사한 뒤, 사파리를 열고 주소창에 붙여넣어 들어오세요. 그다음 화면 아래 가운데 공유 버튼(네모+화살표) → '홈 화면에 추가' → '추가' 순서예요.", en: "On iPhone this only works in Safari, and there is no Share button here. Copy the address below, open Safari, paste it in the address bar, then tap Share (box + arrow, bottom center) → 'Add to Home Screen' → 'Add'.", zh: "iPhone 只能在 Safari 中添加到主屏幕，这里没有分享按钮。复制下方地址，打开 Safari 粘贴到地址栏，然后点下方中间分享按钮（方框+箭头）→“添加到主屏幕”→“添加”。", ja: "iPhoneではSafariでしかホーム画面に追加できず、ここには共有ボタンがありません。下のボタンで住所をコピーし、Safariを開いてアドレス欄に貼り付け、下中央の共有ボタン（四角+矢印）→「ホーム画面に追加」→「追加」の順です。", es: "En iPhone solo funciona en Safari y aquí no hay botón Compartir. Copia la dirección, abre Safari, pégala en la barra de direcciones y luego Compartir (cuadro + flecha, abajo en el centro) → 'Añadir a pantalla de inicio' → 'Añadir'." }[lang]}</p>
-                <button type="button" className="apply-copy" style={{ marginTop: 8 }} onClick={copyHomepageLink}>
-                  {linkCopied ? { ko: "주소 복사됐어요", en: "Address copied", zh: "地址已复制", ja: "住所をコピーしました", es: "Dirección copiada" }[lang] : { ko: "홈페이지 주소 복사", en: "Copy homepage address", zh: "复制主页地址", ja: "ホームページの住所をコピー", es: "Copiar dirección" }[lang]}
-                </button>
               </>
             ) : installEnv.inApp ? (
               <>
-                <p style={{ margin: "0 0 4px", fontWeight: 700 }}>{{ ko: "앱 안에서는 설치 창이 안 떠요", en: "The install window cannot open inside this app", zh: "在应用内无法打开安装窗口", ja: "アプリ内ではインストール画面が出ません", es: "La ventana de instalación no se abre dentro de esta app" }[lang]}</p>
-                <p style={{ margin: 0 }}>{{ ko: "카카오톡·인스타그램 같은 앱 안에서 열면 바로가기를 만들 수 없어요. 아래 버튼으로 크롬에서 홈페이지를 연 뒤, 오른쪽 위 ⋮ 메뉴 → '앱 설치' 또는 '홈 화면에 추가'를 눌러 주세요.", en: "Inside apps like KakaoTalk or Instagram you cannot add a shortcut. Open the homepage in Chrome with the button below, then use the ⋮ menu → 'Install app' or 'Add to Home screen'.", zh: "在 KakaoTalk、Instagram 等应用内无法添加快捷方式。用下方按钮在 Chrome 打开主页，再点右上角 ⋮ →“安装应用”或“添加到主屏幕”。", ja: "カカオトークやInstagramなどのアプリ内では追加できません。下のボタンでChromeでホームページを開き、右上 ⋮ →「アプリをインストール」または「ホーム画面に追加」を押してください。", es: "Dentro de apps como KakaoTalk o Instagram no se puede añadir. Abre la página en Chrome con el botón de abajo y usa el menú ⋮ → 'Instalar app' o 'Añadir a pantalla de inicio'." }[lang]}</p>
-                <a className="apply-copy" style={{ display: "inline-block", marginTop: 8, textDecoration: "none" }} href="intent://btstango.com/#Intent;scheme=https;package=com.android.chrome;end">
-                  {{ ko: "크롬으로 홈페이지 열기", en: "Open homepage in Chrome", zh: "在 Chrome 打开主页", ja: "Chromeでホームページを開く", es: "Abrir en Chrome" }[lang]}
-                </a>
+                <p style={{ margin: "0 0 4px", fontWeight: 700 }}>{{ ko: "외부 브라우저에서 열어 주세요", en: "Open in your browser", zh: "请在外部浏览器打开", ja: "外部ブラウザで開いてください", es: "Abre en tu navegador" }[lang]}</p>
+                <p style={{ margin: 0 }}>{{ ko: "카카오톡·인스타그램·네이버 앱 등에서는 설치가 제한될 수 있어요. 아래 크롬 버튼을 눌러 메인 화면을 열고, 메뉴에서 '앱 설치' 또는 '홈 화면에 추가'를 선택하세요. 안 열리면 앱 메뉴에서 '외부 브라우저로 열기'를 선택하거나 아래 주소를 복사해 Chrome 또는 삼성 인터넷에 붙여넣으세요.", en: "Installation may be restricted inside apps. Open our homepage in Chrome, then choose Install app or Add to Home screen from its menu. If it does not open, use your app's Open in browser menu, or copy the address into Chrome or Samsung Internet.", zh: "应用内可能限制安装。用 Chrome 打开主页，从菜单选择“安装应用”或“添加到主屏幕”。如果无法打开，可选应用菜单的“在外部浏览器打开”，或将地址复制到 Chrome 或 Samsung Internet。", ja: "アプリ内ではインストールが制限されることがあります。Chromeでトップページを開き、メニューから「アプリをインストール」または「ホーム画面に追加」を選びます。開けない場合は外部ブラウザで開くかURLをChromeまたはSamsung Internetに貼り付けてください。", es: "La instalación puede estar limitada dentro de las apps. Abre nuestra página en Chrome y elige Instalar app o Añadir a pantalla de inicio. Si no se abre, usa Abrir en navegador o copia la dirección en Chrome o Samsung Internet." }[lang]}</p>
+                {installEnv.platform === "android" ? (
+                  <a className="apply-copy" style={{ display: "inline-block", marginTop: 8, textDecoration: "none" }} href="intent://btstango.com/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fbtstango.com%2F;end">
+                    {{ ko: "크롬으로 홈페이지 열기", en: "Open homepage in Chrome", zh: "在 Chrome 打开主页", ja: "Chromeでホームページを開く", es: "Abrir en Chrome" }[lang]}
+                  </a>
+                ) : null}
               </>
             ) : (
               <>
-                <p style={{ margin: "0 0 4px", fontWeight: 700 }}>{{ ko: "설치 창이 아직 안 떴어요", en: "The install window has not appeared yet", zh: "安装窗口尚未出现", ja: "インストール画面がまだ出ていません", es: "La ventana de instalación aún no apareció" }[lang]}</p>
-                <p style={{ margin: 0 }}>{{ ko: "이미 바로가기가 만들어져 있거나, 크롬이 아직 준비 중일 수 있어요. 오른쪽 위 ⋮ 메뉴를 눌러 '앱 설치' 또는 '홈 화면에 추가'가 있으면 그걸 눌러 주세요. 없으면 나중에 홈페이지 첫 화면에서 같은 메뉴로 만들 수 있어요.", en: "The shortcut may already exist, or Chrome may still be getting ready. Open the ⋮ menu at the top right and choose 'Install app' or 'Add to Home screen' if shown. If not, you can add it later from the homepage using the same menu.", zh: "可能已经添加过，或 Chrome 还在准备。点右上角 ⋮，选择“安装应用”或“添加到主屏幕”。如果没有，之后在主页用同样菜单添加。", ja: "すでに作成済みか、Chromeが準備中の可能性があります。右上 ⋮ を開き「アプリをインストール」または「ホーム画面に追加」があれば押してください。なければ後でホームページから同じメニューで追加できます。", es: "Puede que ya exista o que Chrome aún se esté preparando. Abre el menú ⋮ arriba a la derecha y elige 'Instalar app' o 'Añadir a pantalla de inicio'. Si no aparece, podrás añadirlo luego desde la página principal con el mismo menú." }[lang]}</p>
+                <p style={{ margin: "0 0 4px", fontWeight: 700 }}>{{ ko: "설치 창이 안 보일 때", en: "If the install window does not appear", zh: "如果未显示安装窗口", ja: "インストール画面が表示されない場合", es: "Si no aparece la ventana de instalación" }[lang]}</p>
+                <p style={{ margin: 0 }}>{{ ko: "아래 홈페이지를 열고 브라우저 메뉴에서 '앱 설치' 또는 '홈 화면에 추가'를 선택하세요. Chrome이나 삼성 인터넷을 이용하면 됩니다. 이미 홈 화면에 아이콘이 있다면 다시 설치할 필요 없어요.", en: "Open the homepage below and choose Install app or Add to Home screen from the browser menu. You can use Chrome or Samsung Internet. If the icon is already on your home screen, no need to install it again.", zh: "打开下方主页，在浏览器菜单选择“安装应用”或“添加到主屏幕”。可使用 Chrome 或 Samsung Internet。如已有图标，无需重复安装。", ja: "下のトップページを開き、ブラウザメニューから「アプリをインストール」または「ホーム画面に追加」を選びます。ChromeやSamsung Internetが使えます。アイコンが既にあれば再インストールは不要です。", es: "Abre la página principal de abajo y elige Instalar app o Añadir a pantalla de inicio en el menú. Puedes usar Chrome o Samsung Internet. Si ya tienes el icono, no necesitas instalarlo otra vez." }[lang]}</p>
               </>
             )}
+            <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <a className="apply-copy" style={{ textDecoration: "none" }} href="https://btstango.com/" target="_blank" rel="noopener noreferrer">{{ ko: "홈페이지 열기", en: "Open homepage", zh: "打开主页", ja: "ホームページを開く", es: "Abrir página principal" }[lang]}</a>
+              <button type="button" className="apply-copy" onClick={copyHomepageLink}>
+                {linkCopied ? { ko: "주소 복사됐어요", en: "Address copied", zh: "地址已复制", ja: "住所をコピーしました", es: "Dirección copiada" }[lang] : { ko: "홈페이지 주소 복사", en: "Copy homepage address", zh: "复制主页地址", ja: "ホームページの住所をコピー", es: "Copiar dirección" }[lang]}
+              </button>
+            </div>
+            <p role="status" style={{ margin: "6px 0 0", overflowWrap: "anywhere" }}>
+              <span style={{ userSelect: "all" }}>https://btstango.com/</span>
+              {linkCopyFailed ? <><br />{{ ko: "자동 복사가 안 되면 위 주소를 길게 눌러 직접 복사하세요.", en: "If automatic copying failed, press and hold the address above to copy it manually.", zh: "如果自动复制失败，请长按上方地址手动复制。", ja: "自動コピーできない場合は上のURLを長押ししてコピーしてください。", es: "Si falla la copia automática, mantén pulsada la dirección de arriba para copiarla." }[lang]}</> : null}
+            </p>
           </div>
         ) : null}
       </article>
