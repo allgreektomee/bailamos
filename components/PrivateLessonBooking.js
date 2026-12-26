@@ -233,7 +233,8 @@ export default function PrivateLessonBooking() {
   const { lang } = useI18n();
   const { openContact } = useContactDialog();
   const L = labels[lang] || labels.ko;
-  const kakaoHref = teachers.find((teacher) => teacher.id === "jiwoon")?.kakao;
+  const jiwoonKakaoHref = teachers.find((teacher) => teacher.id === "jiwoon")?.kakao;
+  const ellyKakaoHref = teachers.find((teacher) => teacher.id === "elly")?.kakao;
   const [now] = useState(() => seoulNow());
   const [teacher, setTeacher] = useState("");
   const [count, setCount] = useState("");
@@ -378,8 +379,8 @@ export default function PrivateLessonBooking() {
       <div className="private-contact-box">
         <p>{L.contactIntro}</p>
         <div className="private-contact-actions">
-          <a href={kakaoHref}>{L.jiwoonKakao}</a>
-          <a href={kakaoHref}>{L.ellyKakao}</a>
+          <a href={jiwoonKakaoHref}>{L.jiwoonKakao}</a>
+          <a href={ellyKakaoHref}>{L.ellyKakao}</a>
         </div>
       </div>
       <dl className="meta private-meta">
