@@ -33,6 +33,10 @@ export default function PrivateLessons({ lessons }) {
                       <span>{t("rentalOnce")}</span>
                     </p>
                     <p className="lesson-pack">
+                      {t("pack5Prefix")} {won(lang, option.pack5)}
+                      <span>{t("rentalPack5")}</span>
+                    </p>
+                    <p className="lesson-pack">
                       {t("packPrefix")} {won(lang, option.pack)}
                       <span>{t("rentalPack")}</span>
                     </p>
