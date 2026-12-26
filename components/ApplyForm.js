@@ -157,8 +157,14 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
+    // 다른 화면에서 먼저 잡아 둔 설치 신호가 있으면 그대로 쓴다.
+    if (window.__bailamosInstallPrompt) setInstallPrompt(window.__bailamosInstallPrompt);
+    if (window.__bailamosInstalled) setInstallDone(true);
+    // 아이폰 사파리는 자동 설치 창이 없어서 안내를 바로 보여 준다.
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) setShowInstallGuide(true);
     const onPrompt = (event) => {
       event.preventDefault();
+      window.__bailamosInstallPrompt = event;
       setInstallPrompt(event);
     };
     const onInstalled = () => {
@@ -174,10 +180,12 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
   }, []);
 
   async function installShortcut() {
-    if (installPrompt) {
-      installPrompt.prompt();
-      const choice = await installPrompt.userChoice.catch(() => null);
+    const promptEvent = installPrompt || window.__bailamosInstallPrompt;
+    if (promptEvent) {
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice.catch(() => null);
       if (choice && choice.outcome === "accepted") setInstallDone(true);
+      window.__bailamosInstallPrompt = null;
       setInstallPrompt(null);
       return;
     }

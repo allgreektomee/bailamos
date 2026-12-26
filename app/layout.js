@@ -78,6 +78,14 @@ export default function RootLayout({ children }) {
             모든 화면에 꼭 보이도록 head 에 직접 넣는다(2026-12-08). */}
         <link rel="alternate" type="application/rss+xml" title="Bailamos Tango" href="https://btstango.com/rss.xml" />
         {/* GA4 — gtag.js 를 먼저 받고, 곧바로 config 를 부른다(2026-12-10). */}
+        {/* 홈페이지 바로가기(앱 설치): 어느 화면에서든 설치 신호를 먼저 잡아 두고 서비스워커를 등록한다.
+            신청 완료 화면 버튼을 누르면 이 신호로 폰의 설치 창이 바로 뜬다. */}
+        <Script id="install-capture" strategy="beforeInteractive">
+          {`window.__bailamosInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bailamosInstallPrompt = e; });
+window.addEventListener('appinstalled', function () { window.__bailamosInstallPrompt = null; window.__bailamosInstalled = true; });
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function () {}); }`}
+        </Script>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
           strategy="afterInteractive"
