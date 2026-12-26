@@ -1718,3 +1718,7 @@
 - 수정: 엘리&지운 1회 25만원, 5회(3개월 이내) 118.75만원, 10회(6개월 이내) 225만원. 엘리·지운 단독 1회 15만원, 5회(3개월 이내) 71.25만원, 10회(6개월 이내) 135만원. 단독에도 5회를 새로 넣었다.
 - 수정: `lib/privateLesson.js` 신청 횟수·금액·할인 표시, `components/PrivateLessonBooking.js` 횟수·수강료 안내 5개 언어, `lib/teachers.js`·`components/PrivateLessons.js` 홈 카드 5회·10회 가격, `lib/i18n.js`·`lib/en.js` 할인 문구, `lib/curriculum.js` 개인레슨 기간 표기를 맞췄다. 대관료 회당 1만원 별도는 그대로다.
 - 실제 신청 제출 테스트 안 함.
+
+### 2026-12-26 19:20 · SISI (개인레슨 가격 표기)
+- 지운 님 지시: 표기를 118만 7천 5백원, 71만 2천 5백원으로 한다.
+- 수정: `lib/teachers.js` 홈 카드, `components/PrivateLessonBooking.js` 수강료 안내와 금액 표시 함수(1187500→118만 7천 5백원, 712500→71만 2천 5백원), `lib/privateLesson.js` 주석 표기를 바꿨다. 금액 자체는 그대로다.

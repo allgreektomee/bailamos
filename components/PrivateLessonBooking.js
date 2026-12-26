@@ -27,7 +27,7 @@ const labels = {
     count: "신청 횟수", time: "시간", oneHour: "1시간", fee: "수강료",
     togetherHead: "엘리&지운", soloHead: "엘리·지운 단독",
     countBody: "엘리&지운 1회·5회·10회\n엘리·지운 단독 1회·5회·10회\n5회-3개월 이내(5% 할인), 10회-6개월 이내(10% 할인)",
-    feeBody: "엘리&지운\n1회 25만원\n5회 118.75만원(5% 할인)\n10회 225만원(10% 할인)\n엘리·지운 단독\n1회 15만원\n5회 71.25만원(5% 할인)\n10회 135만원(10% 할인)\n대관료 별도(회당 1만원)",
+    feeBody: "엘리&지운\n1회 25만원\n5회 118만 7천 5백원(5% 할인)\n10회 225만원(10% 할인)\n엘리·지운 단독\n1회 15만원\n5회 71만 2천 5백원(5% 할인)\n10회 135만원(10% 할인)\n대관료 별도(회당 1만원)",
     who: "수강 대상", whoBody: "1인 혹은 커플, 빠른 시간에 레벨업을 하고 싶은 모든 분",
     place: "장소", placeBody: "스튜디오 엘리(대관료 1만원) 또는 홍대 인근 연습실 대관(수강생이 예약, 대관 시)",
     apply: "신청하기", teacher: "선생님", teacherChoice: "선생님 선택 (고민중이실 경우 지운 선택 후 상담 받으세요)", countScheduleChoice: "신청 횟수·일정 선택 (고민 중이실 경우 선택 하지마시고 상담부터 받으셔도 됩니다.)", teacherPlaceholder: "선생님을 골라 주세요", sessions: (n) => `${n}회`,
@@ -56,7 +56,11 @@ const labels = {
     done: "신청이 접수됐습니다. 선생님이 연락해 일정을 상의하고, 확정 후 입금하시면 신청이 완료됩니다.",
     money: (n) => {
       if (n % 10000 === 0) return `${n / 10000}만원`;
-      if (n > 10000 && n % 1000 === 0) return `${Math.floor(n / 10000)}만${(n % 10000) / 1000}천원`;
+      if (n > 10000 && n % 100 === 0) {
+        const man = Math.floor(n / 10000), rest = n % 10000;
+        const cheon = Math.floor(rest / 1000), baek = Math.floor((rest % 1000) / 100);
+        return `${man}만${cheon ? ` ${cheon}천` : ""}${baek ? ` ${baek}백` : ""}원`;
+      }
       return `${n.toLocaleString("ko-KR")}원`;
     },
     withinMonths: (n) => `${n}개월 이내`, discount: (n) => `${n}% 할인`,
