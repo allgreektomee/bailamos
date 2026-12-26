@@ -755,6 +755,12 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
         </Link>
         <h1>{t("applyDone")}</h1>
         <p className="apply-sent">{t("applySent")}</p>
+        {course === "intensive" ? null : (
+          <>
+            <p className="apply-sent-note">{{ ko: "계좌 복사 후 입금을 완료하시면 48시간 이내에 문자가 발송되고 신청이 완료됩니다.", en: "After you copy the account and complete your payment, a text message will be sent within 48 hours and your application will be complete.", zh: "复制账号并完成汇款后，48小时内会发送短信，报名即完成。", ja: "口座をコピーして入金を完了すると、48時間以内にSMSが送信され、申し込みが完了します。", es: "Después de copiar la cuenta y completar el pago, recibirás un mensaje de texto en 48 horas y tu inscripción quedará completa." }[lang]}</p>
+            <p className="apply-sent-note">{{ ko: "※ 문자가 오지 않으실 경우 홈페이지 문의에서 문의해 주세요.", en: "※ If you do not receive the text, please contact us through the homepage inquiry.", zh: "※ 如果没有收到短信，请通过主页咨询联系我们。", ja: "※ SMSが届かない場合は、ホームページのお問い合わせからご連絡ください。", es: "※ Si no recibes el mensaje, contáctanos desde la consulta de la página." }[lang]}</p>
+          </>
+        )}
         {/* 신청 완료 화면에도 금액과 계좌 복사를 한 번 더 보여 준다(인텐시브는 단톡방 안내 후 입금이라 계좌 복사는 두지 않는다). */}
         <div className="apply-sent-price">
           {priceBlock}
