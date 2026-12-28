@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/components/Language";
 import { ContactProvider } from "@/components/ContactDialog";
 import SiteNav from "@/components/SiteNav";
+import { PwaProvider } from "@/components/PwaInstall";
 import CampaignAttribution from "@/components/CampaignAttribution";
 import { SITE_DESCRIPTION, SITE_TITLE, danceSchoolLd, graphJson, webSiteLd } from "@/lib/seo";
 import "./globals.css";
@@ -103,6 +104,7 @@ gtag('config', '${GA_MEASUREMENT_ID}');`}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd }} />
         <CampaignAttribution />
         <LanguageProvider>
+          <PwaProvider>
           <ContactProvider>
             <header className="topbar">
               <a className="logo" href="/" aria-label="BAILAMOS TANGO">
@@ -112,6 +114,7 @@ gtag('config', '${GA_MEASUREMENT_ID}');`}
             </header>
             {children}
           </ContactProvider>
+          </PwaProvider>
         </LanguageProvider>
         {/* Vercel Web Analytics — Vercel 프로젝트에서 Analytics 를 켜면 그때부터 집계된다(2026-12-10). */}
         <Analytics />

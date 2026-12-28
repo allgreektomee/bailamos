@@ -15,5 +15,10 @@ export default function manifest() {
       { src: "/icon.png?v=20261219", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
     ],
+    shortcuts: [
+      { name: "수업 일정", url: "/#week", icons: [{ src: "/icon.png?v=20261219", sizes: "192x192" }] },
+      { name: "수업 신청", url: "/apply", icons: [{ src: "/icon.png?v=20261219", sizes: "192x192" }] },
+      { name: "명랑만화", url: "/comics", icons: [{ src: "/icon.png?v=20261219", sizes: "192x192" }] },
+    ],
   };
 }
