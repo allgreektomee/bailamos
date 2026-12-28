@@ -13,6 +13,7 @@ import NaverMapCard from "@/components/NaverMapCard";
 import TechTreeMap from "@/components/TechTreeMap";
 import { classes, resolveCourse } from "@/lib/curriculum";
 import { photoAlt } from "@/lib/photoAlts";
+import BlogImage from "@/components/BlogImage";
 import { isApplyClosed, monthDay, noticeCourses, noticeSoonCourses } from "@/lib/apply";
 import { dayName, localizeCourse } from "@/lib/i18n";
 import { maps, applyHref, inmuFacebook, inmuFacebookPhone } from "@/lib/links";
@@ -480,8 +481,7 @@ function PostCard({ post }) {
       {post.cover ? (
         // 네이버 RSS 썸네일(blogthumb.pstatic.net)은 다른 사이트 주소를 referer 로 보내면 403 으로 막는다.
         // 홈 카드에서도 사진이 뜨도록 referrer 를 보내지 않는다.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <BlogImage
           src={post.cover}
           alt={photoAlt(post.cover, lang, post.title)}
           loading="lazy"

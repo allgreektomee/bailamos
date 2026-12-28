@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/components/Language";
 import { photoAlt } from "@/lib/photoAlts";
+import BlogImage from "@/components/BlogImage";
 
 const PAGE = 10;
 
@@ -40,8 +41,7 @@ export default function BlogList({ initialPosts, total }) {
             <>
               {post.cover ? (
                 // 네이버 RSS 썸네일(blogthumb.pstatic.net)은 referer를 보내면 403이라 보내지 않는다(홈 카드와 같음).
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <BlogImage
                   src={post.cover}
                   alt={photoAlt(post.cover, lang, post.title)}
                   loading="lazy"
