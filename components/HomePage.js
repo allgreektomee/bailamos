@@ -550,7 +550,7 @@ export default function HomePage({ dateQuery, latestPost, today, nowIso }) {
   const beginnerGrade = beginner?.name.match(/(\d+)기/)?.[1];
   const beginnerDate = beginner?.start && (beginner.start >= today || beginner.status === "open") ? monthDay(beginner.start) : "";
   const beginnerAction = lang === "ko"
-    ? `땅고 처음이라면 · 초급${beginnerGrade ? ` ${beginnerGrade}기` : ""} 보기`
+    ? `탱고 처음이라면 · 초급${beginnerGrade ? ` ${beginnerGrade}기` : ""} 보기`
     : heroBeginnerLabels[lang] || heroBeginnerLabels.ko;
   const beginnerLabel = beginnerDate
     ? `${beginnerAction} · ${beginner.cohortApproved ? t("noticeOpening")(beginnerDate) : `${beginnerDate} ${t("openingSoon")}`}`
