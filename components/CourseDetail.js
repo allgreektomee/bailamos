@@ -56,6 +56,10 @@ const detailLabels = {
     ja: "Studio Elly（弘大・延南洞）",
     es: "Studio Elly, Hongdae · Yeonnam-dong",
   },
+  capacity: { ko: "정원", en: "Capacity", zh: "名额", ja: "定員", es: "Cupo" },
+  capacityValue: { ko: "15커플", en: "15 couples", zh: "15对", ja: "15カップル", es: "15 parejas" },
+  deadline: { ko: "신청 마감", en: "Application deadline", zh: "报名截止", ja: "申込締切", es: "Cierre de inscripción" },
+  deadlineValue: { ko: "개강일", en: "Opening day", zh: "开课日", ja: "開講日", es: "Día de inicio" },
   privateFee: {
     ko: "1회 15만원부터 (엘리·지운 함께 25만원)",
     en: "From 150,000 won per session (Elly & Jiwoon together 250,000 won)",
@@ -426,6 +430,14 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
       <dd>{periodText(course, t)}</dd>
       <dt>{t(course.id === "practica" ? "practicaFee" : "tuition")}</dt>
       <dd>{feeText(course, lang)}</dd>
+      {course.id === "beginner" && !ongoing ? (
+        <>
+          <dt>{detailLabels.capacity[lang] || detailLabels.capacity.ko}</dt>
+          <dd>{detailLabels.capacityValue[lang] || detailLabels.capacityValue.ko}</dd>
+          <dt>{detailLabels.deadline[lang] || detailLabels.deadline.ko}</dt>
+          <dd>{`${detailLabels.deadlineValue[lang] || detailLabels.deadlineValue.ko}${opening ? ` · ${longDate(lang, opening)}` : ""}`}</dd>
+        </>
+      ) : null}
       <dt>{t(course.id === "practica" ? "practicaWho" : "who")}</dt>
       <dd>{course.target}</dd>
       <dt>{t("place")}</dt>
@@ -459,7 +471,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
             🌹 땅고 처음이라면 초급 4기부터
           </p>
           <p style={{ margin: "10px 0 0", lineHeight: 1.7 }}>
-            2027년 1월 30일 토요일 18:10 개강 · 매주 토요일 18:10–19:10 · 8주 · 수강료 10만원
+            2027년 1월 30일 토요일 18:10 개강 · 매주 토요일 18:10–19:10 · 8주 · 수강료 10만원 · 정원 15커플 · 신청 마감은 개강일
           </p>
           <p style={{ margin: "8px 0 0", lineHeight: 1.7 }}>
             혼자 와도 괜찮아요. 춤을 한 번도 배워본 적 없어도 시작할 수 있어요. 중간에 쉬어도 괜찮아요. 초급 수업은 <strong className="retake-highlight">무제한 재수강</strong>이라, 다시 오시면 돼요.
