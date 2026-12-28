@@ -10,7 +10,7 @@ import { classState, hasClassFrame, openingFor, resolveCourse, showsWhen } from 
 import { applyHref, applyPrices, applyWindow, noticeCourses } from "@/lib/apply";
 import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
 import { photoAlt } from "@/lib/photoAlts";
-import { nextOpening, openingAfter } from "@/lib/calendar";
+import { lifecycleCohorts, nextOpening, openingAfter } from "@/lib/calendar";
 import { trackEvent } from "@/lib/analytics";
 
 // '수업 오실 때 준비사항' 항목별 장식 아이콘. 순서(신발 → 복장 → 준비물)로 붙이고
@@ -233,6 +233,18 @@ function courseTerm(t, lang, courseId, key) {
     : t(key);
 }
 
+// 중급·걷기 상세에 현재 안내 회차와 그 뒤 회차를 글자로 명시.
+const cohortLabels = {
+  ko: { opening: "이번 개강일", period: "이번 기간", preview: "차기 회차 미리보기", nextOpening: "차기 회차 개강일", nextPeriod: "차기 회차 기간" },
+  en: { opening: "This cohort starts", period: "This cohort length", preview: "Next cohort preview", nextOpening: "Next cohort starts", nextPeriod: "Next cohort length" },
+  zh: { opening: "本期开课日", period: "本期周期", preview: "下期课程预览", nextOpening: "下期开课日", nextPeriod: "下期周期" },
+  ja: { opening: "今回の開講日", period: "今回の期間", preview: "次回コース案内", nextOpening: "次回の開講日", nextPeriod: "次回の期間" },
+  es: { opening: "Inicio de este curso", period: "Duración de este curso", preview: "Próxima edición", nextOpening: "Inicio de la próxima edición", nextPeriod: "Duración de la próxima edición" },
+};
+function cohortTerm(courseId, lang, key, fallback) {
+  return ["intermediate", "walk"].includes(courseId) ? (cohortLabels[lang] || cohortLabels.ko)[key] : fallback;
+}
+
 function NextPreview({ courseId, preview, today, action, openingSoon, sameWeeks = [] }) {
   const { lang, t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -246,6 +258,11 @@ function NextPreview({ courseId, preview, today, action, openingSoon, sameWeeks 
   const changes = preview.changes || [];
   const sameTopics = pending || changed ? [] : sameWeeks.map((week, index) => ({ week: index + 1, topic: week.topic })).filter((week) => week.topic);
   const visibleTopics = changed ? changes : sameTopics;
+  const previewLabel = cohortTerm(courseId, lang, "preview", t("nextPreview"));
+  // 차기 기간은 커리큘럼 변경 항목 수가 아니라 실제 달력의 회차 수를 사용한다.
+  const nextPeriod = courseId === "walk" && opening
+    ? lifecycleCohorts(preview.key).find((cohort) => cohort.start === opening.date)?.dates.length || 0
+    : 0;
   return (
     <div className="next-preview">
       <div className="next-preview-row">
@@ -256,7 +273,7 @@ function NextPreview({ courseId, preview, today, action, openingSoon, sameWeeks 
           aria-controls="next-preview-panel"
           onClick={() => setOpen((value) => !value)}
         >
-          {t("nextPreview")}
+          {previewLabel}
           <span className="next-preview-caret" aria-hidden="true">
             ▾
           </span>
@@ -267,18 +284,19 @@ function NextPreview({ courseId, preview, today, action, openingSoon, sameWeeks 
         id="next-preview-panel"
         className={open ? "next-preview-box is-open" : "next-preview-box"}
         role="region"
-        aria-label={t("nextPreview")}
+        aria-label={previewLabel}
         aria-hidden={!open}
       >
         <div className="next-preview-inner">
           <div className="next-preview-card">
             <dl className="next-preview-facts">
-              <dt>📅 {t("nextPreviewWhen")}</dt>
+              <dt>📅 {cohortTerm(courseId, lang, "nextOpening", t("nextPreviewWhen"))}</dt>
               <dd>
                 {opening
                   ? `${longDate(lang, opening.date)}${opening.time ? ` ${opening.time}` : ""}`
                   : t(openingSoon ? "openingSoon" : "nextTbd")}
               </dd>
+              {nextPeriod ? <><dt>{cohortTerm(courseId, lang, "nextPeriod", t("period"))}</dt><dd>{t("weeksOf")(nextPeriod)}</dd></> : null}
               <dt>📋 {t("curriculum")}</dt>
               <dd>{pending ? t("nextPending") : courseTerm(t, lang, courseId, changed ? "nextChanged" : "nextSame")}</dd>
             </dl>
@@ -287,7 +305,7 @@ function NextPreview({ courseId, preview, today, action, openingSoon, sameWeeks 
                 {/* 다음 회차 커리큘럼을 통째로 아는 과정(초급 트레이닝 특강)은 '변경 내역' 대신
                     '다음 기수 커리큘럼'으로 이름을 붙인다(nextPreview.fullCurriculum). */}
                 <p className="next-preview-changes-label">
-                  {courseTerm(t, lang, courseId, !changed || preview.fullCurriculum ? "nextCurriculum" : "nextChanges")}
+                  {courseTerm(t, lang, courseId, !changed || preview.fullCurriculum || (nextPeriod > 0 && visibleTopics.length === nextPeriod) ? "nextCurriculum" : "nextChanges")}
                 </p>
                 <ul className="next-preview-changes">
                   {visibleTopics.map((change, index) => (
@@ -374,7 +392,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
         </div>
       ) : openingShown ? (
         <>
-          <dt className="opening-label">{t(course.id === "practica" ? "practicaOpenLabel" : "openingDate")}</dt>
+          <dt className="opening-label">{cohortTerm(courseId, lang, "opening", t(course.id === "practica" ? "practicaOpenLabel" : "openingDate"))}</dt>
           <dd className="opening-date">
             {opening
               ? course.id === "practica"
@@ -404,7 +422,7 @@ export default function CourseDetail({ courseId, today, dateQuery, mode }) {
           <dd>{course.scheduleLabel}</dd>
         </>
       ) : null}
-      <dt>{t("period")}</dt>
+      <dt>{cohortTerm(courseId, lang, "period", t("period"))}</dt>
       <dd>{periodText(course, t)}</dd>
       <dt>{t(course.id === "practica" ? "practicaFee" : "tuition")}</dt>
       <dd>{feeText(course, lang)}</dd>

@@ -29,6 +29,14 @@ const nextConfig = {
   // 공유된 옛 주소가 404로 막히지 않게 초급 상세로 넘긴다.
   async redirects() {
     return [
+      // 대표 주소를 통일하며 모든 하위 경로와 쿼리를 그대로 넘긴다.
+      // www 호스트에서만 동작하므로 다른 도메인·개발 미리보기에는 영향 없음.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.btstango\\.com" }],
+        destination: "https://btstango.com/:path*",
+        permanent: true,
+      },
       {
         source: "/courses/principiante-2027",
         destination: "/classes/beginner",
