@@ -6,7 +6,7 @@ import { shareMetadata } from "@/lib/shareMeta";
 export const metadata = shareMetadata({
   title: "BAILAMOS TANGO · 아르헨티나 탱고(땅고)",
   description:
-    "땅고 처음이라면 초급 4기부터. 2027년 1월 30일 토요일 18:10 개강 · 8주 10만원 · 무제한 재수강 · 혼자 와도 괜찮아요. 홍대·연남동 스튜디오 엘리에서 아르헨티나 탱고(땅고)를 처음부터 배워요.",
+    "홍대·연남동 스튜디오 엘리의 아르헨티나 탱고(땅고) 클래스 Bailamos Tango. 초급부터 상급 정규수업과 특강, 쁘락띠까, 수요 밀롱가까지. 처음이라면 2027년 1월 30일 개강하는 초급 4기부터 시작하세요.",
   path: "/",
 });
 

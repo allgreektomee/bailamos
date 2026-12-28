@@ -6,7 +6,7 @@ import { shareMetadata } from "@/lib/shareMeta";
 export const metadata = shareMetadata({
   title: "아르헨티나 탱고(땅고)란? · BAILAMOS TANGO",
   description:
-    "아르헨티나 탱고(땅고)는 어디서 왔고 어떤 춤인지, 음악과 밀롱가는 무엇인지, 처음 배우는 분을 위해 쉽게 정리했어요.",
+    "아르헨티나 탱고(땅고)는 어떤 춤인지, 혼자 가도 되는지, 신발과 복장, 결석과 환불까지. 처음 배우는 분이 자주 묻는 질문을 홍대·연남동 스튜디오 엘리 기준으로 쉽게 정리했어요.",
   path: "/argentine-tango",
   image: "/about-tango.jpg",
   imageAlt: "아르헨티나 탱고(땅고)",

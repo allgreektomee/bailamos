@@ -4,7 +4,7 @@ import { shareMetadata } from "@/lib/shareMeta";
 export const metadata = shareMetadata({
   title: "수업 신청 · BAILAMOS TANGO",
   description:
-    "Bailamos Tango 수업 신청서. 과정과 역할(리더·팔로워·커플), 주차를 고르면 수업료와 계좌 안내가 나옵니다. 초급 4기는 2027년 1월 30일 토요일 18:10 개강, 8주 10만원, 무제한 재수강이에요.",
+    "Bailamos Tango 수업 신청 방법. 원하는 과정과 역할(리더·팔로워·커플)을 고르고 신청하면 수업료와 입금 안내가 나옵니다. 계좌 복사 후 입금하면 48시간 이내에 완료 문자가 발송돼요.",
   path: "/apply",
 });
 

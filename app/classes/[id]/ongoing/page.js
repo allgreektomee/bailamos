@@ -22,7 +22,11 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const course = classes.find((item) => item.id === id);
   if (!course) return { title: "커리큘럼" };
-  return { title: `${course.name} · BAILAMOS TANGO` };
+  return {
+    title: `${course.name} 진행 중 · BAILAMOS TANGO`,
+    description: `지금 진행 중인 ${course.name} 수업 안내예요. 홍대·연남동 스튜디오 엘리의 아르헨티나 탱고(땅고) 수업 일정과 일일수강 신청을 확인하세요.`,
+    alternates: { canonical: `/classes/${course.id}/ongoing` },
+  };
 }
 
 export default async function Page({ params, searchParams }) {
