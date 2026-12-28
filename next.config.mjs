@@ -1,6 +1,8 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodePublicAssets } from "./scripts/decode-public-assets.mjs";
+import { prepareBlogWebp } from "./scripts/prepare-blog-webp.mjs";
+import nextConstants from "next/constants.js";
 
 // public/ 아래 .b64 텍스트로 올린 영상 등 바이너리를 빌드 시작 때 복원한다.
 // (GitHub 커넥터가 UTF-8 텍스트만 push할 수 있어 만든 길, 2026-12-25)
@@ -18,6 +20,16 @@ const nextConfig = {
   },
   async headers() {
     return [{
+      source: "/:path*",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        // Deliberately no restrictive script/frame-src: existing Next hydration,
+        // analytics, Maps, YouTube, and Naver Clip must continue to work.
+        { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'" },
+      ],
+    }, {
       source: "/sw.js",
       headers: [
         { key: "Content-Type", value: "application/javascript; charset=utf-8" },
@@ -57,4 +69,12 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// The production build/dev server create derivatives before bundling the
+// manifest. Production start only reads the frozen build output.
+export default async function config(phase) {
+  if ([nextConstants.PHASE_PRODUCTION_BUILD, nextConstants.PHASE_DEVELOPMENT_SERVER].includes(phase)) {
+    const generated = await prepareBlogWebp(path.dirname(fileURLToPath(import.meta.url)));
+    console.log(`Blog WebP: ${generated.length} verified derivatives`);
+  }
+  return nextConfig;
+}

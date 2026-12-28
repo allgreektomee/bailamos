@@ -1,3 +1,5 @@
+import BlogImage from "@/components/BlogImage";
+
 /** 블로그용 아주 작은 마크다운 변환기. 서버에서 그린다.
  *  지원: 문단(빈 줄 구분, 줄바꿈 유지) · ## / ### 제목 · - 목록 · > 인용 · --- 구분선
  *        ![설명](사진) · [글](주소) · [![설명](사진)](주소) · **굵게** */
@@ -23,8 +25,7 @@ function inline(text, keyPrefix = "i") {
         </a>,
       );
     } else if (m[4] !== undefined) {
-      // eslint-disable-next-line @next/next/no-img-element
-      out.push(<img key={key} src={m[4]} alt={m[3]} loading="lazy" />);
+      out.push(<BlogImage key={key} src={m[4]} alt={m[3]} loading="lazy" />);
     } else {
       out.push(<strong key={key}>{m[5]}</strong>);
     }
@@ -89,8 +90,7 @@ export default function Markdown({ source }) {
         if (image) {
           return (
             <figure key={key}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image[2]} alt={image[1]} loading="lazy" />
+              <BlogImage src={image[2]} alt={image[1]} loading="lazy" />
             </figure>
           );
         }
@@ -99,8 +99,7 @@ export default function Markdown({ source }) {
           return (
             <figure key={key}>
               <a href={linkedImage[3]} target="_blank" rel="noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={linkedImage[2]} alt={linkedImage[1]} loading="lazy" />
+                <BlogImage src={linkedImage[2]} alt={linkedImage[1]} loading="lazy" />
               </a>
             </figure>
           );
