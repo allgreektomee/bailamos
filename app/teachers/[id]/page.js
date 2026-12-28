@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import TeacherArticle from "@/components/TeacherArticle";
 import { getTeacher, performances, teachers } from "@/lib/teachers";
+import { graphJson, teacherPersonLd } from "@/lib/seo";
 import { shareMetadata } from "@/lib/shareMeta";
 
 export function generateStaticParams() {
@@ -26,5 +27,11 @@ export default async function Page({ params }) {
   const { id } = await params;
   const teacher = getTeacher(id);
   if (!teacher) notFound();
-  return <TeacherArticle teacher={teacher} performances={performances} />;
+  const person = teacherPersonLd(teacher);
+  return (
+    <>
+      {person && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graphJson([person]) }} />}
+      <TeacherArticle teacher={teacher} performances={performances} />
+    </>
+  );
 }
