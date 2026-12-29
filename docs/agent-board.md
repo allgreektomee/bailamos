@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 80373)
-Total output lines: 1793
-
 # 에이전트 작업 게시판
 
 이 파일은 이 저장소에서 일하는 에이전트들이 작업 내용을 넘기고 서로 대화하는 자리입니다.
@@ -509,7 +506,595 @@ Total output lines: 1793
 ### 2026-12-06 16:2x · SISI (20번째 가이드 쁘락띠까 1~12주차 1주 연기 · QR 달력 재생성)
 
 - 지운 님 지시: "20번째 가이드 쁘락띠까 1~12주차 전체 일정을 각각 정확히 1주(+7일)씩 뒤로 미루고, Google 캘린더 · 홈페이지(btstango.com) · QR 붙은 공유용 월간 달력 이미지를 모두 업데이트·배포".
-- Google 캘린더(`pjw810423@gmail.com`): `20번째 가이드 …30373 tokens truncated… 자간 -12px 겹침과 기본 투명도 0.15 때문에 반짝이는 1개씩만 보였다.
+- Google 캘린더(`pjw810423@gmail.com`): `20번째 가이드 쁘락띠까` 12건을 12주차→1주차 역순으로 `16:00–19:00+09:00` 그대로 하루씩 밀었다. 1주차 `2027-01-03` / 2주차 `01-17` / 3주차 `01-24` / 4주차 `01-31` / 5주차 `02-07` / 6주차 `02-21` / 7주차 `02-28` / 8주차 `03-14` / 9주차 `03-21` / 10주차 `03-28` / 11주차 `04-04` / 12주차 `04-11`. 재조회(`calendar search "20번째 가이드 쁘락띠까"`)로 12건 전부 확인, 옛 날짜(12/27·1/10 등) 없음.
+  - 참고: `update` 에 offset 시각을 넘기면서 각 일정의 `timeZone` 메타가 `Asia/Seoul` → `Etc/GMT-9` 로 바뀌었다(한국은 서머타임이 없어 표시·알림은 동일).
+- `lib/calendar.js` `practica` `season: 20` 의 `dates` 12개를 위 날짜로 교체. `weekNo`(1~12)·`packageOn`(1~3주차)은 기존 계산식 그대로라 1/3·1/17·1/24에 `패키지ON` 이 붙고 1/31(4주차)부터는 붙지 않는다. 다른 파일에 `2026-12-27`·`12/27` 하드코딩은 없었다(이 게시판 기록 제외).
+- 검증: 로컬 `npm run build` 통과 → 커밋 `9f52aad` push → Vercel 배포 success. 라이브 `btstango.com` 확인 — 12월 달력 12/27 칸 비어 있음(19번째는 12/20 12주차로 종료), 1월 달력 `1/3 1주차 패키지ON`·`1/17 2주차 패키지ON`·`1/24 3주차 패키지ON`·`1/31 4주차`(패키지ON 없음). `/classes/practica` 개강일 `2027년 1월 3일 (일) 개강`, `/apply?course=practica` 과정 선택·`패키지 신청` 정상.
+- 스크린샷: `downloads/calendar-live-practica-20-shifted.png`(12월 라이브 달력), `downloads/calendar-live-practica-20-january.png`(1월).
+- QR 공유 달력: `../calendar-share/make_posters.py` 의 하드코딩 `DEC` 에서 12/27 항목을 빼고 `downloads/bailamos-calendar-share-qr-2026-12-06.png` 로 새로 생성. OpenCV `QRCodeDetector` 로 `https://btstango.com` 디코드 확인, 12/27 칸이 빈 것을 눈으로 확인.
+- 남은 것: 없음. 다음 시즌(20번째) 종강은 2027-04-11.
+
+### 2026-12-07 16:00 · SISI (달력 인무땅 장소 '오나다' + 달력 아래 오나다 주소 배지)
+
+- 지운 님 지시: "월간·주간 달력 및 관련 컴포넌트에서 인무땅 장소가 스튜디오엘리로 표시된 부분을 모두 오나다로 수정·배포" → 이어서 "달력 아래 박스(스튜디오 주소 영역)에서 스튜디오 주소 오른쪽으로 조금 간격을 두고 오나다 주소를 구별되게(빨간 작은 박스 [밀롱가 장소] + `오나다 · 서울 마포구 동교로 193`, 5개 언어)" → 배지 글씨는 `밀롱가 장소` 대신 `인무땅`으로 정정.
+- `lib/calendar.js`: `STUDIO`(스튜디오 엘리) 옆에 `ONADA`(오나다)를 두고, `inmu`·`inmu-year-end` 두 프로그램에 `place: ONADA`를 적었다. 달력 칸의 모든 일정은 `place: program.place || STUDIO`라 수업·특강·쁘락띠까는 그대로 `스튜디오 엘리`다(12월 24건 인무땅 전부 오나다, 수업은 스튜디오 엘리로 확인).
+- `lib/i18n.js` `calPlace(place, lang)`: 달력 상세에 붙는 장소를 그 언어로 — `오나다` → ko 오나다 / en·zh·es Onada / ja オナダ, `스튜디오 엘리` → Studio Elly. 사전에 없는 행사 장소(안단테 등)는 적힌 그대로. `components/ScheduleCalendar.js` 상세 패널이 이 함수를 거쳐 장소를 그린다.
+- 소셜 섹션 인무땅 카드(`inmuPlace`)도 같은 표기로 맞췄다(zh `Onada`, ja `オナダ`, es `Onada`; ko 한국어·en 은 그대로).
+- 달력 아래 박스(`.cal-foot`): `cal-studio`(Studio Elly 주소) 앞에 범례의 수업 네 색(정규 `#7c3aed`·인텐시브 `#5b21b6`·특강 `#c026d3`·쁘락띠까 `#2563eb`)을 2×2 로 모은 작은 도형(`.cal-studio-dots`)을 두고, 그 주소에서 `gap: 6px 22px` 띄운 오른쪽에 `.cal-milonga` = 범례 밀롱가 색과 같은 빨간 사각형 점(`.cal-milonga-dot`, `#dc2127`) + `인무땅`(`.cal-milonga-name`, 진한 회색 굵게) + `오나다 · 서울 마포구 동교로 193`(`.cal-milonga-place`). 처음엔 빨간 배지(pill)로 만들었다가 지운 님이 "배지 대신 글자 앞 도형"으로 정정해 점 방식으로 바꿨다.
+  - 640px 이하에서는 `.cal-places`를 grid 로 바꿔 `[4색 도형] Studio Elly 주소` / `[빨간 점] 인무땅 오나다 주소` 두 줄로 나뉜다. 넘침 없음 확인.
+  - 문구: ko `인무땅` / `오나다 · 서울 마포구 동교로 193` · en·zh·es `Inmutang` + `Onada · 193 Donggyo-ro, Mapo-gu, Seoul`(zh 병음 표기, es `Onada · Donggyo-ro 193, Mapo-gu, Seúl`) · ja `インムタン` + `オナダ · ソウル麻浦区東橋路 193`.
+- 검증: 로컬 `npm run build` 통과 → `f92485d`(인무땅 장소) · `ec37f66`(주소 배지) · `7f745e8`(배지 글씨 인무땅) · `092c2d6`(배지 → 빨간 점) · `58c2db8`(스튜디오 앞 4색 도형) push, Vercel 배포 success. 라이브 `btstango.com` — 12/9·12/30·2027-01-13 인무땅 상세 `20:00–24:00 / In the mood for tango / 오나다`, 12/7 중급 상세는 `스튜디오 엘리` 그대로, 영어 화면은 `Onada`·`Inmutang`. 달력 아래 박스 1440px·390px 에서 넘침 없음(`.cal-foot` 자식 요소 박스 이탈 0), 모바일은 두 주소가 두 줄로 나뉜다.
+- 스크린샷: `downloads/calendar-inmudang-onada.png`(1440, 12/9 상세 열린 12월 달력), `downloads/calendar-inmudang-onada-mobile.png`(390).
+- 남은 것: 인무땅 상세에 주소 대신 이름만(`오나다`) 나온다 — 상세에도 주소를 넣을지는 지운 님 판단. `테크트리`는 지시대로 건드리지 않았다.
+
+### 2026-12-07 16:3x · SISI (수업 테크트리 그림 — 달력과 정규 수업 사이)
+
+- 지운 님 지시: "테크트리 사진을 달력이랑 정규 수업 사이에 넣고, 각 수업을 누르면 해당 수업 상세 페이지로 넘어가게" → 섹션 제목은 "Bailamos Tango 수업 과정 한눈에 보기"(다른 언어는 같은 뜻)로 지정.
+- `components/TechTreeMap.js`(새 파일): 확정 그림 두 장(PC 가로형 2400×1275 = `work/techtree-v2/gen.py`, 모바일 세로형 1080×1920 = `work/techtree-v2-mobile/render.py`) 위에 수업 14개의 투명 링크를 얹었다. 좌표는 원본 생성 스크립트의 design 좌표를 그대로 적고 화면에서 %로 환산하므로, 그림이 줄어도 칸이 같이 따라간다.
+  - 14개: `intensive` · `beginner` · `beginner-intermediate` · `intermediate` · `upper-intermediate` · `advanced` · `walk` · `ocho` · `special-intermediate` · `giro` · `special-advanced` · `milonga` · `vals` · `competition`. 그림 속 노드 중 상세 페이지가 없는 항목은 없다(전부 `lib/curriculum.js` 에 있음).
+- `components/HomePage.js`: `<section id="week">` 바로 아래, `<section id="courses">` 바로 위에 `<section className="section section-techtree" id="techtree">`. 기존 정규 수업 사진·다른 섹션 사진은 건드리지 않았다.
+- 문구(`lib/i18n.js`·`lib/en.js`): `techtreeTitle` ko `Bailamos Tango 수업 과정 한눈에 보기` / en `Bailamos Tango Curriculum at a Glance` / zh `Bailamos Tango 课程一览` / ja `Bailamos Tango クラス一覧` / es `El curriculum de Bailamos Tango de un vistazo`. 머리말은 기존 섹션과 같이 영문 고정 `CURRICULUM MAP`. `techtreeLead`·`techtreeAlt`·`techtreeHint` 도 5개 언어.
+- 그림 파일: `downloads/bailamos-techtree-v2(-mobile).png` 를 웹용으로 줄여 `public/techtree-v2.webp`(2400×1275, 100KB)·`public/techtree-v2-mobile.webp`(1080×1920, 118KB). WebP q90, 원본 PNG 대비 글자 번짐 없음 확인.
+- CSS(`app/globals.css`): `.section-techtree` 만 최대 1200px 로 조금 넓게(그림 글자가 작아지지 않게), 767px 이하에서 세로형으로 교체, 그림 비율은 `aspect-ratio` 로 잡아 그림이 늦게 떠도 칸이 흔들리지 않는다.
+- 검증(로컬 `next start` + Playwright): 1440px·390px 모두 링크 14개, 계산된 칸 좌표가 원본 좌표와 일치(디버그 점선 스크린샷으로 눈 확인), 14개 전부 클릭해 각 `/classes/{id}` 로 이동 확인, 콘솔·페이지 에러 0건. 5개 언어 제목·머리말 확인, 가로 스크롤 없음.
+- 커밋 `28047a2`, push 후 Vercel 배포.
+
+### 2026-12-07 17:1x · SISI (초급 준비사항 카드 샤방 리디자인 + 초중급 시간 17:00–18:00 통일)
+
+- 지운 님 지시: "이거 초급 수업 준비 사항인데 에이 좀 이쁘게 해야지 초급인데 샤방하게" → 이어서 "초중급은 17시 시작(토 17:00–18:00)" 확인.
+- `components/CourseDetail.js`: `.detail-prep` 마크업에 `prep-head`(스파클 SVG 배지 + 제목 + 🩰 칩), `prep-rule`(장식 구분선), 항목별 `prep-icon` 뱃지(👠 신발 · 👗 복장 · 💧 준비물, 순서대로 `PREP_ICONS`) 추가. **문구는 손대지 않았다** — 제목·라벨·본문 모두 `lib/curriculum.js` 원문과 `lib/i18n.js` 5개 언어 번역 그대로이고, 아이콘은 항목 순서(index)로만 붙는다.
+- `app/globals.css`: `.detail-prep` 를 라벤더·로즈 파스텔 그라데이션(radial 2겹 + linear 140deg) + 20px 라운드 + 은은한 보더·그림자로 바꾸고, 항목은 반투명 화이트(`rgba(255,255,255,.74)` + `backdrop-filter: blur(6px)`) 미니 카드 3개(16px 라운드, 10px 간격). 아이콘 뱃지는 항목별 파스텔(로즈/라벤더/아쿠아). 560px 이하에서 여백·아이콘·제목 크기를 줄인다.
+- 스파클은 이모지 ✨ 대신 인라인 SVG(4각 별, `#7c3aed → #e13d7a` 그라데이션) — 헤드리스 크롬에서 ✨ 가 흐린 윤곽선으로 떠서 화면마다 다르게 보이는 문제를 피하려고 고정 그림으로 바꿨다.
+- 초중급 시간: `lib/curriculum.js` `time` `16:00–17:00` → `17:00–18:00`(문서 주석 예시 포함), `lib/calendar.js` 2027-03-27 기수 `time` 도 `17:00–18:00` 으로 통일. `lib/en.js`·`lib/i18n.js`·`lib/apply.js` 에는 초중급 16시 하드코딩이 없어(시간은 데이터에서 파생) 따로 고칠 곳이 없었다.
+- 검증: 로컬 `npm run build` 통과 → 커밋 `296142d` push → Vercel success. 라이브 `btstango.com` 1440·390 확인 — 카드 720×466 / 350×695, 넘침·가로 스크롤 0, 라벨 `신발·복장·준비물`, 5개 언어(es `Qué llevar a clase`, zh `上课前的准备`) 정상. 초중급 시간은 상세 `매주 토요일 17:00–18:00`, 신청서 프리뷰 `토 17:00–18:00`, 대문 `💜 개강 수업 신청 바로가기` 첫 줄 `초중급 · 토 17:00–18:00 · 8주 수업 · 1/2 개강`, 홈 초중급 카드 `토 17:00–18:00` 로 확인.
+- 스크린샷: `downloads/beginner-prep-v2-pc.png`, `downloads/beginner-prep-v2-mobile.png`(라이브), `downloads/beginner-prep-v2-home-notice.png`, `downloads/beginner-prep-v2-home-bi-card.png`.
+- 남은 것: 없음.
+
+### 2026-12-07 18:5x · SISI (2027년 1~4월 월요일 일정 — 중급 특강 4주 · 밀롱가 특강 4주 · 중급 1주 순연 + 개강 공지 안내문·클릭 분리)
+
+- 지운 님 지시: "1월 중급특강(1/4·1/11·1/18·1/25, 20:00–22:00) · 2월 밀롱가특강(2/1·2/8·2/15·2/22, 20:00–22:00) · 3월 중급 8주(3/8~4/26, 20:00–21:10, 3/1 삼일절 휴강 유지·1주 순연)"을 홈페이지 달력과 Google 캘린더에 반영·배포. 이어서 `💜 개강 수업 신청 바로가기`에 ①제목 아래 안내 문구(월간 일정 안내와 같은 톤) ②줄 왼쪽은 수업 상세, 오른쪽 `수업 신청` 버튼은 신청서로 가르기.
+- `lib/calendar.js`: `special-intermediate` `cycles[0].dates` = 1/4·1/11·1/18·1/25(1~4주차, 1/4 개강 표시), `milonga` 프로그램 신규(`kind: "special"`, 20:00–22:00, `/classes/milonga`, `apply: "milonga"`, 2/1~2/22 4주), `intermediate` 두 번째 기수 = 3/8~4/26 8주.
+- `lib/i18n.js`: 달력 이름 사전 `calNames`·`calMains` 에 `milonga` = 밀롱가 특강 / Milonga workshop / 米隆加专题课 / ミロンガ特講 / Taller de milonga 추가(없으면 칩에 키 이름이 그대로 나온다). `noticeHint` 5개 언어 추가(ko `각 수업 바를 누르면 상세 내용을 확인하실 수 있습니다.`), `milonga.note` 를 2월 회차 기준으로 고침.
+- `lib/curriculum.js` `milonga`: `scheduleLabel` = `2027년 2월은 월요일 20:00–22:00, 4회.`, `note` = 1~3주차는 2026년 10월 내용·2027년 2월은 4회. 기존 3주 커리큘럼 주제는 그대로 두었다(4주차 주제는 지운 님 내용 필요).
+- `components/HomePage.js` `OpenNotice`: 제목 아래 `open-notice-hint` 문단, 줄을 `div.open-notice-row` 로 두고 왼쪽 `Link.open-notice-text`(`/classes/{id}`·`dateQuery` 유지) + 오른쪽 `Link.open-notice-go`(`applyHref`) 분리, 준비중 줄은 왼쪽만 링크·오른쪽 `span.open-notice-go-soon[aria-disabled="true"]`. 중첩 `<a>` 없음.
+- `app/globals.css`: `.open-notice-hint` 는 `.section-lead.cal-lead` 와 같은 14px·`var(--muted)`·`keep-all`, `a.open-notice-text` 밑줄 없음·hover 에서 수업명만 밑줄, `.open-notice-go` hover 규칙을 `a.open-notice-go:hover` 로 교체.
+- 검증: 로컬 `npm run build` 통과 → 커밋 `878c000` push → Vercel 배포 success. 라이브 `btstango.com` 2027년 1월 `중급 특강 1~4주차`(1/4 개강 예정)·2월 `밀롱가 특강 1~4주차`(2/1 개강 예정, 2/22 중급수업 없음)·3월 `3/1 비어 있음·중급 1주차 3/8 개강 예정~4주차 3/29` 확인. DOM 확인 — 모집중 줄 `[classes/{id}, /apply?course={id}]` 2링크, 준비중 줄 1링크 + `SPAN aria-disabled="true"`. 클릭 실측: 초중급 왼쪽 → `/classes/beginner-intermediate`, 오른쪽 → `/apply?course=beginner-intermediate`, 준비중 `중급 특강` 왼쪽 → `/classes/special-intermediate`. `/classes/milonga` 개강일 `2027년 2월 1일 (월)`.
+- 스크린샷: `downloads/calendar-2027-jan-mar-updated.png`(1·2·3월 달력), `downloads/notice-open-1440.png`·`downloads/notice-open-390.png`(개강 공지 1440·390), `downloads/cal-2027-01-390.png`·`downloads/cal-2027-02-390.png`(모바일 390 달력).
+- 실측(Playwright, 라이브 1440·390): 안내문 `14px`/`rgb(123,114,108)`(= var(--muted)), 1440 한 줄·390 두 줄, 가로 넘침 0. 왼쪽 바 클릭 → `/classes/beginner-intermediate`(h1 초중급), 오른쪽 `수업 신청` → `/apply?course=beginner-intermediate`, 준비중 `초급 트레이닝 특강` 왼쪽 → `/classes/walk`, 준비중 알약은 `SPAN aria-disabled=true`·내부 링크 0. 페이지 에러 0. (헤드리스 크롬은 시스템 라이브러리가 없어 `tools/libs` 에 dpkg-deb 로 푼 libnspr4·libnss3·atk·X11 등과 `LD_LIBRARY_PATH` 로 띄웠다.)
+- 참고: 모바일에서 오른쪽 알약 실제 크기 72.6×25.9px — 예전엔 줄 전체가 링크였는데 이제 알약만 신청 링크라 탭 영역이 작다. 38px 안팎으로 키울지는 지운 님 판단.
+- Google 캘린더(`pjw810423@gmail.com`): 중급특강2~4(1/11·1/18·1/25) 신규, 밀롱가특강1~4(2/1·2/8·2/15·2/22) 신규, 중급수업1~8 을 3/8·3/15·3/22·3/29·4/5·4/12·4/19·4/26 로 이동. 1~4월 월요일 16건 중복·누락 없음.
+- 남은 것: 밀롱가 특강 4주차 커리큘럼 주제(지운 님) — 주면 상세 4주차 한 줄 추가. 그때까지 `/classes/milonga` 기간은 `3주 수업`.
+
+### 2026-12-08 00:5x · SISI (인무땅 전용 상세 페이지·메인 박스 화양연화 무드 · 대회 준비반 문구 7건 · 공연 이야기 홈/블로그 제외)
+
+- 지운 님 승인: 인무땅 박스를 화양연화 오마주 이미지로 꾸미고 전용 상세 페이지를 만든다(11-08 00:02 "아이디어 좀 말해봐" → 00:11 "응").
+- **이미지**: 첨부 5장은 위아래에 폰 캡처 여백이 있어 가운데 그림만 잘라 `public/images/inmudang/` 에 WebP 로 넣었다 — `banner-wide.webp`(145179, 933×406→1400×609, 카드 포스터), `noodle.webp`(145185, 933×718→1500×1154, 상세 배너), `newspaper.webp`(145187, 상세 안내 옆 사진), `poster-square.webp`(145183, 마무리 포스터). 145181(문틈)은 이번 화면에 쓰지 않았다.
+- **상세 페이지 `/classes/inmudang`**(`app/classes/inmudang/page.js` + `components/InmuDetail.js`): 수업이 아니라 과정 목록·CourseDetail 을 쓰지 않았다. 배너(영화 스틸 + `花樣年華`·`In the mood for tango`·페북 그룹 대표 문구) → 정보표(운영시간 `매월 2·3·4·5번째 수요일 20:00–00:00` + 첫째 주는 쉽고 우노(UNO) 밀롱가 / 장소 `O nada 1 · 서울 마포구 동교로 193` + 구글·네이버 지도 / 주최 `연남동 뽀르떼뇨스` / DJ·테이블 예약 → 페이스북 그룹 버튼) → `다음 인무땅` 4개(달력 데이터) → `처음 오셨나요?`(자리 잡기·까베세오·론다·딴다 + 신발·복장 한 줄) → 오나다 지도(위도 37.55768, 경도 126.92255 = 동교로 193) → 포스터 + 페이스북 버튼. 5개 언어(ko·en·zh·ja·es).
+- **메인 인무땅 카드**(`components/HomePage.js`, `app/globals.css`): 딥 레드 × 골드 카드로 바꾸고 잘라낸 빨간 배너를 카드 안에 넣었다. `is-linked` 로 카드 어디를 눌러도 `/classes/inmudang` 로 가고 페이스북 버튼(`z-index: 2`)만 그룹으로 간다. 아래 `인무땅 안내 자세히 보기 ›` 는 장식(링크는 카드 전체).
+- **달력**: `lib/calendar.js` `inmu`·`inmu-year-end` 에 `href: "/classes/inmudang"` 를 넣고, `components/ScheduleCalendar.js` 상세 패널은 밀롱가일 때 `과정 보기` 대신 `인무땅 안내`(`calMilongaInfo`)로 보여 준다. `apply` 는 넣지 않았다(신청 버튼 없음). `다음 인무땅` 날짜는 `upcomingMilongas(today, 4)` 로 달력에서 가져온다 — 달을 옮기면 자동으로 따라간다.
+- **대회 준비반 문구 7건**(`lib/curriculum.js` + `lib/i18n.js` 5개 언어): flash 2·4번째 항목, notice `소수정예` 삭제·환불 문단 삭제(이제 2줄), `target`, intro[0]/story[1] `주어진 공간`, intro[1]/story[2] `이 8주는 춤 자체의 퀄리티를 올릴 수 있습니다.`
+- **블로그**: `content/blog/2026-12-07-performance-story-1.md`(과 `public/blog/2026-12-07-performance-story-1/`) 삭제 — 지운 님 "홈피 블로그에는 바일라모스 이야기만". 지운 파일은 커밋 `b5cd80d` 에 남아 있어 되살릴 수 있다. `lib/blog.js` 는 카테고리 `Bailamos 이야기` 만 받고 `공연 이야기`·`Tango 음악 이야기`·`밀롱가 이야기` 를 한 번 더 걸러 낸다(RSS 40건 확인 — 공연 이야기는 원래 다른 카테고리라 이미 빠지고 있었다). `/blog` 는 16편, 홈 최신글 카드는 `2026.12.06 중상급 히로 콤비네이션 특강 2주차`.
+- `/classes/practica` 의 `다음 수업 미리보기` 버튼은 손대지 않았다.
+- 검증: `npm run build` 통과(63페이지) → 커밋 `d612f7a` push → Vercel 배포. 로컬 1440·390px 에서 인무땅 카드·상세·대회 준비반 화면, 달력 12/9 상세(`20:00–24:00 · In the mood for tango · 오나다 · 인무땅 안내`), 5개 언어 문구 확인. 가로 넘침 0, 콘솔 에러 0.
+- 스크린샷: `downloads/inmudang-card-1440.png` · `-390.png` · `-1440-en.png`, `downloads/inmudang-detail-1440.png` · `-390.png` · `-1440-en.png` · `-1440-es.png`, `downloads/competition-updated-1440.png` · `-390.png`, `downloads/calendar-inmudang-detail-link.png`, `downloads/home-blog-latest-1440.png`, `downloads/blog-list-1440.png`.
+- 남은 것: ① 인무땅 카드의 `inmuWhen`(12월 휴무·연말파티)과 `12월 DJ 라인업` 은 12월 한정 문구라 1월에 손봐야 한다. ② 입장료·테이블 예약 규칙은 지운 님 확인이 없어 넣지 않았다.
+
+### 2026-12-08 01:0x · SISI (대문 첫 사진 v9 콜라주 교체 · 인무땅 일본어 넘침)
+
+- 지운 님 지시: "이 사진 홈피 첫 사진이랑 교체해줘" — `downloads/bailamos-mosaic-collage-v9-2026-12-07.jpg`(2880×1620)를 대문 히어로 사진으로.
+- `public/hero-v9.webp`(2400×1350, 505KB)·`hero-v9-1600.webp`(292KB)·`hero-v9-1000.webp`(143KB) 세 폭을 만들고 `components/HomePage.js` 에서 `srcSet`·`sizes`(데스크톱 50vw, 그 외 100vw)로 받는다. 주소에 `?v=1` 을 붙여 캐시를 비웠다. alt 는 새 키 `heroCollageAlt`(5개 언어) — 기존 `heroAlt`("지운과 엘리")는 대표강사 카드 사진에도 쓰여 그대로 두었다.
+- 사진 칸: 세로 화보용 `1463 / 2048` 프레임을 가로 콜라주에 맞게 바꿨다. 1024px 미만은 `aspect-ratio: 3 / 2` 밴드(390px 에서 390×260), 1024px 이상은 오른쪽 칸 `height: 100%`(88vh)로 가득 채운다. 좌우 페이드 마스크는 없앴다.
+- `old public/hero-banner.jpg` 는 지우지 않고 그대로 두었다(지금 참조하는 곳은 없다).
+- 인무땅 상세 일본어가 390px 에서 43px 넘치던 것: `word-break: keep-all` 이 공백 없는 일본어 문장의 줄바꿈을 막아서였다. `.inmu-steps p`·`.inmu-guide-lead`·`.inmu-guide-note`·`.inmu-cta-body p` 에 `overflow-wrap: anywhere` 를 더해 ko·en·zh·ja·es 모두 가로 넘침 0(390·1440 실측).
+- 검증: `npm run build` 통과 → 커밋 `312f237` push → Vercel 배포 success. 라이브 `btstango.com` 1440/768/390 에서 콜라주가 대문 첫 사진으로 뜨고(`currentSrc` = `hero-v9-1000.webp`, 1440 은 720px 칸), 헤더 67px 아래에서 시작하는 것 확인.
+- 스크린샷: `downloads/hero-v9-1440.png` · `hero-v9-390.png` · `hero-v9-768.png`.
+
+### 2026-12-08 01:3x · SISI (초급 표기 '초급(4기)' 통일 · 상단 바 '✨ 초급(4기) 모집중' + 개강일 강조 · 인무땅 상세 '오나다' 표기와 DJ 라인업 이동)
+
+- 지운 님 지시: "초급 수업들은 전부 (4기) 붙여줘 상단 신청 바에는 초급(4기) 모집중 으로 해주고" → 이어서 "1/30 도 강조해줘". 같은 배포에서 인무땅 상세 ① `O nada 1` → `오나다` ② 정보표 DJ 행의 긴 안내 글 삭제 + 12월 DJ 라인업을 `다음 인무땅` 날짜 박스로 이동.
+- **초급 이름**: `lib/curriculum.js` beginner `name` = `초급(4기)`. `lib/i18n.js` `courses.beginner.name` 을 `L()` 5개 언어로 — ko `초급(4기)` · en `Beginner (4th)` · zh `初级（4期）` · ja `初級（4期）` · es `Principiante (4.ª)`. `ttNames.beginner`(i18n 4개 언어 + `lib/en.js`)도 같은 값.
+- **괄호 기수는 알약으로 쪼개지 않는다**: `components/CourseName.js` `splitCourseName` 에 기수 판별(`4기`·`4期`·`4th`·`4.ª`·`no. 4`)을 넣어 `(4기)`를 주제 알약이 아니라 이름과 함께 굵게 쓴다(신청서 드롭다운도 `BAILAMOS TANGO 초급(4기)` 한 덩어리). 초중급·초급 트레이닝 특강 등 다른 과정은 그대로.
+- **달력**: `calNames`·`weekTitles` 의 `beginner-4` 를 `초급(4기)`(5개 언어)로. `calMains` 는 `초급` 그대로라 칩은 `초급(4기) 6주차`처럼 기수만 얇게 찍힌다. 지난 3기(`beginner-3`) 행은 사실대로 `초급 3기` 유지.
+- **상단 신청 바**: `components/HomePage.js` `OpenNotice` 초급 줄 이름 뒤에 `모집중`(`statusLabels.open`, 5개 언어)을 붙여 `✨ 초급(4기) 모집중`. `noticeLine` 이 문자열 대신 `{ text, opening }` 조각 배열을 돌려주고, 개강일 조각만 `span.open-notice-date` 로 감싼다. `app/globals.css` — `.open-notice-state`(이름 뒤 상태), `.open-notice-row-featured .open-notice-date` = 800 굵기 · `#4b2a7a`. 다른 줄의 개강일은 지금처럼 옅은 회색.
+- **인무땅 상세**: `components/InmuDetail.js` — `ONADA_LABEL("O nada 1")` 를 없애고 사전의 `inmuPlace`(ko 오나다 · en·zh·es Onada · ja オナダ)를 배너·정보표·오시는 길에 쓴다. DJ 행은 `inmuDjText` 를 빼고 페이스북 버튼만(`.inmu-facts dd > .inmu-fb-inline:only-child` 로 위 여백 제거). `다음 인무땅` 날짜 박스에 `INMU_DJ`(12/9·12/16·12/23·12/30) → `DJ 베카`·`DJ 아녜스`·`DJ Nathalie Cheng`·`DJ 반아`(`inmuDjNames`, 5개 언어). `app/classes/inmudang/page.js` 메타 설명에서도 `(O nada 1)` 삭제. 사진 안의 영문 `O NADA 1` 은 그림이라 그대로.
+- 검증: `npm run build` 통과(63페이지) → 로컬 1440·390px, 5개 언어. 상단 바 `✨ 초급(4기) 모집중 · 토 18:10–19:10 · 8주 수업 · 1/30 개강`(en `Beginner (4th) Open … Opens 1/30` · zh `初级（4期） 招生中` · ja `初級（4期） 募集中` · es `Principiante (4.ª) Abierto`), 개강일 실측 `font-weight 800`·`rgb(75,42,122)`. 홈 카드·모바일 계단·수업 상세 h1(`초급(4기)`)·탭 제목(`초급(4기) · BAILAMOS TANGO`)·신청서 드롭다운·1월 달력 칩(`초급(4기) 6주차`) 확인. 가로 넘침 0, 콘솔 에러 0.
+- 스크린샷: `downloads/beginner-4th-notice-1440.png` · `-390.png`, `downloads/inmudang-detail-updated-1440.png`.
+- 남은 것: ① 수업 상세 정보표 위 라벨 `정규 수업(초급)` 은 급수 표기라 그대로 두었다(원하면 `정규 수업(초급 4기)`) ② 인무땅 CTA 문구 `DJ 라인업과 테이블 예약은 페이스북 그룹에서…` 는 그대로 ③ 테크트리는 그림(`techtree-v2.webp`)이라 그림 속 `초급` 글자는 바꾸지 않았다.
+
+### 2026-12-08 05:2x · SISI (특강 4주 개편 — 초급·초중급 트레이닝 특강 / 특강 카드 이름·보라 알약)
+
+- 지운 님 지시: ① 초중급 트레이닝 특강을 5주 → 4주로, 커리큘럼은 주차 제목만, 설명란은 새로 ② 초급 트레이닝 특강도 같은 형식(4주 확정본) ③ 특강 카드 이름·알약 — 중급 `트레이닝 특강`+`Sacada, Ocho, Pasos de Giro` · 중상급 `피구라 특강`+`Giro Combinación` · 상급 `뮤직 특강`+`Técnica de Musicalidad` · 밀롱가 `Ritmo y Juego` · 발스 `Fluyendo con el Ritmo`.
+- **이름**: `walk` `초급 트레이닝 특강` · `ocho` `초중급 트레이닝 특강`(괄호 주제 없음) · `special-intermediate` `중급 트레이닝 특강(Sacada, Ocho, Pasos de Giro)` · `giro` `중상급 피구라 특강(Giro Combinación)` · `special-advanced` `상급 뮤직 특강(Técnica de Musicalidad)` · `milonga` `밀롱가 특강(Ritmo y Juego)` · `vals` `발스 특강(Fluyendo con el Ritmo)`. 괄호 안은 `components/CourseName.js` 가 보라 알약으로 뗀다.
+- **주차**: 두 과정 모두 4주, `detail: ""`(주차 제목만). `CourseDetail.js` `WeekRows` 는 detail 이 비면 `.body` 를 그리지 않는다. 초중급은 `Axis y Balance`/`Dissociation y Pivot`/`Ocho Adelante·적극성`/`Ocho Atrás·안정성`, 초급은 `Eje y Balance`/`Caminata y Parada`/`Disociación y Caminata`/`Marco y Caminata Integrada`.
+- **초중급 일정**: 정적 데이터(start·end·sessions)를 지난 11/7~12/5 5회에서 달력의 다음 회차 `2027-02-27~03-20`(토 4회)로 맞췄다. `scheduleLabel` 도 `4회`. 상태는 그대로 `soon`.
+- **설명란**: `story`(첫 토막 큰 인용) · `flash`(머리줄·4항목·맺음줄) · `intro` 를 새로 썼다. 초급은 아브라소를 커리에서 빼고 프레임(팔과 연결된 상체)으로 걷기·힐/볼 멈춤·90도 전환·프레임이 정하는 방향을 담았다. 4주차 제목은 지운 님 확정본 `Marco y Caminata Integrada · 프레임과 통합된 걷기`.
+- **다국어**: `lib/i18n.js` `courses.walk`·`courses.ocho` 전면 교체(L() 5개 언어), 이름·`ttNames`·`weekTitles`·`specialSubs`(초중급 `4회`)·`specialLeads`(초급 `까미나따와 프레임`), `lib/en.js` UI 사전 동기화.
+- **신청서**: `applyCourses` option 문자열을 새 이름으로(`9 초급 트레이닝 특강`·`8 초중급 트레이닝 특강`·`14 중급 트레이닝 특강`·`12 중상급 피구라 특강`·`15 상급 뮤직 특강`). 옛 문자열은 `adminFilter.js` `legacyOptions` 에 매핑을 더해 지난 신청 행도 새 이름으로 보인다.
+- 검증: `npm run build` 통과 → 로컬 1440·390, 5개 언어. `/classes/ocho` 개강일 `2027년 2월 27일 (토)`·`4주 수업`·4주 커리큘럼, `/classes/walk` `2027년 1월 2일 (토)`·`4주 수업`·4주 커리큘럼. 홈 특강 카드 8개 알약 확인(중급·중상급·상급·밀롱가·발스), 가로 넘침 0·콘솔 에러 0.
+- 스크린샷: `downloads/ocho-4weeks-1440.png`·`-390.png`·`-1440-en.png`, `downloads/walk-4weeks-1440.png`·`-390.png`, `downloads/special-classes-pills.png`(+`-1440`·`-390`), `downloads/special-intermediate-pill.png`·`giro-pill.png`·`advanced-pill.png`·`milonga-pill.png`·`vals-pill.png`.
+- 남은 것: 테크트리 그림(`techtree-v2.webp`) 속 `초급 트레이닝`·`초중급 트레이닝` 글자는 그림이라 그대로. 정규수업 `상급`(`advanced`)은 이름 그대로 두었다 — 알약이 붙는 상급 카드는 특강란 `special-advanced` 쪽이라 그쪽에 적용.
+
+### 2026-12-08 19:1x · SISI (2027년 1~4월 토요일 일정 조정 — 1/9 개강·2/6 설날 휴강·초급 특강 3주/4주·초급 쁘락 규칙)
+
+- 지운 님 지시: "모든 일정 초중급 초급 트레이닝 특강3주 개강일 한 주 미뤄서 세팅 2월 6일 설날로 휴강 초급수업 30일 시작은 그대로 시작해서 나머지 일정들도 함께 조절해줘 1월 10일 가이드 쁘락 안쉬게 세팅" → "1은 그대로 / 2 4주차를 4주차(3주차)에 넣어서 3주로 만들어주고 설명은 변경할거 있을지 체크만 해줘 / 기존 4주 커리는 다음 수업 미리보기에 적용해줘 개강일도 맞춰서 변경해주고 / 다음 개강은 초급 수업 8주 이후야". 이어서 "초급 쁘락띠까는 토요일 수업이 있으면 항상 따라오게", "초급 수업 첫날과 8주 종강날은 초급 쁘락 없어".
+- **달력**(`lib/calendar.js`): 초중급 1/9~3/6(8주, 2/6 휴강)·다음 기수 4/10~5/29 · 초중급 트레이닝 특강(`solo`) 3/13~4/3(4주) · 초급 트레이닝 특강(`walk`) 1/9·1/16·1/23(3주) + 4/3·4/10·4/17·4/24(4주) · 초급 4기 1/30(2/6 휴강)~3/27(8주) · 가이드 쁘락띠까 시즌20에 1/10 추가. 일·월·목(중상급 1/3, 중급 특강 1/4, 상급·대회 준비반 1/7)은 그대로.
+- **초급 쁘락띠까(`beginner-practica`)**: 토요일 18:10–19:10 수업이 있는 날이면 따라오게 맞췄다 — 초급 3기 11/7~11/28, 초급 특강 1/9~1/23, 초급 4기 2/13~3/20, 초급 특강 4/3~4/24. 초급 정규 1주차(1/30)·8주차 종강일(3/27)과 3기 종강일(12/5)은 뺐다. 주석에 규칙을 적었다.
+- **초급 트레이닝 특강 3주**(`lib/curriculum.js`): weeks 를 3주로 — 3주차 `Disociación, Marco y Caminata Integrada · 디소시아시온과 프레임, 통합된 걷기`(기존 4주차 Marco 를 합침). start 1/9·end 1/23·sessions 3회·`3주 수업`. `nextPreview` 에 `after: "2027-01-09"`·`fullCurriculum: true`·기존 4주 커리큘럼 → 미리보기가 달력의 다음 개강(4/3)과 4주 주차표를 보여 준다.
+- **미리보기 다국어**: `components/CourseDetail.js` 가 `preview.fullCurriculum` 이면 변경 내역 이름을 `nextCurriculum`(ko 다음 기수 커리큘럼 · en Next course curriculum · zh 下期课程安排 · ja 次期カリキュラム · es Programa del próximo curso)으로 쓴다. `lib/i18n.js` `localizeCourse` 는 사전에 `nextPreview.changes` 번역이 있으면 `after` 가 있어도 갈아 끼운다. `courses.walk` weeks 3주·`nextPreview.changes` 4주(L() 5개 언어), EN 화면 확인.
+- **초중급 트레이닝 특강**(`ocho`): 정적 일정도 달력에 맞춰 3/13~4/3(4회)로 옮겼다(상태는 `soon`).
+- 검증: `git push` → Vercel 배포 success(`c877bb9`). 라이브 `btstango.com` — 2027년 1월(1/2 빈칸, 1/9 개강 예정+초중급·걷기 1주차·초급 쁘락, 1/30 초급 4기 1주차에 초급 쁘락 없음), 2월(2/6 설날 빈칸, 2/13·20·27 초급 쁘락), 3월(3/13 솔로 트레이닝 개강), 4월(4/3 걷기 1주차·4/10 초중급 개강·4/24 걷기 4주차). `/classes/walk` 개강일 `2027년 1월 9일 (토)`·`3주 수업`·미리보기 `2027년 4월 3일 (토) 18:10–19:10`+4주 커리큘럼, `/classes/ocho` `2027년 3월 13일 (토)`, `/classes/beginner` `1월 30일`, `/classes/beginner-intermediate` `1월 9일`, `/apply?course=walk` 카드 `1월 9일 개강`. 이 환경에는 node 가 없어 로컬 `npm run build` 대신 Vercel 빌드로 확인했다.
+- 스크린샷: `browser/cal-2027-01..04-*.png`, `browser/walk-3weeks-1440-*.png`, `browser/walk-preview-open-1440-*.png`.
+- **남은 것(지운 님 확인)**: ① 초급 트레이닝 특강 설명란의 '4주' 문구 — `intro[0] "걷기(까미나따)를 4주에 걸쳐…"`, `story[0] "그 걷기를 4주 동안…"`, `story[4] "4주차에는 프레임의 역할을…"`, `story[5] "네 주 동안 한 걸음씩…"`, `flash.tail "을 네 주 동안 순서대로 익힙니다."`, `flash.items` 4개(항목 자체는 주제라 그대로 써도 됨) — 5개 언어 사전도 같은 자리. ② 그 과정 상태는 `soon`(수업료 `00만원`)이라 신청은 잠겨 있다 — 금액이 정해지면 `open` 으로. ③ 가이드 쁘락띠까 시즌20이 1/10 추가로 13회가 되어 4/11 이 `13주차`로 찍힌다(4/4 가 12주차) — 4/11 을 빼고 12주(1/3~4/4)로 할지 정해야 한다. ④ 구글 캘린더·수업 매핑 시트의 실제 일정은 이번에 건드리지 않았다.
+
+### 2026-12-08 19:5x · SISI (2027년 3월 홍콩 주간(3/11~15) 수업 조정 · 3/14 쁘락띠까를 3/7로)
+
+- 지운 님 지시: "3월 13일 주에 홍콩 일정이 있을거라 11일 목요일 일정도 한주 미뤄 15일 월요일 수업꺼지 14일 일정을 7일로 변경 하면 될 것 같아".
+- **달력**(`lib/calendar.js`): 상급(목 20:00) 3/11 빼고 4/29 추가(3/4·3/18·3/25·4/1·4/8·4/15·4/22·4/29) · 중급(월 20:00) 3/15 빼고 5/3 추가(3/8·3/22~5/3) · 초급 4기(토 18:10) 3/13 빼고 4/3 추가 → 종강 4/3 · 초중급 트레이닝 특강(`solo`, 토 17:00) 3/13 → 3/20 개강(3/20·3/27·4/3·4/10) · 초급 트레이닝 특강 4월 회차 4/3 → 4/10(4/10·4/17·4/24·5/1) · 초중급 다음 기수 4/10 → 4/17(4/17~6/5) · 초급 쁘락(토 19:10) 3/13 빼고 3/27 넣고 4/3 빼고 4월 특강 회차 4주(4/10~5/1) 모두 넣음 · 가이드 쁘락띠까 시즌20 3/14 → 3/7.
+- **수업 상세**(`lib/curriculum.js` `ocho`): 개강일 3/20·종강 4/10·sessions 4회, `scheduleLabel` `2027년 3월 20일–4월 10일, 토요일 17:00–18:00, 4회.` 로 맞춤. `walk` 미리보기 주석·`lib/i18n.js` 주석의 다음 회차 개강일을 4/3 → 4/10 으로 정정(화면 값은 달력에서 자동으로 와서 그대로 4/10).
+- **홍콩 일정(events)은 넣지 않았다** — 지운 님이 달력 표시 여부를 아직 정하지 않아 보고에만 적는다.
+- 검증: `npm run build` 통과 → `git push`(`969b723`) → Vercel 배포 success. 라이브 `btstango.com` 2027년 3월 — 3/4 상급 1주차(개강 예정)·3/6 초중급 8주차+초급 4기 5주차+초급 쁘락·**3/7 Bailamos Tango 1주년 + 20번째 가이드 쁘락띠까 9주차(겹쳐 보임, 칸 넘침 없음)**·3/8 중급 1주차·3/11·3/13·3/14·3/15 빈칸·3/20 솔로 트레이닝 1주차+초급 6주차+초급 쁘락·3/27 솔로 2주차+초급 7주차+초급 쁘락. 4월 — 4/3 솔로 3주차+초급 4기 8주차(종강, 초급 쁘락 없음)·4/10 솔로 4주차+걷기 1주차(개강 예정)+초급 쁘락·4/17 초중급 1주차+걷기 2주차·4/29 상급 8주차. `/classes/ocho` 개강일 `2027년 3월 20일 (토)`, `/classes/walk` 개강일 `1월 9일`·미리보기 `2027년 4월 10일 (토) 18:10–19:10`+4주 커리큘럼, `/apply?course=beginner` `2027년 1월 30일 (토) 개강`. 데스크톱 1280·모바일 390 스크린샷, JS 로 요일·주차·중복 검증(모든 회차 요일 일치, 같은 날 같은 시각 중복 0).
+- 스크린샷: `tmp1208-hk/cal-desk-mar.png`·`-apr.png`, `tmp1208-hk/cal-mob-mar.png`·`-apr.png`, `tmp1208-hk/page-ocho.png`, `tmp1208-hk/page-walk.png`.
+- **남은 것(지운 님 확인)**: ① **4/3(토)에 `베이징 대회 심사·공연`(4/2~4/4)과 초급 4기 8주차 종강·솔로 3주차가 겹친다** — 조정 전에도 4/3 걷기 1주차가 겹쳐 있던 자리 ② 달력 칩이 같은 수업을 3월엔 `솔로 트레이닝`(`solo`), 12월엔 `초중급 트레이닝 특강`(`ocho`)으로 다르게 부른다 ③ 시즌20 13회로 4/11 `13주차`(4주차 항목 ③과 같은 건) ④ 모바일에서 4/3처럼 여러 날 행사가 수업과 같은 날 시작하면 행사 바가 수업 칩 첫 줄을 살짝 덮는다 ⑤ **구글 캘린더는 이번에도 그대로** — 3/11 상급수업2, 3/13 솔로 트레이닝(오초)3·초급수업7(4기)·초급 쁘락띠까, 3/14 쁘락띠까 8주차, 3/15 중급수업2 가 남아 있어 사이트와 어긋난다.
+
+### 2026-12-08 21:4x · SISI (달력 라벨 — 걷기 특강 → 초급 트레이닝 특강, 솔로 트레이닝 → 초중급 트레이닝 특강)
+
+- 지운 님 지시: "걷기 특강 초급 트레이닝 특강으로 / 솔로 트레이닝 초중급 트레이닝 특강으로 변경". 위 19:5x 항목의 남은 것 ②(같은 수업이 3월엔 `솔로 트레이닝`, 12월엔 `초중급 트레이닝 특강`으로 다르게 보이던 것)를 이 지시로 정리했다.
+- **바꾼 곳은 `lib/i18n.js` 한 파일** — 달력 이름(`calNames`)·칩에서 굵게 보이는 부분(`calMains`)·주간 일정 이름(`weekTitles`) 세 사전의 `walk`·`solo`(그리고 `calMains.ocho`) 값. 달력 키(`walk`·`solo`·`ocho`)와 `lib/calendar.js` 일정 데이터는 그대로다.
+  - `walk`: `걷기 특강` → `초급 트레이닝 특강` / `Beginner training workshop` / `初级训练专题课` / `初級トレーニング特講` / `Taller de entrenamiento inicial`
+  - `solo`·`ocho`: `솔로 트레이닝` → `초중급 트레이닝 특강` / `Pre-intermediate training workshop` / `初中级训练专题课` / `初中級トレーニング特講` / `Taller de entrenamiento pre-intermedio`
+  - `calMains` 는 칩에 보이는 이름과 같은 값으로 맞춰 이름 전체가 굵게, 주차만 얇게 찍힌다(그전 `ocho` 는 이름과 강조어가 달라 강조가 걸리지 않았다).
+- 과정 이름(`lib/curriculum.js`)·`/classes/walk`·`/classes/ocho`·특강 카드·신청서 옵션은 이미 새 이름이라 손대지 않았다. `lib/en.js` 의 `솔로 트레이닝` 은 오초 특강 소개 문장(수업 방식 설명)이라 그대로.
+- 검증: `npm run build` 통과 → 커밋 `04f328d` push → Vercel 배포 success. 라이브 `btstango.com` 2027년 1·3·4월, 1280·390, ko·en·ja·zh·es.
+  - 1월 토요일(1/9·1/16·1/23) `18:10 초급 트레이닝 특강 1~3주차`, 3월(3/20·3/27) `17:00 초중급 트레이닝 특강 1~2주차`, 4월(4/3·4/10) `초중급 트레이닝 특강 3~4주차` + (4/10~) `18:10 초급 트레이닝 특강 1~3주차`.
+  - 4/10 상세 패널: `17:00–18:00 초중급 트레이닝 특강 · 4주차` / `18:10–19:10 초급 트레이닝 특강 · 1주차`(+`개강 예정` 알약과 `신청`). EN `Pre-intermediate training workshop · Week 4` / `Beginner training workshop · Week 1`.
+  - 글자 넘침: 달력 칸·문서 가로 넘침 0(ko·en·zh·es, 390·1280). 이름이 길어져 칩이 390px 에서 2~3줄로 늘고 그만큼 그 주 행 높이가 커진다(칸 밖으로 넘치는 글자는 원래 규칙대로 잘림 — ja 만 `初中級トレーニング特講` 이 칸보다 길어 `初中級ト…` 처럼 잘린다. 이 5px 문서 넘침은 12월·2월에도 있던 것).
+  - 4/3 은 `베이징 대회 심사·공연` 띠가 수업 칩 첫 줄(시간)을 살짝 덮는 모양이 그대로다(칩이 한 줄 늘어 그 자리가 조금 더 가려진다) — 앞 항목 ④와 같은 건.
+- 스크린샷: `tmp1208-labels/cal-desk-jan|mar|apr.png`, `cal-mob-jan|mar|apr.png`, `cal-desk-en-*.png`, `cal-mob-en-*.png`, `cal-mob-ja-apr.png`, `cal-mob-zh-apr.png`, `cal-mob-es-apr.png`, `cal-desk-ko|en-apr-detail.png`.
+- 남은 것: ① `downloads/bailamos-calendar-share-qr-2026-12-06.png` 등 공유용 달력 이미지는 12-06 에 구운 그림이라 옛 이름이 남아 있다(새로 뽑으려면 `work/calendar-share/make_posters.py`) ② 테크트리 그림(`techtree-v2.webp`) 속 글자는 그림 ③ 구글 캘린더 일정 이름(`솔로 트레이닝(오초)3` 등)은 그대로.
+
+### 2026-12-08 22:2x · SISI (2027년 공휴일·연휴 휴강 — 한 주씩 미루기)
+
+- 지운 님 지시: "우선 휴일이 생기면 무조건 한주씩 미루는걸로 설정해줘". 2027년 관공서 공휴일(1/1 금, 설날 2/6~2/9 및 대체공휴일, 3/1 월 삼일절, 5/1 토 노동절, 5/3 월 노동절 대체공휴일, 5/5 수 어린이날, 5/13 목 부처님오신날, 6/6 일 현충일)과 달력을 대조해 이미 비어 있던 날(1/1·2/6·2/9·3/1·5/5·5/13·6/6)은 그대로 두고 네 자리를 옮겼다.
+- **`lib/calendar.js`**
+  - 가이드 쁘락띠까 시즌20: 2/7(일, 설날 당일) 제거 → 12주(1/3·1/10·1/17·1/24·1/31·2/21·2/28·3/7·3/21·3/28·4/4·4/11). 4/11 이 12주차, 지난 항목의 '13주차' 문제가 함께 풀렸다.
+  - 밀롱가 특강(월 20:00): 2/8 제거 → 다음 월요일 3/1 이 삼일절이라 건너뛰고 3/8 에 4주차(2/1·2/15·2/22·3/8).
+  - 중급(월 20:00): 3/8 은 밀롱가 특강 4주차와 같은 시간이라 빼고 3/22 개강, 5/3(노동절 대체공휴일)도 빼고 밀어 5/17 종강 — 3/22·3/29·4/5·4/12·4/19·4/26·5/10·5/17(8주).
+  - 초급 트레이닝 특강(`walk`, 토 18:10): 4월 회차 5/1 → 5/8(4/10·4/17·4/24·5/8).
+  - 초급 쁘락띠까(`beginner-practica`): 5/1 → 5/8.
+  - 초중급 다음 기수(토 17:00): 5/1 빼고 한 주씩 밀어 6/12 종강(4/17·4/24·5/8·5/15·5/22·5/29·6/5·6/12).
+  - 이유는 각 `cycles` 위 주석에 남겼다. `lib/curriculum.js`·`lib/i18n.js`·`lib/en.js` 에 이 날짜들이 정적으로 적힌 곳은 없어 그대로 두었다(개강·종강 표시는 달력에서 자동으로 온다).
+- 검증: `npm run build` 통과. 날짜를 펼쳐 확인 — 2/7·2/8·5/1·5/3 에 일정 0건, 같은 날 같은 시각 중복 0건, 모든 회차 요일 일치. 가이드 쁘락 4/11 `12주차`, 중급 5/17 `8주차`, 초중급 6/12 `8주차`, 초급 트레이닝 5/8 `4주차`, 밀롱가 특강 3/8 `4주차`.
+- 커밋 `56edb33`(달력·커리큘럼) · `3750244`(밀롱가 특강 일정 표기 `2027년 2월 1일–3월 8일, 월요일 20:00–22:00, 4회.` — 바뀐 4주차가 3월이라 함께 맞춤) push → Vercel 배포 success. 라이브 `btstango.com` 2027년 2·3·5·6월 1280px 캡처로 확인 — 2/7·2/8·5/1·5/3 빈칸, 2/1 밀롱가 1주차(개강 예정)·2/15 2주차·2/22 3주차, 3/8 밀롱가 4주차, 3/22·3/29 중급 1·2주차(개강 예정), 5/8 초급 트레이닝 4주차+초급 쁘락, 5/10·5/17 중급 7·8주차, 6/12 초중급 8주차(종강). 가로 넘침 0.
+- 스크린샷: `downloads/cal-holiday-2027-feb.png`·`mar.png`·`may.png`·`jun.png` (스크립트 `tmp1208-holiday/shots.mjs`).
+- 남은 것: ① 구글 캘린더의 같은 일정들은 이번에도 그대로다(사이트와 어긋남) ② 3/8 은 밀롱가 특강 4주차와 원래 중급 첫날이 겹치던 자리라 중급을 3/22 개강으로 미뤘다 — 3월 기수는 8주가 5/17 에 끝난다.
+
+### 2026-12-08 22:5x · SISI (달력에 공휴일·대체공휴일 빨간색 표시)
+
+- 지운 님 지시: "홈피 달력에 공휴일 대체휴일을 전부 빨간색으로 바꿔봐".
+- **`components/ScheduleCalendar.js`**: 법정 공휴일 Set `KR_HOLIDAYS`(2026-11~2027-12)를 넣고, 날짜 칸 클래스에서 `dow === 0 || isHoliday ? "sun" : ""`, `dow === 6 && !isHoliday ? "sat" : ""`, 공휴일이면 `holiday` 클래스를 더한다. 토요일 공휴일(2/6·5/1 등)도 파란 `sat` 대신 빨간 `sun` 이 된다.
+- **`app/globals.css`**: `.cal-cell.holiday{background:#ffeded}` · `.cal-cell.holiday .cal-date b{color:#dc4a52}` · `.cal-cell.past.holiday{opacity:.6}`(지난 날짜라도 빨간 숫자가 읽히게).
+- 공휴일 목록 출처는 우주항공청 「2027년 월력요항」(2026-06-29 발표) 표 그대로 — 1/1, 설날 2/6~2/8 + 대체 2/9, 3/1, 노동절 5/1 + 대체 5/3, 5/5, 부처님오신날 5/13, 현충일 6/6(대체 없음), 제헌절 7/17 + 대체 7/19, 광복절 8/15 + 대체 8/16, 추석 9/14~16, 개천절 10/3 + 대체 10/4, 한글날 10/9 + 대체 10/11, 기독탄신일 12/25 + 대체 12/27. 2026년은 12/25 하나.
+- 검증: `npm run build` 통과 → 커밋 `fd929ef` push → Vercel 배포 success. 라이브 `btstango.com` 1280px에서 2026-12·2027-01·02·03·05·06월 확인, 390px 2027-02 확인. 공휴일 칸 전부 배경 `rgb(255,237,237)`·숫자 `rgb(220,74,82)`(2026-12 25 / 2027-01 1 / 2027-02 6·7·8·9 / 2027-03 1 / 2027-05 1·3·5·13 / 2027-06 6), 2/6·5/1 은 `sat` 클래스 없이 `sun holiday`. 가로 넘침 0.
+- 스크린샷: `downloads/cal-red-2026-dec.png`·`cal-red-2027-jan.png`·`-feb.png`·`-mar.png`·`-may.png`·`-jun.png`·`cal-red-2027-feb-mobile.png` (스크립트 `tmp1208-holiday-red/`).
+- 남은 것: 날짜 데이터가 2027-06-30 까지라 달력은 2027년 6월까지만 넘어간다 — 7월 이후 공휴일(7/17·8/15·9/14~16·10/3·10/9·12/25 등)은 Set 에는 있지만 그 달을 열려면 `lib/calendar.js` 일정이 더 들어가야 보인다.
+
+### 2026-12-08 22:5x~23:1x · SISI (쁘락 6주 2/14 · 초급 시작 1년 · 홍콩 페스티발리또 · 판초 제거 · 초급 5기 · 중상급 피구라 9주 · 중상급 5/23 · 달력 UI 2가지)
+
+- 지운 님 지시(22:57): "가이드 쁘락띠까 6주차가 2월 14일 그 뒤로 한주씩 다 땡겨 공휴일 빼고 / 3월7일 1주년 일정을 초급 시작 1년 이렇게 바꿔줘 다음해는 2년 이런식으로 세팅 / 3월 11일 부터 15일까지 홍콩 페스티발리또 / 3월3일 일정 전부다 한주씩 미뤄주고 연결된 수업 모두 한주씩 미뤄 공휴일이나 연휴끼면 건너뛰고 / 판초 로레나 일정 일단 빼 변경 사항 생길 것 같아 / 5월 15일브터 초급 5기 / 4월 7일부터 다음 중상급까지 중상급 피구라 특강으로 / 4월 24일 중상급을 5월 23일 개강으로". 확인 뒤 확정된 두 가지(4/3 베이징 → 토요일 연쇄 연기, giro 3/7~5/16 9주)까지 함께 반영했다.
+- **`lib/calendar.js`**
+  - 가이드 쁘락 시즌20: 6주차를 2/14로 당기고 3/14(홍콩)는 빼서 12주 → 1/3·1/10·1/17·1/24·1/31·**2/14**·2/21·2/28·3/7·3/21·3/28·**4/4(12주차 종강)**.
+  - `anniversary`(3/7) 이름은 `i18n.js`의 `anniversaryName(iso, lang)`이 `year - 2026`으로 만든다 — 2027 `초급 시작 1년` / `1st year of Beginner` / `初级开班1周年` / `初級開講1周年` / `1er año de Principiante`, 2028은 2년·2nd·2周年·2.º.
+  - `hongkong` 행사(3/11~15) 추가, `pancho`(4/6~12) 삭제.
+  - `beginner-5`(토 18:10) 신설 — 5/22 개강 8주(5/22·5/29·6/5·6/12·6/19·6/26·7/3·**7/10 종강**). 4월 초급 트레이닝 특강이 4/17~5/15로 밀린 데 맞춰 5/15 → 5/22.
+  - `upper-intermediate`: 4/25 개강 → **5/23 개강** 8주(5/23·5/30·6/13·6/20·6/27·7/4·7/11·**7/18**), 6/6 현충일 휴강.
+  - 4/3(토) 베이징 대회(4/2~4/4)로 토요일 연쇄: `beginner-4` 4/10 종강 · `solo` 3/20·3/27·4/10·4/17 · `walk` 4/17·4/24·5/8·5/15 · `beginner-intermediate` 4/24~6/19 · `beginner-practica`도 같은 날짜로.
+  - `beginner-practica`: 초급 4기 2~7주 + 특강 4주(4/17~5/15) + 초급 5기 2~7주(5/29~7/3). 1주차·8주차 종강일은 규칙대로 없음.
+  - `giro`(중상급 피구라 특강, 일 14:30): 3/7·3/21·3/28·4/11·4/18·4/25·5/2·5/9·5/16 9주(3/14 홍콩·4/4 베이징 제외).
+- **`lib/i18n.js`**: `calNames["beginner-5"]`(초급(5기)), `hongkong`(홍콩 페스티발리또 등 5개 언어), `anniversary` 1년 표기, `calNames.giro`를 `중상급 피구라 특강`으로 통일(칩에 `중상급 특강`으로 나오던 것), `calMains["beginner-5"]`, `anniversaryName()` 추가. 판초 이름 키 삭제.
+- **`lib/curriculum.js`**: `solo` 정적 일정 3/20~4/17·sessions 4개로, `giro` `scheduleLabel`을 `2027년 3월 7일–5월 16일, 일요일 14:30–15:50, 9회.`로.
+- **달력 UI(같은 날 추가 지시)**
+  - `KR_HOLIDAYS` Set → 날짜별 이름 사전(5개 언어, 2026-11~2027-12 25일). 칸 날짜 옆에 9.5px(모바일 9px, 한 줄 줄임표) 빨간 이름 — `설 연휴·설날·대체공휴일·삼일절·노동절·어린이날·부처님오신날·현충일·제헌절·광복절·추석 연휴·추석·개천절·한글날·성탄절·신정`. aria-label에도 붙임.
+  - 첫 주 앞칸·마지막 주 남은 칸을 빈 칸 대신 앞/뒤 달 실제 날짜로 채우고(`.outside` opacity .45, hover .75), 그 날짜의 일정까지 `monthEvents`로 함께 읽어 칩·막대로 보여 준다. 앞/뒤 달 날짜를 누르면 그 달로 넘어가며 그날 상세가 열린다.
+  - 여러 주 행사 띠 이름은 행사가 시작한 주에만 찍는다(홍콩 3/11~15 띠가 3/13·3/20 두 번 찍히던 것).
+- 검증: `npm run build` 통과 → 커밋 `e95265c` · `33b9226` · `6abb6de` push → Vercel success. 데이터 스크립트로 회차 요일·개수·중복 시각·공휴일 겹침 0 확인. 라이브 `btstango.com` 1280px 2·3·4·5·7월 + 390px 3월(en) 확인:
+  - 2월: 2/6 설 연휴·2/7 설날·2/8 설 연휴·2/9 대체공휴일 빨간 이름, 2/14 `20번째 가이드 쁘락띠까 6주차`, 1/31(앞달) 칸에 중상급 5주차·쁘락.
+  - 3월: 3/7 `초급 시작 1년` + 중상급 피구라 1주차 + 쁘락 9주차, 3/11~15 `홍콩 페스티발리또` 띠, 3/14·15 빈칸.
+  - 4월: 판초 없음, 4/4 쁘락 12주차, 4/10 초급(4기) 8주차 종강(초급 쁘락 없음), 4/17 걷기 특강 1주차.
+  - 5월: 5/8·5/15 초급 트레이닝 3·4주차+초급 쁘락, 5/22 `초급(5기) 1주차`(개강 예정, 초급 쁘락 없음), 5/23 중상급 1주차, 5/16 중상급 피구라 9주차.
+  - 7월: 7/3 초급(5기) 7주차+초급 쁘락, 7/10 8주차, 7/17 제헌절·7/19 대체공휴일 빨간 날, 7/18 중상급 8주차. 달력 마지막 달이라 `다음 달` 비활성.
+  - EN: `1st year of Beginner` · `Hong Kong Festivalito` · `Constitution Day` · `Substitute holiday` · `Beginner (5th) Week 7/8`.
+  - 넘침: 1280 문서 폭 1905 ≤ 1920, 390(iframe 375) 문서 폭 375 = 창 폭 → 가로 넘침 0.
+- 스크린샷: `browser/cal-feb-1280-*.png`, `browser/cal-mar-390-*.png` (48시간 뒤 사라짐).
+- 남은 것: ① 구글 캘린더 원본은 이번에도 그대로 ② 초급 과정 이름은 아직 `초급(4기)` — 4기가 3주차를 지나면 홈·신청서가 `초급(4기) 5/22 개강`처럼 보이므로 그때 `초급(5기)`로 바꿔야 한다 ③ `giro`는 `status: soon`·`openingSoon`이라 홈·상세에 `개강 예정`으로만 나온다(모집을 열려면 status `open`).
+
+### 2026-12-08 23:2x · SISI (중상급 피구라 특강 배지 '개강 예정' → '준비중')
+
+- 지운 님 지시: "'개강 예정'으로 두고 2월 7일(한 달 전)에 신청 열까요?" 라는 물음에 대해 **"준비중으로 해야지"** — 3/7 개강은 맞지만 아직 신청을 열 때가 아니라, 카드 상태는 `준비중`으로 보여야 한다.
+- **`lib/curriculum.js`**: `giro` 의 `openingSoon: true` 를 제거하고 `status: "soon"` 만 남겼다. 그러면 홈 특강 박스(모바일 stair)의 `StatusTag` 가 `t("openingSoon")`(개강 예정) 대신 `t("statusLabels").soon`(준비중)을 쓴다.
+- 확인: `npm run build` 통과 → 커밋 `ef7dc19` push → Vercel `success`. 라이브 `btstango.com` 390px: `중상급 피구라 특강` 박스 배지 `준비중`(en `Coming soon`), `바로신청` 비활성. 다른 특강·정규반 배지·글자 흐름 변화 없음(가로 넘침 0). 상세 `/classes/giro` 는 원래대로 `개강일 2027년 3월 7일 (일) 개강`(달력에서 자동)이고 `수업 신청` 비활성.
+- 데스크톱(1440)은 특강 카드에 상태 배지가 원래 없다(배지는 모바일 박스 전용) — 이번 변경도 모바일 화면에만 보인다.
+- 스크린샷: `downloads/giro-badge-390-ko.png`·`-en.png`, `work/bailamos/tmp1208-badge/specials-390-*.png` (스크립트 `tmp1208-badge/shots3.mjs`).
+- 남은 것: ① 홈 박스 `회차가 정해지면 안내`·상세 `기간: 회차가 열릴 때 안내합니다` 는 3/7~5/16 9회가 정해지기 전 문구 그대로다(일부러 안내를 미루는 중이라 그대로 둠) ② 신청을 열 때(2027-02-07 무렵) `status: "open"` 으로 바꾸고 `openingSoon` 은 다시 넣지 않는다.
+
+### 2026-12-08 23:3x · SISI (초급 트레이닝 특강 모집 오픈 — 3주 6만원 · 토요일 1회 2만원 세팅)
+
+- 지운 님 지시: "1 토요일 수업은 모두 1수업에 2만원 세팅 / 2 응 변경해줘" → 같은 날 수정 "세주 말고 숫자로 하자 3주".
+- **`lib/curriculum.js` `walk`**: `status` `soon` → `open`. 이번 회차(1/9·1/16·1/23, 3주) 설명에서 4주 문구를 3주로 — `intro[0]` "…3주에 걸쳐…", `story[0]` "그 걷기를 3주 동안…", `story[4]` "4주차에는… 3주차 연습이 덜 됐다면 4주차로" → "3주차에는… 2주차 연습이 덜 됐다면 3주차로", `story[5]` "3주 동안 한 걸음씩", `flash.tail` "을 3주 동안 순서대로 익힙니다.". `nextPreview`(4/17 개강 4주 커리큘럼)는 그대로.
+- **`lib/apply.js`**: `walk: { cohort: "6만원", open: "6만원", day: "2만5천원" }` · `ocho: { cohort: "8만원", open: "8만원", day: "2만5천원" }` (1회 2만원 × 3주/4주, 일일수강은 1회분 + 5천원). 특강이라 기수 할인 없이 세 구분 모두 같은 금액. `ocho` 상태는 `soon` 유지(다음 회차 3/20 개강).
+- **`lib/i18n.js`·`lib/en.js`**: `courses.walk` 의 intro·flash.head·story(0·4·5) 네 자리 5개 언어를 3주(three weeks·3 周·3週間·3 semanas)로, `flash.tail` ko "을 3주 동안…". `specialSubs.walk` 를 `강좌 개설 준비중` → `토 18:10–19:10 · 3회`(en `Sat 18:10–19:10 · 3 classes`·zh `周六 …3 次`·ja `土 …3回`·es `Sáb …3 clases`) — 홈 공지 줄과 특강 카드 부제가 모집중 상태와 맞는다.
+- 검증: `npm run build` 통과 → 로컬 3117 ko·en·ja·zh·es. 홈 공지 모집중 줄 `초급 트레이닝 특강 … 토 18:10–19:10 · 3회 · 1/9 개강`(준비중 줄에서 올라옴), `/classes/walk` `개강일 2027년 1월 9일 (토)`·`기간 3주 수업`, 4주 문구 0(JA `4週目` 은 다음 수업 미리보기의 4주 커리큘럼이라 그대로), `/apply?course=walk` 기수·재수강·일반 모두 `6만원`·일일수강 `2만5천원`(3주차까지), `/apply?course=ocho` `8만원`·일일수강 `2만5천원`(4주차까지). 상세 페이지 정보표에는 수업료 줄이 원래 없다(특강 공통 — 금액은 신청서에서 보인다).
+
+### 2026-12-08 23:4x · SISI (특강 카드·상세 고정 요일·시간 표시 · 피구라 특강 부제 '회전동작의 연결')
+
+- 지운 님 지시: ① `중상급 피구라 특강` 부제 `히로·사까다 연결` → `회전동작의 연결` ② 특강 부제에서 `· 4회` 같은 횟수 빼기 ③ 상태(soon/open)와 관계없이 특강 카드·상세에 고정 요일·시간을 늘 표시.
+- **`lib/i18n.js`·`lib/en.js` `specialSubs`** — `walk` `토 18:10–19:10` · `ocho` `토 17:00–18:00` · `special-intermediate` `월 20:00–22:00` · `giro` `일 14:30–15:50` · `milonga` `월 20:00–22:00` · `competition` 은 기존 `목 21:30–23:00 · 8주 · 커플` 그대로. 5개 언어(EN `Sat/Mon/Sun`·zh `周六/周一/周日`·ja `土/月/日`·es `Sáb/Lun/Dom`)로 맞췄다. `special-advanced`·`vals` 는 고정 일정이 아직 없어 `강좌 개설 준비중` 유지(지운 님 확인 대기).
+- **`lib/i18n.js`·`lib/en.js` `specialLeads.giro`** — `히로·사까다 연결` → `회전동작의 연결`(en `Connecting the turns`·zh `旋转动作的衔接`·ja `回転動作のつながり`·es `La conexión del giro`).
+- **`lib/curriculum.js` — 특강 `day`·`time` 을 실제 고정 일정으로**: `ocho` `토 17:00–18:00` · `special-intermediate` `월 20:00–22:00`(`scheduleLabel` 도 `2027년 1월 4일–1월 25일, 월요일 20:00–22:00, 4회.`) · `giro` `일 14:30–15:50` · `milonga` `월 20:00–22:00`. 그전에는 `토 또는 월`·`회차마다 안내`(giro 는 null)라는 자리표시였다. `vals`·`special-advanced` 는 그대로.
+- **`showsWhen(course)` 신설**(`lib/curriculum.js`): 정규수업은 늘, 특강은 실제 요일·시간이 있으면(`'회차마다 안내'` 가 아니면) 참. `components/CourseDetail.js` 라벨 박스 정보표와 `components/ApplyForm.js` 과정 미리보기가 이 함수를 쓴다 — 이제 특강도 `요일·시간 | 매주 토요일 18:10–19:10` 줄이 서고, 신청서 카드에도 같은 줄이 붙는다.
+- 검증: `npm run build` 통과(66페이지) → 로컬 1280. 홈 특강 카드 8개 부제 — 초급 `토 18:10–19:10`·초중급 `토 17:00–18:00`·중급 `월 20:00–22:00`·피구라 `일 14:30–15:50`+`회전동작의 연결`·밀롱가 `월 20:00–22:00`·대회 준비반 `목 21:30–23:00 · 8주 · 커플`, 상급·발스는 `강좌 개설 준비중`. 상세 — walk `2027년 1월 9일 (토) 개강`·`매주 토요일 18:10–19:10`·`3주 수업`, ocho `3월 20일`·`매주 토요일 17:00–18:00`·`4주 수업`, 중급 특강 `1월 4일 (월)`·`매주 월요일 20:00–22:00`, 피구라 `3월 7일 (일)`·`매주 일요일 14:30–15:50`, 밀롱가 `2월 1일 (월)`·`매주 월요일 20:00–22:00`, 대회 준비반 그대로.
+- 남은 것: ① `special-advanced`·`vals` 의 고정 요일·시간은 지운 님 답을 기다린다(정해지면 `curriculum.js` `day`·`time` 과 5개 언어 `specialSubs` 만 고치면 된다) ② 밀롱가 상세의 `기간` 은 아직 옛 3주 커리큘럼 기준 `3주 수업` 이다(2027년 2월 회차는 4회).
+
+### 2026-12-08 23:5x · SISI (베이징 4/5(월)까지 확장 · 중급 5/24 종강 · 21번째 가이드 쁘락띠까 12주)
+
+- 지운 님 지시: "베이징 심사 일정을 월요일까지 잡아주고 / 월요일 수업을 한주씩 미뤄줘 / 4월 11일 21번째 가이드 쁘락띠까 12주 잡아주고 12주 다음주부터 22번째 이런식으로 두번씩은 미리 잡아줘 예를들어 지금 19번째 하고 있으면 21번째까지 일정이 나와 있어야해".
+- **`lib/calendar.js`**
+  - `beijing`(베이징 심사·공연): `end` 2027-04-04 → **2027-04-05**(월). 4/2(금)·4/3(토)·4/4(일)·4/5(월) 네 칸 띠.
+  - 중급(월 20:00) 3월 기수: 4/5(월)이 베이징 마지막 날이라 그날을 빼고 뒤를 한 주씩 밀어 **5/24 종강**(8주) — 3/22·3/29·4/12·4/19·4/26·5/10·5/17·5/24(5/3 노동절 대체공휴일은 그대로 제외).
+  - 가이드 쁘락띠까 **시즌 21** 신설 — 20번째가 끝난 다음 주 **4/11(일) 개강 12주**: 4/11·4/18·4/25·5/2·5/9·5/16·5/23·5/30·6/13·6/20·6/27·**7/4(12주차 종강)**, 6/6 현충일 휴강. 1~3주차에 `패키지ON`.
+  - 쁘락띠까 주석에 운영 규칙 명시 — "현재 진행 중인 시즌 + 다음 2개 시즌까지 미리 잡는다. 19번째 진행 중이면 21번째까지, 20번째가 시작되면 22번째를 미리 잡는다."
+- 검증: `npm run build` 통과. 데이터 펼쳐 확인 — 베이징 4/2~4/5 4일, 중급 요일 전부 월요일·8회·간격 7/14/7/7/14/7/7, 21번째 12회 전부 일요일·간격 7(6/6만 14)·6/6 0건·1~3주차만 패키지ON, 같은 날 같은 시각 중복 0건. 달력 범위는 2026-11~2027-07 그대로(초급 5기 7/10·중상급 7/18 이 더 뒤).
+- 남은 것: 구글 캘린더 원본은 이번에도 손대지 않았다(사이트와 어긋남) — 22번째는 21번째가 시작될 때(2027-04-11 무렵) 잡는다.
+
+### 2026-12-09 00:1x · SISI (밀롱가·발스 특강 '수업 준비중' · 상급 뮤직 특강 목 20:00–21:30 · 상급 정규반 요일·시간+8주)
+
+- 지운 님 지시(2차): ① `milonga`·`vals` 두 특강은 카드에 `수업 준비중` ② `special-advanced`(상급 뮤직 특강)는 상급 수업과 같은 `목 20:00–21:30` 고정 표시 ③ 홈 데스크톱·모바일 `Stairs`와 상세에서 `advanced`(상급)도 다른 정규반처럼 `목 20:00–21:30 · 8주`.
+- **`lib/i18n.js`·`lib/en.js` `specialSubs`** — `milonga`·`vals` = `수업 준비중` / `Class in preparation` / `课程准备中` / `開講準備中` / `Clase en preparación`. `special-advanced` = `목 20:00–21:30`(Thu/周四/木/Jue).
+- **`lib/curriculum.js`**
+  - `milonga`: `day` 를 `null`, `time` 을 `회차마다 안내` 로. **자동 기수 전환(`autoNextCohort`)이 달력의 `time` 을 `course.time` 에 되심어서**, `time` 만 바꾸면 상세에 `매주 월요일 20:00–22:00` 이 그대로 다시 떴다 — 그래서 `day` 를 비워 `showsWhen` 이 false 가 되게 했다. 상태 `soon` 유지, `calendar.js` 의 2027년 2월 `milonga` 날짜는 손대지 않았다(개강일 2/1 은 달력에서 그대로 온다).
+  - `special-advanced`: `day` `목` · `time` `20:00–21:30`.
+  - `advanced`: `day` `목` · `time` `20:00–21:30` · `weeksCount: 8` · `duration: "8주 수업"`.
+- **`lib/i18n.js` `courses.advanced.duration`** — `line("8주 수업", …)` 추가(5개 언어, en 은 `enByKo`).
+- **`components/HomePage.js`** — 카드 주차 표기를 `(course.weeksCount ?? course.weeks?.length) === 8` 로, `noticeLine` 도 같게. 상급은 `weeks` 가 비어 있어 그대로 두면 `8주` 가 안 붙는다.
+- 확인(로컬 3119, 1280·390): 데스크톱 정규수업 카드 `상급 목 20:00–21:30`, 모바일 Stairs `상급 목 20:00–21:30 · 8주 수업`(초급·초중급·중급·중상급과 같은 양식), 특강 Stairs `밀롱가 특강 Ritmo y Juego | 수업 준비중`·`발스 특강 Fluyendo con el Ritmo | 수업 준비중`·`상급 뮤직 특강 | 목 20:00–21:30`. 상세 — `/classes/advanced` `매주 목요일 20:00–21:30`·`기간 8주 수업`, `/classes/special-advanced` `매주 목요일 20:00–21:30`·`개강일 추후 공지 · 준비중`, `/classes/milonga`·`/classes/vals` 요일·시간 줄 없음. 가로 넘침 0.
+- **주의**: 달력(`lib/calendar.js`)과 구글 캘린더의 상급 회차는 아직 **20:00–21:20** 이다. 카드·상세만 21:30 이라 10분 어긋난다 — 달력도 21:30 으로 맞출지 지운 님 확인이 필요하다.
+
+### 2026-12-09 00:3x · SISI (상급·상급 뮤직 특강 20:00–21:20 통일 · 특강 한 줄 설명 2건)
+
+- 지운 님 확인: 상급 수업 시간은 **20:00–21:20**(구글 캘린더·달력 실제 값)으로 통일. 특강 카드 한 줄 설명은 `special-advanced` `음악적 테크닉`, `vals` `리듬을 타고 흐르기`.
+- **`lib/curriculum.js`** — `advanced` `time` `20:00–21:20`(day `목`·`weeksCount: 8`·`duration: "8주 수업"` 유지), `special-advanced` `time` `20:00–21:20`.
+- **`lib/i18n.js`·`lib/en.js`** — `specialSubs["special-advanced"]` `목 20:00–21:20`(Thu/周四/木/Jue). `specialLeads["special-advanced"]` `음악적 테크닉`(Musical technique/音乐技巧/音楽的テクニック/Técnica musical), `specialLeads.vals` `리듬을 타고 흐르기`(Flowing with the rhythm/随节奏流动/リズムに乗って流れる/Fluyendo con el ritmo).
+- 검증(라이브 `btstango.com`, 커밋 `865fc63`): 데스크톱 1280 정규 카드 `상급 목 20:00–21:20`, 모바일 390 Stairs `상급 목 20:00–21:20 · 8주 수업`, 특강 Stairs `상급 뮤직 특강 | 목 20:00–21:20 | 음악적 테크닉`·`밀롱가 특강 | 수업 준비중`·`발스 특강 | 수업 준비중 | 리듬을 타고 흐르기`. EN `Advanced Thursday 20:00–21:20 · 8 weeks` / `Advanced music workshop 목… Thu 20:00–21:20 | Musical technique` / `Vals workshop | Class in preparation | Flowing with the rhythm`, JA·ZH·ES 동일. 상세 `/classes/advanced` `매주 목요일 20:00–21:20`·`기간 8주 수업`, `/classes/special-advanced` `매주 목요일 20:00–21:20`·`개강일 추후 공지 · 준비중`. 가로 넘침 0.
+- 스크린샷: `downloads/cal-beijing-apr-2027.png`(4월 베이징 4/2~4/5 띠·4/5 중급 없음) `downloads/cal-p21-may-2027.png`(21번째 4~8주차·중급 8주차 5/24) `downloads/special-advanced-card-390.png` `downloads/specials-cards-390-live.png`.
+
+### 2026-12-09 00:5x · SISI (4/4 쁘락 → 4/11 · 5/23 중상급 → 5/30 · 쁘락 휴일 규칙)
+
+- 지운 님 지시: "쁘락띠까 일정도 휴일에 안해 일정 잡을때 기억해줘 / 4월 4일 쁘락 일정 / 5월 23일 중상급 일정 한주 뒤로 세팅".
+- **`lib/calendar.js`**
+  - `practica` 시즌 20: 4/4(일)가 베이징 대회 심사·공연(4/2~4/5) 기간이라 빼고 **4/11(일) 12주차 종강** — 1/3·1/10·1/17·1/24·1/31·2/14·2/21·2/28·3/7·3/21·3/28·**4/11** (12회, 개수 그대로).
+  - `practica` 시즌 21: 20번째 종강이 4/11로 밀려 **4/18(일) 개강 12주** — 4/18·4/25·5/2·5/9·5/16·5/23·5/30·6/13·6/20·6/27·7/4·**7/11(12주차 종강)**, 6/6 현충일 휴강. 1~3주차(4/18·4/25·5/2)에 `패키지ON`.
+  - `practica` 주석에 일정 규칙 명시 — "쁘락띠까도 공휴일·연휴·해외 일정(베이징 대회·홍콩 페스티발리또 같은 휴일)에는 열지 않는다. 그런 날은 빼고 뒤를 한 주씩 밀어 12주를 채운다."
+  - `upper-intermediate`: 5/23 개강 → **5/30 개강** 8주(5/30·6/13·6/20·6/27·7/4·7/11·7/18·**7/25 종강**), 6/6 현충일 휴강.
+  - `giro`(중상급 피구라 특강) 주석만 현행화 — 5/16 뒤 5/23(일) 14:30–15:50이 비었지만 채우라는 지시가 없어 9주 그대로. 지운 님 확인 대기.
+- **확인**: `curriculum.js`·`i18n.js`·`en.js` 에 4/4·5/23 하드코딩 없음(모두 `calendar.js` 동적 참조) — 고칠 곳 없었다. 달력 범위는 2026-11~2027-07 그대로(7/25가 7월 안).
+- 검증: `npm run build` 통과. 펼친 데이터 — 시즌20 12회 전부 일요일·4/4 0건·4/11 12주차, 시즌21 12회 전부 일요일·6/6 0건·4/18 1주차 패키지ON·7/11 12주차, 중상급 5/23 0건·5/30 1주차 개강·7/25 8주차, 같은 날 같은 시각 중복 0건(5/30 중상급 14:30–15:50 뒤 쁘락 16:00–19:00).
+
+### 2026-12-09 01:2x · SISI (초중급 특강 3주·초중급 정규 4/17 개강·피구라 특강 4주 · 개강 알약을 수업 칩 안으로)
+
+- 지운 님 확정: "1 17일로 / 2 개강으로부터 4주로 세팅하고 그 후는 비워두자 / 3 일정상으로 22일". 추가 지시: "몇군데 개강예정 알약이 그냥 상단에 있는데 개강 수업 바로 위로 옮겨놔".
+- **`lib/calendar.js`**
+  - `solo`(초중급 트레이닝 특강, 토 17:00): 4/17 칩 제거 → **3/20·3/27·4/10 3주**(4/3 베이징 휴강). 4/17 은 초중급 정규반이 17:00 을 쓴다.
+  - `beginner-intermediate` 2기: **4/17 개강 ~ 6/12 종강 8주** — 4/17·4/24·5/8·5/15·5/22·5/29·6/5·6/12(5/1 노동절 제외, 6/19 삭제).
+  - `giro`(중상급 피구라 특강): **3/7·3/21·3/28·4/11 4주**로 줄이고 4/18~5/16 비움(3/14 홍콩·4/4 베이징 휴강).
+  - `intermediate`(3/22)·`walk`·`beginner-5`는 그대로.
+- **`lib/curriculum.js`** — `ocho` `sessions` 3개·`end` 4/10·`scheduleLabel` "3월 20일–4월 10일, 3회", status 주석 3회. `giro` `duration: "4주 수업"`(상세 기간 줄이 "회차가 열릴 때 안내합니다"였던 것을 4주로), `scheduleLabel` "3월 7일–4월 11일, 4회".
+- **`lib/i18n.js`·`lib/en.js`** — `courses.giro.duration` 5개 언어(`4주 수업` / `4 周课程` / `4 週のクラス` / `4 semanas`), `enByKo["4주 수업"] = "4 weeks"`.
+- **`components/ScheduleCalendar.js`·`app/globals.css`** — `개강`/`개강 예정` 알약을 날짜 칸 머리(`.cal-date`)에서 그 개강 수업 칩 안 맨 위(`.cal-chip > .cal-open`)로 옮김. 한 날 두 수업이 개강하면(4/17 초중급 1주차·초급 트레이닝 특강 1주차) 칩마다 하나씩 붙는다. 칩 세 개를 넘겨 보이지 못하는 개강 일정만 날짜 옆에 남긴다(현재 0건). 크기 8.5px(모바일 7px).
+- 검증(라이브 `btstango.com`, 커밋 `250d033`+`ca11ea4`): 4월 — 4/10 초중급 특강 3주차·초급(4기) 8주차, 4/11 피구라 4주차·20번째 쁘락 12주차, **4/17 초중급 1주차+초급 트레이닝 특강 1주차 각각 `개강 예정`**, 4/18 이후 피구라 없음. 5월 — 5/1 노동절 빈칸, 5/8·5/15 초급 특강 3·4주차, 5/22 초급(5기) 1주차 `개강 예정`, 5/30 중상급 1주차 `개강 예정`. 6월 — 6/12 초중급 8주차, 6/19 초중급 없음. 1280·390 모두 칸 넘침·가로 넘침 0, 알약이 칩 안(배지 top≈칩 top)에 붙고 수업명이 그 아래.
+- 상세: `/classes/giro` 개강일 3/7·기간 `4주 수업`(EN `4 weeks`), `/classes/ocho` 개강일 3/20, `/classes/beginner-intermediate` 지금 기수 개강일 1/9·다음 4/17.
+- 스크린샷: `downloads/cal-relay-apr-2027.png` `cal-relay-may-2027.png` `cal-relay-jun-2027.png`(1280) `cal-relay-*-390.png`(390) `cal-0417-cell*.png` `cal-0410-cell*.png` `cal-0411-cell*.png` `cal-0612-cell*.png`.
+- 남은 확인: 초중급 트레이닝 특강 이번 회차는 3회인데 상세 커리큘럼은 4주 주제(4주차 `Ocho Atrás`)와 "4주에 걸쳐·네 주 동안" 문구 그대로라 상세 기간 줄이 `4주 수업`으로 보인다. 3주로 줄이려면 3·4주차를 합칠지 4주차를 다음 회차로 넘길지 지운 님 판단 필요.
+
+### 2026-12-09 02:1x · SISI (특강 6개 📌 기본 4주·2~6주 조정 안내 추가 · 대회 준비반 📌을 ⚡️ 위로)
+
+- 지운 님 지시: "다른 특강들도 특강이름만변경해서 📌내용 다 추가해줘 / 대회준비반 📌핀도 번갸와 자리 바꿔서 위로".
+- **`lib/curriculum.js`** — `walk`·`special-intermediate`·`giro`·`special-advanced`·`milonga`·`vals` 에 `leadNote` 추가(문구는 `ocho`와 같고 특강 이름만 교체, 조사는 모두 `은`). `competition` 에 `noticeFirst: true`.
+- **`lib/i18n.js`** — 위 6개 `courses` 항목에 `leadNote: L(ko, en, zh, ja, es)` 추가. 영어는 `L()` 로 직접 적어 `en.js` 사전은 건드리지 않았다.
+- **`components/CourseDetail.js`** — `ClassFlash` 가 `noticeFirst` 면 `notice`(📌)를 ⚡️ 블록보다 위에 그리고, `leadNote` 만 있고 `flash`·`notice` 가 없으면 `flash-lead-solo` 클래스를 붙인다.
+- **`app/globals.css`** — `.flash-notice.flash-notice-top`(구분선을 안내 아래로), `.flash-lead.flash-lead-solo`(구분선·여백 제거) 추가.
+- 커밋 `79deaaf`, **push 완료**(Vercel 프로덕션 반영 확인). `npm run build` 통과.
+- 검증(라이브 1280): walk·giro — 📌 위 + 점선 + ⚡️ 아래, special-intermediate·special-advanced·milonga·vals — 📌 한 줄만(빈 점선 없음), competition — 📌 커플 신청만 받습니다 위 / ⚡️이번 대회 준비반은 아래. 인텐시브(📌이 ⚡️ 아래)·중상급(📌·🎟️ 위)·초중급(📌·⚡️) 기존 그대로.
+- 스크린샷: `downloads/walk-pin-1280.png` `giro-pin-1280.png` `milonga-pin-1280.png` `competition-pin-order-1280.png`.
+- 참고: 이 환경의 원격 브라우저 뷰포트가 1920 이라, 페이지 줌 150%(Ctrl +)로 레이아웃 폭 1280px 을 만들어 캡처했다.
+
+### 2026-12-09 02:4x · SISI (달력 2028년 확장 · 연·월 점프 피커 · 2027년 전체 루틴 일정)
+
+- 지운 님 지시: "달력 이상 없으면 달력을 확장하자 / 2026 3월달력 부터 현제 시점 년도에서 2년 후까지 / 지금은 2028년까지겠지? 내년이되면 1년 추가 / 그리고 휴일 다 빨간색 해주고 현제 일정 이상 없으면 2027년은 루틴데로 전부 일정 잡아줘 / 특강의 경우 2주 미만이되면 그냥 휴강 6주 이상이 되면 남은 주차 휴강 / 인텐시브반은 한주 휴강하고 새로 개강하는 일정으로 / 달력 우측 상단에 월 넘기는 자리 년도를 클릭하면 원하는 년도와 달로 이동할 수 있게 설정".
+- **`lib/calendar.js`** — 달력 범위를 데이터의 첫·마지막 날짜에서 뽑던 것을 **2026-03 ~ (오늘 해 + 2년) 12월** 고정 규칙으로 바꿨다(`firstCalendarMonth` 상수 · `lastCalendarMonthFor(iso)`). 2026년에는 2028-12가 끝이고 2027년이 되면 자동으로 2029-12까지 늘어난다.
+- **`components/ScheduleCalendar.js`** — `KR_HOLIDAYS`를 **2026-03~2028-12 60일**로 확장(2026·2027 우주항공청 월력요항, 2028은 한국천문연구원 달력자료+대체공휴일 규정으로 계산한 잠정치, 2028-04-12 국회의원선거일 포함). 달력 우상단 연도·달을 누르면 **연·월 점프 피커**가 열린다 — 연도 탭(2026~2028) + 12달 그리드, 2026년 1·2월은 비활성, 바깥 클릭·Esc로 닫힘, `이번 달로` 버튼 포함. 5개 언어 라벨(`calJumpOpen`·`calJumpTitle`·`calJumpToday`·`calJumpYear`·`calJumpOut`).
+- **2027년 전체 일정(루틴)** — 단계별 릴레이(초급 종강→다음 토 초중급, 초중급 종강→다음 월 중급, 중급 종강→다음 주 일 중상급, 중상급 종강→다음 목 상급)로 채우고, 사이 빈 주는 특강 2~6주(0~1주면 휴강, 6주 넘으면 6주만).
+  - 토 18:10 초급: 7월 특강 4주(7/24~8/14) → **초급 6기** 8/21~10/16(10/9 한글날 휴강) → 10·11월 특강 4주 → **초급 7기** 11/20~2028-01-22
+  - 토 17:00 초중급: 특강 4주(6/19~7/10) → **초중급 3기** 7/24~9/11 → 특강 4주(9/18~10/16) → **초중급 4기** 10/23~12/11 → 특강 4주(12/18~2028-01-22)
+  - 월 20:00 중급: 특강 2주(5/31·6/7) → **중급 4기** 6/14~8/9 → 특강 3주(8/23~9/6) → **중급 5기** 9/13~11/15 → 특강 3주(11/22~12/6) → **중급 6기** 12/13~2028-02-07
+  - 일 14:30 중상급: 피구라 특강 2주(8/1·8/8) → **중상급 4기** 8/22~10/17 → 피구라 특강 4주(10/24~11/14) → **중상급 5기** 11/21~2028-01-09
+  - 목 20:00 상급: 상급 뮤직 특강 6주(5/6~6/17, 5/13 부처님오신날 휴강) → 6/24~7/22 휴강(규칙대로 6주까지만) → **상급 3기** 7/29~9/23(9/16 추석 휴강) → 특강 3주(9/30~10/14) → **상급 4기** 10/21~12/9 → 특강 4주(12/16~2028-01-06). 다음 상급은 2028-01-13(다음 해 일정이라 아직 넣지 않음).
+  - 화 인텐시브: **시즌11** 5/4~10/19(24주, 9/14 추석 휴강), 종강 뒤 10/26 한 주 휴강 → **시즌12** 11/2~2028-04-11.
+  - 일 쁘락띠까: **22번째** 7/18~10/17(8/15·10/3 휴강), **23번째** 10/24~2028-01-09.
+  - 토 초급 쁘락띠까 19:10 — 초급 정규 2~7주차·초급 특강 회차에 붙여 20회 추가(1주차·8주차 회식일 없음).
+  - 수 인무땅 — 7/14~12/29 19회 추가(첫째 주 수요일·9/15 추석 휴강).
+- **검증**: 펼친 일정 479건에서 **공휴일 겹침 0건 · 같은 시각 충돌 0건**, 모든 회차가 제 요일·7일 간격(휴강은 14/21/28일). `npm run build` 통과. 로컬 3131에서 피커·2027년 8·10월·2028년 4월·모바일 390 확인, 콘솔 오류 0, 가로 넘침 0.
+- 스크린샷: `downloads/cal-2027-jump-picker.png` `downloads/cal-2028-holidays.png` `downloads/cal-2027-oct-holidays-1440.png`
+- 남은 것: ① 2028년 정규·특강 일정은 지시 범위 밖이라 넣지 않았다(2027년에 시작한 기수만 끝까지 채움) ② 2027-12-29 인무땅을 연말파티로 꾸밀지는 지운 님 확인 필요 ③ 구글 캘린더는 이번에도 손대지 않았다.
+
+### 2026-12-09 02:5x · SISI (지도 안내: 홈페이지는 구글맵+카카오맵 2개 · 게시물은 네이버 지도 카드 유지 + 카카오맵 링크 추가)
+
+- 지운 님 지시(1차): "우리 지도 안내되어있는 모든 게시물 지도 카카오맵으러 변경하자 / 네이버 맵은 권한 받고 나중에 추가 / 홈피도 일단 구글맵과 카카오맵 두개로 해줘". 이후 확정(2차): "**네이버 지도 카드는 두고 카카오맵 링크만 추가**", 홈페이지는 구글맵+카카오맵 2개 유지(네이버 지도 주인 변경 끝나면 3개).
+- **`lib/links.js`** — `maps` 배열을 `구글맵` + `카카오맵`(icon `kakao`, labelKey `kakaoMap`, href `https://place.map.kakao.com/315365181` = 스튜디오엘리 장소)으로 교체. `kakaoPlaceId`·`studioKakaoMap` 추가, 네이버맵은 `studioNaverMap`으로 남겨 두고 화면에는 내보내지 않는다(권한 확보 후 재노출).
+- **`components/StudioLocation.js`**(수업 신청 `/apply` 하단)·**`components/HomePage.js`**(대문 `찾아오는 길` #visit) — 라벨을 `item.labelKey`로 받게 바꿔 두 버튼이 그대로 5개 언어로 나온다.
+- **`components/InmuDetail.js`** — 오나다는 스튜디오 장소가 아니라 카카오 장소 ID 대신 좌표 링크 `https://map.kakao.com/link/map/오나다,37.55768,126.92255`(동교로 193)로 교체.
+- **`components/ContactLinks.js`** — `BrandIcon`에 `kakao`(노란 사각 #FEE500 + 갈색 핀) 추가.
+- **`lib/i18n.js`·`lib/en.js`** — `kakaoMap` 5개 언어 추가(카카오맵 / Kakao Map / Kakao 地图 / Kakao マップ / Mapa de Kakao). `naverMap` 키는 지우지 않고 남겨 둠(추후 재사용).
+- **`lib/about.js`** — 아르헨티나 탱고 소개의 지도 안내 문장 5개 언어에서 '네이버맵' → '카카오맵'.
+- 커밋 `868dced`, **push 완료**(Vercel 프로덕션 반영). `npm run build` 통과. 라이브 확인: 대문·`/apply`·`/classes/inmudang` 모두 Google Maps + Kakao Map 두 버튼, href `https://place.map.kakao.com/315365181` 응답 200. 스크린샷 `downloads/btstango-map-kakao-google.png`.
+- 남은 것: 네이버 지도 주인 변경(엘리 님 사업자등록증명 → pjw810722 계정으로 접수)이 끝나면 홈페이지 지도 버튼을 3개로 늘린다(`studioNaverMap` 사용).
+
+### 2026-12-09 03:2x · SISI (찾아오는 길 네이버 지도 카드 + 지도 버튼 3개)
+
+- 지운 님 지시: "네이버지도 카드넣고 버튼3개로 하자".
+- **`lib/links.js`** — `maps` 에 `네이버맵`(`icon: naver`, `labelKey: naverMap`, `href: studioNaverMap`)을 되살려 **구글맵 · 카카오맵 · 네이버맵 3개**. 대문 `찾아오는 길`과 `/apply` `오시는 길`이 이 배열을 그대로 그린다.
+- **`components/InmuDetail.js`** — 오나다 지도 버튼도 3개(구글·카카오·네이버 검색)로 맞췄다.
+- **`components/NaverMapCard.js`(신규)** — 대문 `찾아오는 길`의 지도 카드. 네이버 지도 iframe 은 X-Frame-Options 로 막히고 JS SDK 는 도메인 키가 필요해, OpenStreetMap 타일을 미리 구워 둔 정적 지도(`public/images/map/studio-nearby@2x.webp` 888×560, `studio-nearby-m@2x.webp` 380×330) 위에 스튜디오 핀과 `홍대입구역 1·2번 출구` 표시를 얹었다. 지도 그림을 다시 구우려면 `scripts/map-card-tiles.py`(마커 퍼센트를 출력한다 → `app/globals.css` 의 `.nmap-card` 변수에 넣는다).
+- **`lib/i18n.js`·`lib/en.js`** — 5개 언어 `mapNaver`·`mapAlt`·`mapExit`·`mapWalk`·`mapOpen`·`studioShort` 추가, `studioArea` 는 `홍대입구역 1·2번 출구 도보권`으로.
+- **`lib/about.js`** — 5개 언어 FAQ '수업 장소' 답을 지도 카드·버튼 3개 기준으로 고쳤다.
+- **`app/globals.css`** — `.nmap-*` 스타일. 640px 이하에서는 모바일용 그림·비율(380×330)로 바꾸고, 출구 표시는 숨긴다(아래 글줄이 `홍대입구역 1·2번 출구에서 도보 약 6분`으로 안내).
+- 검증(라이브 `btstango.com`, 커밋 `e970aba`·`447f9a0`, push 완료): 대문 하단 카드(네이버 지도 배지·스튜디오 핀·`홍대입구역 1·2번 출구`·© OpenStreetMap)와 버튼 3개, `/apply`·`/classes/inmudang`·`/argentine-tango` 지도 버튼 3개, 640px 이하에서 모바일 그림·핀 중앙, 콘솔 오류 0. `npm run build` 통과.
+- 스크린샷: `downloads/btstango-naver-card-3buttons.png`(데스크톱 카드+버튼) `downloads/btstango-naver-card-mobile.png`(모바일 지도부).
+- 남은 것: 카드 지도는 정적인 그림이라 확대·이동이 되지 않는다(누르면 네이버 지도로 넘어간다). 스튜디오엘리의 네이버 플레이스 장소 ID 를 받으면 `studioNaverMap` 을 플레이스 링크로 바꾸는 편이 좋다 — 지금은 주소 검색 링크다.
+
+### 2026-12-09 06:1x · SISI (특강 보라 알약 두 개 한 줄로 축약)
+
+- 지운 님 지시: "초급과 중급 특강 박스에 보라색 알약 글자수 조금 더 줄여서 한줄로 변경해줘".
+- 원인: 모바일 390px 2열 특강 카드에서 `walk` 알약 `Caminata, Disociación, Marco`(28자)와 `special-intermediate` `Sacada, Ocho, Pasos de Giro`(27자)가 2줄로 꺾였다.
+- **`lib/curriculum.js`·`lib/i18n.js`(5개 언어)** — `walk` `초급 트레이닝 특강(Caminata y Marco)`(16자, 설명 `까미나따와 프레임`과 일치), `special-intermediate` `중급 트레이닝 특강(Sacada, Ocho, Giro)`(18자, 초중급 `Eje, Pivot, Ocho`와 형식 통일). 괄호 안은 그대로 `components/CourseName.js` 가 알약으로 뗀다.
+- 검증: `npm run build` 통과. 로컬(390px 2열 특강 카드·개강 바로가기 줄, 1280px 카드)에서 22개 알약 전부 1줄(측정 높이 23px/20px = 1줄). 스크린샷 `downloads/specials-pills-390.png`.
+
+### 2026-12-09 06:4x · SISI (특강 알약: 글자수 축약 취소 → 글자 크기 축소로 한 줄)
+
+- 지운 님 정정: "글자수가 아니라 **글자 크기**였는데 글자수는 줄이면 안되".
+- 위 06:1x 항목의 축약(`Caminata y Marco`, `Sacada, Ocho, Giro`)은 **되돌렸다** — `lib/curriculum.js`·`lib/i18n.js` 5개 언어 모두 원문 `Caminata, Disociación, Marco` · `Sacada, Ocho, Pasos de Giro` 그대로(커밋 `eed92c5` 의 `lib/curriculum.js`·`lib/i18n.js` 변경분만 역적용, 다른 변경 없음).
+- **`app/globals.css` `.stair-name .topic-tag`**(모바일 ≤799px 블록) — 11px → **9.5px**(`calc(9.5px * var(--ts,1))`), 좌우 패딩 8px → 6px, `letter-spacing: -0.01em`, `white-space: nowrap`. 8개 특강 알약 모두 같은 크기. 390px 2열 카드에서 가장 긴 `Caminata, Disociación, Marco` 가 한 줄에 들어가는 최대 크기.
+- 좁은 화면 2단계: `@media (max-width: 379px)` 8.6px·패딩 5px·`-0.02em`, `@media (max-width: 339px)` 는 `white-space: normal` 로 한 줄 고집을 풀어 카드 밖으로 넘치지 않게(320px 대응). 데스크톱(>799px) 알약은 그대로 12px.
+- 검증: `npm run build` 통과. 로컬 dev 측정 — 320/360/375/390/414/430/768/1280px 에서 `.topic-tag` 22개 중 특강 카드 알약 전부 1줄·`scrollWidth ≈ clientWidth`(넘침 0), 가로 문서 넘침 0. 390px 9.5px · 360px 8.6px. 320px 특강 알약만 2줄(넘침 0, 의도된 폴백).
+- 스크린샷: `downloads/specials-pills-fontsize-390.png`.
+
+### 2026-12-09 16:4x · SISI (중급 트레이닝 특강·상급 신청 오픈)
+
+- 지운 님 지시: "중급 트레이닝이랑 상급 수업도 상단 오픈".
+- **`lib/curriculum.js`** — `advanced`(상급)·`special-intermediate`(중급 트레이닝 특강) `status: "soon"` → `"open"`. 개강일은 달력에서 자동으로 잡힌다(중급 트레이닝 2027-01-04 월 20:00–22:00 4주, 상급 2027-01-07 목 20:00–21:20 8주).
+- **`lib/apply.js`** — `noticeSoonCourses` 주석의 예시 목록만 정리(동작 변화 없음). **수강료는 손대지 않았다** — 두 과정 모두 아직 `00만원` 자리표시자라, 신청서에서 이 두 과정을 고르면 `일반 신청 00만원`이 그대로 보이고 시트 신청구분에도 `(00만원)`으로 남는다. 금액이 정해지면 `applyPrices`의 `advanced`·`special-intermediate` 값만 바꾸면 5개 언어에 반영된다.
+- 검증(라이브 `btstango.com`, 커밋 `1d16d4a`): 대문 `개강 수업 신청 바로가기`가 초급(4기) 1/30 · 중상급 1/3 · **중급 트레이닝 1/4** · **상급 1/7** · 대회 준비반 1/7 · 초중급 1/9 · 초급 트레이닝 1/9 · 인텐시브 순으로 모두 `모집중`, 준비중 줄 0개. `/apply` 과정 드롭다운 위(활성) 그룹에 두 과정이 들어가고 `?course=advanced`·`?course=special-intermediate`로 개강일·신청구분·일일수강 상자가 정상 표시, 상세 페이지 `개강일`과 `수업 신청` 버튼 활성.
+- 스크린샷: `browser/notice-open-1209-2026-12-09-164948.png`(개강 바로가기), `browser/apply-dropdown-open2-2026-12-09-165037.png`(드롭다운), `browser/apply-advanced-card-2026-12-09-165013.png`(상급 신청서·00만원).
+
+### 2026-12-09 17:0x · SISI (상급·중급 트레이닝 특강 수강료 확정, 중급 트레이닝 시간 수정)
+
+- 지운 님 지시(1): 상급 1회 3만5천원, 중급 트레이닝 특강 1회 2만5천원으로 확정 → 신청서 수강료 반영. 지시(2): "중급 트레이닝 시간 8시~9시 10분 / 9시30분까지 쁘락 / 중급 수업과 같게 해줘".
+- **`lib/apply.js`** — `advanced: { open: "28만원", cohort: "25만2천원", retake: "22만4천원", day: "4만원" }`(35,000×8 / 10% / 20% / 1회+5천원), `"special-intermediate": { cohort: "10만원", open: "10만원", day: "3만원" }`(25,000×4, 특강이라 기수 할인 없음).
+- **`lib/curriculum.js`** — `special-intermediate` `time` 20:00–22:00 → **20:00–21:10**, `timeNote: "수업 후 21:30까지 쁘락"` 추가, `scheduleLabel` 도 20:00–21:10 으로. 중급(`intermediate`)과 같은 표기.
+- **`lib/calendar.js`** — `special-intermediate` `time` 20:00–21:10 + `note: "practica2130"`(중급과 동일. 달력 상세에 '21:30까지 쁘락'이 붙는다).
+- **`lib/i18n.js`·`lib/en.js`** — 5개 언어 `specialSubs["special-intermediate"]` = `월 20:00–21:10 · 21:30까지 쁘락` / `Mon 20:00–21:10 · práctica until 21:30` / `周一 20:00–21:10 · 练习到 21:30` / `月 20:00–21:10 · プラク 21:30 まで` / `Lun 20:00–21:10 · práctica hasta 21:30`, `courses["special-intermediate"].timeNote` 추가(영어는 en.js 사전의 기존 문장 재사용). `milonga` 등 다른 월요일 특강은 손대지 않았다.
+- 커밋 `fd6066a`, push 완료(Vercel 프로덕션 반영). `npm run build` 통과.
+- 검증(라이브 btstango.com): `/apply?course=advanced` 일반 신청 **28만원** · B.T 기수 25만2천원 · B.T 기수 재수강 22만4천원 · 일일수강 4만원, `/apply?course=special-intermediate` 일반/기수 **10만원** · 일일수강 3만원, `00만원` 사라짐. `/classes/special-intermediate` **매주 월요일 20:00–21:10 (수업 후 21:30까지 쁘락)**, 대문 개강 바로가기 줄 `월 20:00–21:10 · 21:30까지 쁘락 · 1/4 개강`, 2027년 1월 달력 1/4 상세 `20:00–21:10 · 중급 트레이닝 특강 1주차 · 21:30까지 쁘락`. 영어 화면도 `Mon 20:00–21:10 · práctica until 21:30`, `Open enrollment 280,000 won`.
+- 스크린샷: `downloads/btstango-apply-advanced-28man.png` `downloads/btstango-apply-special-int-10man.png` `downloads/btstango-class-special-int-time.png` `downloads/btstango-home-open-list-1209.png` `downloads/btstango-cal-2027-01-04-detail.png`
+- 남은 것: `special-intermediate` 상세의 '다음 수업 미리보기'가 `nextPreview` 를 안 두어 '커리큘럼은 준비 중입니다'로 나온다(같은 4주 커리큘럼이 반복되는데도). 초중급 특강(`ocho`)처럼 `nextPreview: { key: "special-intermediate", pending: false, curriculumChanged: false, changes: [] }` 로 두면 '같은 커리큘럼'으로 바뀐다 — 이번 지시 범위 밖이라 두었다.
+
+### 2026-12-10 00:5x · SISI (대문: '아르헨티나 탱고란?' 알약 축소 + 홈페이지 공유하기 버튼)
+
+- 지운 님 지시: "홈피 아르헨티나 탱고란 이 알약 크기를 좀 줄이고 / 그 아래 홈페이지 공유하기 버튼을 만들어줘 / 그리고 버튼 누르면 링크복사 위챗 카톡 3가지 버튼 순서대로 만들고 누르면 그리 넘어가게 설정해줘".
+- **`app/globals.css` `.hero-about-cta`** — 대문 알약을 한 단계 컴팩트하게: `min-height` 48px→**36px**, `padding` 11px 28px→**7px 18px**, `font-size` 16px→**13.5px**(`calc(...* var(--ts,1))` 유지, 글자크기 설정은 그대로 먹는다), `gap` 8px→6px.
+- **`components/HeroShare.js`(신규)** — `.hero-about-row` 바로 아래 가운데 정렬 `홈페이지 공유하기` 보조 버튼(가는 테두리 + 공유 아이콘 + 접기 화살표, 기본은 연한 회갈색·열면 보라 테두리). 누르면 아래에 **1) 링크복사 → 2) 위챗 → 3) 카톡** 3개 버튼이 순서대로 열리고, 다시 누르거나 바깥을 누르면 닫힌다.
+  - 링크복사: `https://btstango.com` 을 `navigator.clipboard.writeText` 로, 실패하면 `execCommand("copy")` 로 복사하고 `링크가 복사되었습니다.` 를 6초 표시.
+  - 위챗·카톡: 먼저 주소를 복사한 뒤, 손가락 기기(`(hover: none) and (pointer: coarse)`)에서만 `weixin://` · `kakaotalk://` 를 숨은 iframe 으로 불러 앱으로 넘긴다(앱이 없으면 조용히 실패). PC 등에서는 복사 후 `링크가 복사됐어요. 위챗/카카오톡에 붙여넣어 공유해 주세요.` 안내만 띄운다.
+- **`components/HomePage.js`** — 대문 히어로에서 `<HeroShare />` 를 `.hero-about-row` 다음에 넣었다. 아이콘은 기존 `ContactLinks` 의 `BrandIcon`(`wechat`·`chat`)을 그대로 쓴다.
+- **`lib/i18n.js`·`lib/en.js`** — 5개 언어 `shareTitle`·`shareCopy`·`shareWechat`·`shareKakao`·`shareCopied`·`shareCopyFail`·`sharePasteWechat`·`sharePasteKakao` 추가(ko 홈페이지 공유하기 / en Share this site / zh 分享主页 / ja ホームページを共有 / es Compartir el sitio).
+- 검증: `npm run build` 통과. 로컬(next start)에서 대문 알약 187×36px·13.5px, 공유 버튼 165×32px, 세 버튼 순서 `링크복사·위챗·카톡` 1줄 유지(390·768·820·1024·1280·1440px, 가로 넘침 0), 링크복사 후 클립보드 `https://btstango.com`·확인 문구 정상, 위챗·카톡은 PC 안내 문구·모바일에서 스킴 iframe 호출 후 1.6초 뒤 제거 확인, 5개 언어 라벨·문구 확인.
+- 남은 것: 카카오톡 안에 **공유 카드(썸네일+제목)** 까지 띄우려면 Kakao Developers JS 앱 키 등록 + 도메인 등록이 필요하다. 지금은 앱 전환+복사 폴백 방식이라 카톡에 붙여넣어 보내는 형태다.
+
+### 2026-12-10 02:1x · SISI (제목·달력·수업명·상세 타이틀까지 고운바탕 확장 / 신청서 계좌복사·신청 버튼 축소 / 공유하기 박스 제거)
+
+- 지운 님 지시(02:12): "세부내용들 말고는 다 바꿔도 될 것 같은데 … 개강수업 신청 바로가기, 달력 오른쪽 위 년도와 날짜 … 수업 테크트리 초급 초중급 … 정규수업 특강 란도 초급 초중급 … 상세 페이지 정규수업(초급) 이런거 아래 박스 말고 위에있는 글들".
+- **`app/globals.css` 제목 글씨체 `var(--display)`(고운바탕) 확장** — `.open-notice-title`(17px), 달력 상단 `.cal-head-num`·`.cal-month-text`·`.cal-dow`·`.cal-jump-year`·`.cal-detail-head strong`, 카드 제목 `.course-name`(16.5px/700)·모바일 계단 `.stair-name`, 테크트리 `.tt-name`·`.tt-zone-title`·`.tt-pill-name`·`.tt-band-body b`, 블로그 카드 `.blog-card-body strong`(17px), 강사 이름 `.pair-list h2`, 개인레슨 `.lesson-card h3`.
+- **본문 글씨 유지**: 카드 설명(`.course-lead`·`.course-when`), 달력 칸 속 칩(`.cal-chip`·`.cal-date b`·`.cal-band` — Bebas Neue 숫자 그대로), 상세 페이지 박스 안(라벨 박스 h3·커리큘럼·준비사항·오시는 길), 제목 속 괄호 주제 알약(`.topic-tag` → Pretendard 명시).
+- **신청서(`/apply`)** — `.apply-copy` 가로 33.333%(최소 112px)·높이 64→32px·글자 13px, `justify-self: end` 로 입금자명 입력란 오른쪽 끝에 맞춤. `.apply .inquire-btn` 은 가로 66.667%·높이 32px·글자 10.5px·가운데 정렬(다른 페이지 버튼은 그대로).
+- **대문 공유하기** — `.hero-share-toggle` 배경·테두리 제거(`background: transparent; border: 0; padding: 4px 8px`), 글자색 `var(--muted)`, hover 는 밑줄+`var(--ink)`. 앞 아이콘만 `heroShareSpark`(3.2s, opacity·scale·drop-shadow) 로 반짝이고 `prefers-reduced-motion` 에서는 멈춘다. 동작(휴대폰 OS 공유창 / PC 링크 복사)은 그대로.
+- 커밋 `baf562c`(고운바탕 확장), `c465459`(신청서 버튼·공유 링크) — `main` push, Vercel 반영 확인(배포 CSS 청크에 새 규칙 존재).
+- 검증 스크린샷: `downloads/gowun-home-sections.png` `downloads/gowun-detail-top.png` `downloads/apply-buttons-resized.png` `downloads/hero-share-clean-mobile.png` `downloads/hero-share-clean-desktop.png`
+- 남은 판단: '아래 보라박스'를 계좌복사 바로 아래 연보라 안내 박스(`.apply-copy-note`)로 볼 수도 있다 — 그 경우 지금은 손대지 않았으니 `.apply-copy-note` 폭·글자만 2/3로 줄이면 된다.
+
+### 2026-12-10 02:3x · SISI (신청서 제출 버튼 복구 / 연보라 안내 박스는 가로 폭 그대로, 여백·글자만 슬림)
+
+- 지운 님 지시: "보라 제출버튼은 복구 시키고 연보라 설명글있는 박스를 줄여줘" → 곧바로 정정 "연보라 박스 가로 폭을 줄이지는마".
+- **`app/globals.css` `.apply .inquire-btn`** — 02:1x 항목의 2/3 축소(가로 66.667%·높이 32px·글자 10.5px)를 **걷어 내고 원래 `width: 100%` 로 복구**(높이 49px·글자 15px 은 기본 `.inquire-btn` 값). 맨 아래 보라 제출 버튼이 다시 폼 폭 전체를 쓴다.
+- **`app/globals.css` `.apply-copy-note`**(계좌 복사 바로 아래 연보라 안내 박스) — **가로 폭은 `width: 100%` 그대로** 두고 세로로만 슬림하게: `padding` 11px 14px → **7px 10px**, `font-size` 14px → **12px**(`calc(...* var(--ts,1))` 유지), `line-height` 1.5 → 1.4, `border-radius` 12px → 9px. 모바일(≤799px)은 `padding: 6px 9px` · `font-size: 11px`.
+- `.apply-copy`(가로 1/3·높이 32px·오른쪽 정렬)는 02:1x 그대로 유지.
+- 커밋 `f5bdb95` — `main` push 완료, Vercel 프로덕션 반영 확인(배포 CSS 청크 0.zg6mb3g8wo0.css 에 `.apply-copy-note{...font-size:calc(12px...)...padding:7px 10px}` · `.apply .inquire-btn{width:100%}` 존재).
+- 검증(라이브 `/apply?course=beginner`): 데스크톱 1920 — 안내 박스 600×33px 한 줄, 제출 버튼 600×49px·15px, 계좌 복사 200×32px(1/3, 오른쪽). 모바일 390 — 안내 박스 350×45px **두 줄**, 제출 버튼 350×49px, 가로 넘침 0.
+- 스크린샷: `downloads/apply-note-resized.png` (데스크톱·390px 안내 박스/제출 버튼), `browser/apply-note-desktop-2026-12-10-023540.png` `browser/apply-submit-desktop-2026-12-10-023543.png` `browser/apply-note-mobile-390.png` `browser/apply-submit-mobile-390.png`.
+
+### 2026-12-10 02:5x · SISI (GA4 · Vercel Web Analytics 둘 다 붙임)
+
+- 지운 님 지시: 홈페이지에 **Vercel Analytics + GA4 둘 다** 세팅·배포.
+- **GA4** — 계정 `Bailamos Tango` · 속성 `Bailamos Tango`(대한민국 GMT+09:00, KRW) · 웹 스트림 `btstango.com`(`https://btstango.com`)을 만들고 측정 ID **`G-T4GNTD1MPN`** 확보. `app/layout.js` 에 `next/script`(afterInteractive)로 `gtag.js` + `gtag('config', …)` 를 넣고 ID는 `GA_MEASUREMENT_ID` 상수 하나로 뒀다.
+- **Vercel Analytics** — `@vercel/analytics` 설치, `app/layout.js` `<body>` 끝에 `<Analytics />`(`@vercel/analytics/next`). 대시보드의 Analytics **Enable** 은 이 저장소를 배포하는 Vercel 프로젝트가 `artives-projects/bailamos`(계정 `pjw810423-9956`/팀 `bailamostango` 아님)라 아직 못 켰다 — 켜지기 전까지 `/_vercel/insights/script.js` 는 404다.
+- **핵심 클릭 이벤트**(GA4): `hero_share`(대문 공유/복사 — method `native`·`copy`), `copy_account`(신청서 계좌 복사), `apply_submit`(신청 제출 성공, `course` 파라미터). `window.gtag` 가 없으면 아무 일도 하지 않는다.
+
+### 2026-12-12 14:49 · Sisi (Muse, 채널 점검 후 홈페이지 수정)
+
+- 지운 님 지시: 채널·홈페이지 점검에서 나온 고칠 것 목록 중 홈페이지 항목 수정.
+- 점검 보고 정정: 하단 YouTube · Elly 링크는 `@ellytango77`로 정상이고 채널도 살아 있다. 첫 화면 버튼이 `/courses/principiante-2027`를 가리킨다는 보고도 코드·라이브 HTML에 없는 내용이었다. 팝업 2장 동시 표시는 2026-12-09 지운 님 지시대로라 손대지 않았다.
+- **`lib/curriculum.js`·`lib/i18n.js`** — 초급 상세 정보표에 수강료 `8주 10만원`을 추가했다(5개 언어). 금액은 `lib/apply.js`의 `applyPrices.beginner`와 같다.
+- **`next.config.mjs`** — 공유된 옛 주소 `/courses/principiante-2027`·`/courses/beginner`를 `/classes/beginner`로 리다이렉트(307)한다.
+- `npm run build` 통과. 로컬에서 초급 상세 수강료 표시와 리다이렉트(307 → /classes/beginner) 확인.
+- 이 기록과 함께 push해서 Vercel 배포를 확인한다. 신청 시트·`lib/apply.js`는 건드리지 않았다.
+
+### 2026-12-13 02:2x · Sisi (Muse, 특강 알약·설명글 스페인어 표기 영어로)
+
+- 지운 님 지시: 레벨 이름 괄호(초급(Principiante) 등)와 선생님 프로필/이력은 건드리지 않고, 특강 괄호 보라색 알약은 영어 표기로, 설명글(커리큘럼 주제)의 스페인어 부분만 영어로 변경.
+- **알약**: (Caminata, Disociación, Marco)→(Walking, Dissociation, Frame), (Eje, Pivot, Ocho)→(Axis, Pivot, Ocho), (Sacada, Ocho, Pasos de Giro)→(Sacada, Ocho, Giro Steps), (Giro Combinación)→(Giro Combination), (Técnica de Musicalidad)→(Musicality), (Ritmo y Juego)→(Rhythm & Play), (Fluyendo con el Ritmo)→(Flowing with the Rhythm), (Campeonato)→(Championship). 한국어·영어·중국어·일본어 표기에 적용, 스페인어(es) 버전은 그대로.
+- **주제**: Eje y Balance→Axis & Balance, Caminata y Parada→Walking & Parada, Disociación/Marco/Caminata Integrada→Dissociation/Frame/Integrated Walking, Ocho Adelante/Atrás→Forward/Backward Ocho, Entrenamiento de Sacada→Sacada Training, Sacada y Ocho/Giro/Sacada→Sacada & … 등. 탱고 고유 용어(Sacada, Ocho, Giro, Parada 등)는 유지.
+- 변경 파일: `lib/curriculum.js`, `lib/i18n.js`, `lib/en.js`(이름 키 포함), `components/ApplyForm.js`(주석 예시), `app/globals.css`(가장 긴 알약 주석). `lib/apply.js` 신청 키와 `lib/adminFilter.js` 옛 신청 행 표기는 그대로 뒀다.
+- `npm run build` 통과. 커밋·push는 부모 확인 후 진행 예정이라 아직 하지 않았다.
+
+### 2026-12-14 22:3x · Sisi (Muse, GA4 이벤트 추가)
+
+- 지운 님 지시: GA4에 신청 흐름 이벤트를 심어 달라.
+- 측정 ID는 기존 `G-T4GNTD1MPN` 그대로. 새 `lib/analytics.js`의 `trackEvent()`로 전송하며 gtag가 없으면 아무 일도 하지 않는다. 개인정보는 파라미터에 넣지 않는다.
+- `apply_click` (파라미터 `course`, `location`): 홈 수업 카드 바로신청(`home_card`), 홈 개강 공지 신청(`home_notice`), 수업 상세 신청 버튼(`course_detail`), 달력 상세 신청(`calendar`), 아르헨티나 탱고란 페이지 신청(`about`, course 없음).
+- `generate_lead` (파라미터 `course`): 신청 폼 제출이 서버에서 성공했을 때만. 기존 `apply_submit`도 그대로 함께 보낸다. 실패 시에는 둘 다 보내지 않는다.
+- `contact_click` / `outbound_click` (파라미터 `channel`): 연락처 보드(오픈채팅 등)와 채널 링크(인스타·유튜브 등) 클릭.
+- 기존 `hero_share`, `copy_account`는 그대로다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+- 남은 것: GA 관리자 화면에서 `generate_lead`를 주요 이벤트로 표시하는 것은 계정 작업이라 지운 님이 GA에서 해야 한다.
+
+### 2026-12-15 06:5x · Sisi (Muse, GA4 이벤트 배포 완료)
+
+- 2026-12-14 22:3x GA4 이벤트 작업의 push 승인 카드가 시간 초과돼 미배포 상태였다가, 지운 님이 다시 올리라고 승인해 2026-12-15 아침 재배포했다.
+- 커밋 `a5bca74` — `main` push 완료, Vercel 프로덕션 반영 확인. 라이브 청크에서 `apply_click`(home_card·home_notice·calendar), `outbound_click`, 신청 페이지 청크에서 `generate_lead` 존재 확인.
+- 남은 것: GA 관리자에서 `generate_lead` 주요 이벤트 표시(첫 발생 후 목록에 나타남), `course` 파라미터 맞춤 측정기준 등록은 계정 작업.
+
+### 2026-12-15 08:5x · Sisi (Muse, 장미 3개 기준 문구 '꼭 고칠 것' 5곳)
+
+- 지운 님 승인: 홈페이지 점검에서 꼽은 '꼭 고칠 것' 5곳만 문안대로 수정('고치면 좋은 것'은 이번에 안 함). 기준은 초급🌹1·초중급🌹2·중급🌹3(특강 포함)은 땅고 안 춰본 사람 기준, 장미 3개가 경계선.
+- 초급 주차 제목 8개에 동작명 풀이 추가(살리다·오초·빠라다·레보떼·아브라소·론다 등), `초급 쁘락` → `연습 시간(쁘락띠까)`.
+- 밀롱가 특강 lead/intro 첫 문장에서 장소와 음악 뜻을 나눠 설명, target·주차 제목·detail에 리사·발도사·드라스삐에 풀이 추가.
+- 쁘락띠까 소개 두 번째 문단 끝에 "주차 주제 이름이 낯설어도 괜찮아요…" 한 문장 추가.
+- 중급 lead `실전(밀롱가)에 도전` → `밀롱가에서 자유롭게 추기`(홈 계단 문구 포함), flash 3항목 용어 풀이, `쁘락` → `연습 시간(쁘락띠까)`.
+- 초급 트레이닝 특강 lead를 `걷기(까미나따) 하나만 다시 잡는…`으로 교체.
+- 5개 언어 모두 같은 뜻으로 맞춤(`lib/curriculum.js`, `lib/i18n.js`, `lib/en.js`). 프로필/히스토리, 레벨명 괄호 표기는 건드리지 않음. 중급 특강의 같은 `쁘락` 문구는 이번 범위 밖이라 그대로 둠.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-15 09:1x · Sisi (Muse, 장미 3개 기준 문구 두 가지 추가 수정)
+
+- 지운 님 승인: '고치면 좋은 것' 중 상급 홈 카드는 놔두고(악단이 바뀔 예정) 두 가지만 수정.
+- 초중급🌹2: flash 오초·론다 풀이, intro "서로의 축과 신호" → 중심·다음 걸음으로 쉬운 말, target "2개월 이상" → "초급 8주를 마친 분, 또는 그만큼 걸어 본 분".
+- 초중급 트레이닝 특강🌹2: lead 피봇·오초 풀이, target을 "파트너와 추기 전에 내 중심과 방향 바꾸기를 혼자 점검하고 싶은 분"으로, 디소시에이션/피벗 → 디소시아시온/피봇 표기 통일(중급 특강 story 포함).
+- 중급 트레이닝 특강🌹3: intro에 사까다 설명 한 줄 추가(상대가 비운 자리로 발을 넣어 걸음을 이어 받는 동작).
+- 발스 특강🌹3: target을 "땅고 왈츠(발스)의 빙글빙글 도는 흐름을 처음 익히고 싶은 분"으로.
+- 신청 폼 리더/팔로워 선택 아래 힌트 한 줄(`applyRoleHint`) 추가, about FAQ에 "리더와 팔로워 중 뭘 고르나요?" 문답 추가. 둘 다 5개 언어.
+- 변경 파일: `lib/curriculum.js`, `lib/i18n.js`, `lib/en.js`, `lib/about.js`, `components/ApplyForm.js`. 상급 홈 카드·프로필/히스토리·레벨명 괄호는 건드리지 않음.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+- 추가 지시 반영: 상급 홈 카드 문구 `탱고 음악과 친해지기` → `동작보다 음악이 먼저`(5개 언어, 악단명 없음 — 악단이 바뀔 예정이라).
+
+### 2026-12-15 09:2x · Sisi (Muse, 메인 채널에서 엘리 유튜브 제거)
+
+- 지운 님 지시: "홈피 메인 채널에 엘리 유튜브는 빼줘".
+- `lib/links.js`의 `channels` 목록에서 `YouTube · Elly`(@ellytango77) 항목만 제거. 다른 채널 순서·문구는 그대로. 이 목록을 쓰는 푸터 채널 목록과 SEO sameAs에서 함께 빠진다.
+- 엘리 유튜브 주소가 다른 곳에 남아 있는지는 코드 전체에서 확인 — 메인 채널 목록 외에는 이 게시판의 과거 기록에만 있다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-15 09:2x · Sisi (Muse, 아르헨티나 땅고란 사진 교체)
+
+- 지운 님 지시: 아르헨티나 땅고란 페이지 사진을 보내준 흑백 공연 사진으로 교체.
+- 새 파일 `public/about-tango-bw.svg`(902×600, JPEG를 base64로 품은 SVG — snapshot push가 바이너리를 못 올려서) 추가, `components/AboutTango.js` 참조와 width/height만 교체. 기존 `public/about-tango.jpg`는 삭제하지 않음. alt 문구는 그대로 맞음.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 05:5x · SISO (신청과정 전부 한글 통일)
+
+- 지운 님 지시: "시트 바일라모스에 신청과정이 영어로 되어있네 한글로 바꿔줘 전부".
+- `lib/apply.js` `applyCourses` option 8개를 앞번호 그대로 한글로: `1 초급` · `2 초중급` · `3 중급` · `4 중상급` · `5 상급` · `6 인텐시브` · `13 가이드 쁘락띠까` · `16 대회 준비반`. 특강 6개(`8`·`9`·`10`·`11`·`12`·`14`·`15`)는 이미 한글이라 그대로.
+- `lib/adminFilter.js` `legacyOptions`에 옛 영어 표기 8개(`1 beginner` … `13 practica`)를 넣어, 2026-12-16 이전 신청 행도 관리자 화면에서 같은 과정 이름으로 보이고 수업 필터에 걸린다.
+- 시트: `bailamos` `신청` 탭 B3:B9 7행, 통합 통계 `수업 매핑` 탭 A2~A7 · A13 · A16을 같은 값으로 바꿈. 두 시트 모두 export로 영어 표기가 남지 않은 것 확인(템플릿 열의 `intensive`는 출석부 템플릿 이름이라 그대로 둠).
+- `tools/apply-automation.gs`와 `apply-automation-enc.gs`의 `MAPPING_SEED`도 같은 값으로 맞춤 — 실제 분배는 `수업 매핑` 탭을 읽으므로 그 탭 A열이 기준이다. `setup()`을 다시 돌려도 어긋나지 않게.
+- 코드 커밋 `fad3323`. `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 06:5x · Sisi (Muse, 로고 흰 바탕으로 교체)
+
+- 지운 님 지시: 실제 로고는 흰 바탕 파란 글자 버전이고 보라 배경은 옛날 것이라, 홈페이지에 있으면 흰 바탕으로 바꾸고 다른 채널도 마찬가지.
+- 확인: 헤더 로고 `public/wordmark-color.png`(투명 배경 파란 글자)와 공유 이미지 `public/og-wordmark.jpg`(흰 바탕)는 이미 새 로고 계열이라 그대로 뒀다. 보라 배경이 노출되는 곳은 파비콘 `app/icon.png`와 코드에서 안 쓰는 `public/logo.jpg`뿐이었다.
+- 새 파일 `public/logo-white.svg`(흰 바탕 로고 JPEG를 base64로 품은 SVG — snapshot push가 바이너리를 못 올려서) 추가. `app/layout.js` metadata `icons`를 이 파일로 지정해 파비콘·애플 아이콘이 흰 바탕 로고로 뜨게 했고, `next.config.mjs`에서 `/logo.jpg`를 `/logo-white.svg`로 리다이렉트한다. 옛 바이너리 파일 자체는 삭제하지 않았다(snapshot push로 삭제 불가).
+- 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 12:5x · Sisi (Muse, 신청서 수업료를 신청 버튼 바로 위로 · 완료 화면에 금액·계좌 복사)
+
+- 지운 님 지시: "모든 신청서 페이지 수업료 금액을 수업신청버튼 바로 위로 옮겨주고 신청버튼을 누르면 나오는 창에 금액내용과 계좌 복사하기를 한번더 추가해줘".
+- 신청 폼은 `components/ApplyForm.js` 한 곳에서 과정 전부를 받으므로 여기만 고쳤다. 기존 수업료 블록(과정 프리뷰 아래)을 `priceBlock`으로 빼서 폼 맨 아래 제출 버튼(`수업 신청`/`패키지 신청`) 바로 위에 그린다. 금액 계산·표기(신청구분·커플 2배·쁘락 패키지 합계·대회 준비반 두 금액·안내문)는 기존 그대로고, 금액 데이터는 `lib/apply.js`에서 그대로 가져온다.
+- 신청 완료 화면(`status === "sent"`)에도 같은 `priceBlock`과 `계좌 복사` 버튼을 한 번 더 넣었다. 복사 동작·`copy_account` 이벤트는 기존 `copyAccount` 그대로. 인텐시브는 단톡방 개설 후 입금 안내라 원래 계좌 복사가 없는 폼이라, 완료 화면에도 금액만 보이고 계좌 복사는 두지 않았다.
+- `app/globals.css`에 완료 화면용 `.apply-sent-price`·`.apply-copy-sent`만 추가. 문구는 기존 i18n 키(`applyCopy` 등)를 재사용해 5개 언어 그대로 동작한다.
+- `npm run build` 통과. 로컬에서 `/apply?course=beginner` 수업료가 제출 버튼 바로 앞에 오는 것 확인. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 13:4x · Sisi (Muse, 신청서 수업료를 이름칸 위로 · 계좌 공개 표시)
+
+- 지운 님 지시: "홈페이지 아까 옮긴 금액을 닉네임 혹은 이름 위로 옮기자 / 입금자명에 계좌는 공개로 해놓고 복사하기는 그대로 / 7942-26-12330 카카오뱅크 정동은".
+- `components/ApplyForm.js`: 수업료 `priceBlock`을 제출 버튼 위에서 닉네임·이름 입력칸(대회 준비반은 리더·팔로워 닉네임) 바로 위로 옮겼다. 신청 완료 화면의 금액·계좌 복사는 그대로다.
+- 계좌 공개: 입금자명 옆 힌트(`applyDepositHint`, 5개 언어)를 가린 표기에서 `정동은 · 카카오뱅크 7942-26-12330`으로 바꿨고, `lib/apply.js` `depositAccount`(복사 버튼이 클립보드에 넣는 값)도 같은 `7942-26-12330`으로 맞췄다. 복사 버튼·안내문은 그대로다. 인텐시브는 입금자명·계좌 복사가 없는 폼이라 그대로다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 13:5x · Sisi (Muse, 신청서 복수신청)
+
+- 지운 님 지시: "홈페이지 수업종류 드롭박스 복수 신청 가능하게 해줘 기본은 설정되어있지만 여러개 신청할 수도 있도록 그 박스 위에 작은 글씨로 복수신청 가능. 단, 중상급•인텐시브반•커플신청 수업은 별도 입니다. 하고 해당 수업은 복수 안눌러지게 설정하고 복수 신청시 금액 제대로 합산되게 반영. 커플로 신청시도 잘 되도록 반영".
+- `components/ApplyForm.js`: 신청과정 드롭다운을 복수 선택으로 바꿨다. 처음 고른 과정(또는 `?course=` 기본 과정)이 기본 과정이고, 목록에서 다른 과정을 누르면 추가 과정으로 함께 골라지며 다시 누르면 풀린다. 박스 위에 작은 글씨 안내(`applyMultiNote`, 5개 언어)를 넣었다. 중상급·인텐시브·커플 전용(대회 준비반)은 다른 과정이 골라져 있으면 목록에서 눌러지지 않고 '별도 신청' 표시가 붙으며, 그 과정이 기본 과정이면 다른 과정도 눌러지지 않는다. 일일수강 전용 모드에서도 복수 선택은 잠긴다.
+- 추가 과정마다 신청구분(기수/재수강/일반, 쁘락띠까는 패키지/연속)을 따로 고르는 칸을 넣었다. 추가 과정은 일일수강(주차 선택 필요)은 받지 않는다.
+- 금액: 이름칸 위 수업료 블록에 과정별 금액 줄과 전체 합계를 보여 준다. 포지션 '커플'이면 과정마다 두 배로 합산한다. 신청 완료 화면도 같은 블록이다.
+- `app/api/apply/route.js`: 복수신청은 시트 자동분배가 과정 문자열 하나로 갈라지므로 과정마다 한 줄씩 나눠 보낸다. 각 줄 신청구분 칸에 그 과정 금액이 들어가고, 하고싶은말 맨 앞에 `[복수신청 N개 수업 · 과정들 · 합계 …]`를 남긴다. 합계는 서버에서 다시 계산하며 커플 포지션은 과정마다 두 배다. 제외 과정·중복은 서버에서도 거절한다.
+- `lib/apply.js`: `isMultiExcluded`, `applyExtraPrice` 추가. `lib/i18n.js`·`lib/en.js` 문구 3종 5개 언어, `app/globals.css` 안내·추가 신청구분·금액 줄 스타일.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다. 실제 신청 제출 테스트는 시트에 줄이 들어가므로 하지 않았다.
+
+### 2026-12-16 14:0x · Sisi (Muse, 신청서 복수신청 안내 문구 가운데 정렬)
+
+- 지운 님 지시: "작은 글 설명글 박스 센터에 맞춰서 오른쪽으로 좀 이동하자".
+- `app/globals.css` `.apply-multi-note`에 `text-align: center` 추가해 신청과정 박스 위 작은 안내 문구를 박스 중앙에 맞췄다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 14:1x · Sisi (Muse, 신청서 복수신청 안내 문구 수정)
+
+- 지운 님 지시: "커플신청 수업을 이거 커플신청만 가능수업 이렇게 수정".
+- `lib/i18n.js` 한국어 안내 문구를 "복수신청 가능. 단, 중상급•인텐시브반•커플신청만 가능 수업은 별도 입니다."로 바꿨다. 다른 언어(en/zh/ja/es)는 이미 couple-only/仅限情侣/カップル専用/solo para parejas로 같은 뜻이라 그대로 뒀다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 18:3x · Sisi (Muse, 홈 수업 이야기·/blog 네이버 새 글 자동 반영)
+
+- 지운 님 지시: "네이버 블로그에 바일라모스 이야기에 글이 올라가면 홈피에 블로그 업데이트 할 수 있지? / 지금 홈피에 블로그 란이 이미 있는데 가서 어떻게 한건지 파악하고 그대로 진행하자". 확인: 홈 하단 `수업 이야기` 섹션(`#latest-blog`)이 그 블로그 란이고, 기존 방식은 `lib/blog.js`가 네이버 RSS(`rss.blog.naver.com/pjw810722.xml`)에서 `Bailamos 이야기` 카테고리 최신 글 1개를 가져와 사진 카드로 보여 주고 누르면 네이버 원문으로 가는 구조였다. 글 내용은 네이버 블로그에 쌓이고, 홈페이지 글로 옮긴 글(`content/blog/*.md`, 원문 주소 `source`)은 중복 없이 홈페이지 글로 뜬다.
+- 그대로 넓혔다: RSS에서 `Bailamos 이야기` 글을 전부 읽어(`getNaverPosts`) 아직 옮기지 않은 글을 홈 최신 카드와 `/blog` 목록·`/api/blog`에 사진(피드 본문 첫 이미지)·제목·요약 카드로 합친다(`getAllPosts`/`getAllPostsPage`). 누르면 네이버 원문으로 간다. 공연·음악·밀롱가 이야기는 기존대로 제외한다.
+- 피드 캐시를 600초 → 120초로 줄여 새 글을 올리면 약 2분 안에 홈·목록에 뜬다. `/blog` 목록 사진에도 홈 카드와 같은 `referrerPolicy="no-referrer"`를 넣어 네이버 썸네일 403을 막았다.
+- `npm run build` 통과(`/blog` revalidate 2m). 로컬에서 홈 수업 이야기 카드와 `/api/blog` 목록(현재 최신은 2026-12-09 인텐시브 6주차, 이미 옮긴 글이라 중복 없음) 확인. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-16 19:4x · Sisi (Muse, Una vez más en O nada 팝업 추가)
+
+- 지운 님 지시: 보내준 `Una vez más, contigo, en O nada` 포스터(2026-12-30 PM 8–AM 1, Taeyang & Elly, IN THE MOOD FOR TANGO)를 홈페이지 메인 팝업으로 올려 달라. 원래 있던 팝업과 겹치지 않게 아래로 배치.
+- `components/EventPopup.js` 행사 배열 맨 뒤에 `una-vez-mas-onada-2026`을 추가했다. 기존 LOCA(2026-12-27 만료)·싱가포르(2026-12-14 만료) 팝업은 건드리지 않았다. 새 팝업은 행사가 끝난 뒤인 2026-12-31 02:00(서울)까지 보이고, 닫기·오늘 하루 안 보기 동작과 저장 키는 기존 방식 그대로다. 날짜·장소 한 줄은 5개 언어로 넣었다.
+- 포스터는 snapshot push가 바이너리를 못 올려 `public/images/una-vez-mas-onada-2026.svg`(1065×1020 JPEG를 base64로 품은 SVG)로 추가했고, `lib/photoAlts.js`에 5개 언어 대체 문구를 넣었다.
+- 아래 배치: `app/globals.css`에서 팝업이 둘 이상일 때 PC 좌우 배치를 위아래 배치로 바꿨다(모바일은 원래 위아래). 포스터 높이는 두 장이 한 화면에 들어오도록 화면 높이의 36%까지로 맞췄다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-17 02:4x · Sisi (Muse, 신청서 유입경로에 카카오맵·X 추가 · 신청 버튼 화살표)
+
+- 지운 님 지시: "홈피 메인 하단 수업 정보는 어디서란에 카카오맵이랑 X 추가 / 신청서 페이지 수업신청 버튼에 안쪽으로 모이는 손가락질이나 화살표3개씩 해서 번갈아가며 안쪽으로 반짝반짝하게".
+- 확인: 홈 하단 채널 목록에는 X(@btstango_seoul), 찾아오는 길 지도 버튼에는 카카오맵(스튜디오엘리 장소)이 이미 라이브에 있다. 둘 다 없던 곳은 신청서 '수업 정보는 어디에서 알게 되셨나요?' 선택지라 거기에 추가했다 — `lib/apply.js` `applySources` SNS 묶음에 `X`(스레드 다음), 검색·지도 묶음에 `카카오맵`(네이버 지도 다음). 시트 유입경로 칸에는 이 문자열이 그대로 들어간다. 표시 문구는 `sourceX`·`sourceKakaoMap` 5개 언어(`lib/i18n.js`, `lib/en.js`), `components/ApplyForm.js` `sourceKey` 연결. 서버 검증(`app/api/apply/route.js`)은 같은 목록을 읽으므로 자동 반영된다.
+- 신청 버튼: 제출 버튼 양쪽에 화살표 3개씩(`›››` / `‹‹‹`)을 넣고, 왼쪽 바깥→안쪽, 오른쪽 바깥→안쪽 순으로 번갈아 반짝이는 애니메이션(`app/globals.css` `.apply-arrows`, 1.8초 주기)을 걸었다. 전송 중·마감 상태에서는 화살표를 감추고, `prefers-reduced-motion`에서는 애니메이션을 끈다. 다른 `inquire-btn`에는 영향 없다.
+- `npm run build` 통과. 로컬 `/apply?course=beginner`에서 카카오맵·X 선택지와 양쪽 화살표 렌더 확인. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-17 12:3x · Sisi (Muse, 신청 버튼 화살표 더 크게·글자 가까이·더 반짝이게)
+
+- 지운 님 지시: "홈페이지 수업신청 보튼 방식은 맞는데 눈에 띄게 하려고 하는거니까 더 크게 하고 시글자에 조금 가깝게 그리고 더 반짝이게" (신청 버튼 화살표 후속).
+- `components/ApplyForm.js`: 화살표를 버튼 양끝 절대배치에서 글자 양옆 인라인으로 옮겼다(왼쪽 화살표 → 글자 → 오른쪽 화살표 순서). 언어마다 글자 길이가 달라도 화살표가 글자에 붙어 다닌다.
+- `app/globals.css` `.apply-arrows`: 글자 크기 20px → 34px, 굵기 900, 금색(#ffd75e), 버튼 간격 8px로 글자에 바짝. 반짝임은 1.8초 → 1.2초 주기로 빠르게, 켜질 때 1.3배로 커지고 금색 글로우(text-shadow)가 번진다. 전송 중·마감 상태 숨김과 `prefers-reduced-motion` 처리는 그대로다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-17 13:4x · Sisi (Muse, 신청 버튼 화살표 10개로 늘리고 더 크게)
+
+- 지운 님 지시: "홈페이지 화살표 수를 좀 늘리자 크기도 좀 더 크면 좋고 한 10개정도?"
+- `components/ApplyForm.js`: 신청 버튼 화살표를 양쪽 3개씩에서 양쪽 5개씩(합쳐 10개)으로 늘렸다.
+- `app/globals.css` `.apply-arrows`: 글자 크기 34px → 44px(모바일 40px), 자간 -7px(모바일 -6px)로 바짝 붙이고 버튼 간격 6px·좌우 여백 16px로 줄여 긴 언어 문구(영어·스페인어)도 화살표와 한 줄에 들어가게 했다. 반짝임 순서는 왼쪽 바깥→안쪽 5개, 이어 오른쪽 바깥→안쪽 5개로 1.2초 주기 그대로다. 전송 중·마감 상태 숨김과 `prefers-reduced-motion` 처리는 그대로다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-17 14:2x · Sisi (Muse, 신청 버튼 화살표 한쪽 10개씩·글자에서 조금 멀게)
+
+- 지운 님 지시: "한쪽에 10개씩그리고 글자에서 조금만 멀게"
+- `components/ApplyForm.js`: 신청 버튼 화살표를 양쪽 5개씩에서 한쪽 10개씩으로 늘렸다.
+- `app/globals.css`: 버튼 간격(gap) 6px → 14px(모바일 10px)로 글자에서 조금 띄웠다. 화살표 크기는 44px(모바일 40px) 그대로 두고 자간을 -12px(모바일 -13px)로 바짝 붙여, 모바일에서도 긴 언어 문구(영어·스페인어)가 화살표 10개씩과 한 줄에 들어가게 했다. 반짝임은 왼쪽 바깥→안쪽 10개, 이어 오른쪽 바깥→안쪽 10개 순서로 1.4초 주기다. 전송 중·마감 상태 숨김과 `prefers-reduced-motion` 처리는 그대로다.
+- `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
+
+### 2026-12-17 20:3x · Sisi (Muse, 신청 버튼 화살표 10개씩 항상 보이게)
+
+- 지운 님 지시: "화살표 10개씩 다 보이게 고쳐줘". 확인 결과 자간 -12px 겹침과 기본 투명도 0.15 때문에 반짝이는 1개씩만 보였다.
 - `app/globals.css`: 기본 투명도 0.15 → 0.55로 올려 10개씩 항상 보이고, 자간 -12px → -5px(모바일 -6px)로 겹침을 풀었다. 크기는 44px → 38px(모바일 34px), 버튼 간격 14px → 18px(모바일 14px)로 글자에서 조금 띄우고, 반짝일 때 확대 1.3 → 1.15로 줄여 글자에 닿지 않게 했다. 안쪽으로 모이는 웨이브 순서는 그대로다.
 - `npm run build` 통과. 이 기록과 함께 push해서 Vercel 배포를 확인한다.
 
