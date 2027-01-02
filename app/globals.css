@@ -2971,6 +2971,9 @@ fieldset.apply-field { display: block; }
   width: min(100%, 272px);
   margin: 16px auto 28px;
 }
+.apply-preview-poster { width: min(100%, 340px); }
+.apply-preview-poster .course-visual { aspect-ratio: auto; }
+.apply-preview-poster .course-visual img { height: auto; object-fit: contain; }
 .apply-preview .course-kicker { margin-top: 20px; }
 .apply-preview .course-name { margin-top: 10px; }
 .apply-preview .course-when { word-break: keep-all; }
