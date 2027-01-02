@@ -10,6 +10,7 @@ import { dayName, localizeCourse, longDate, won } from "@/lib/i18n";
 import { applyBatchesFor, applyBatchOptions, applyCourseRows, applyCourseById, applyDayBatch, applyPrices, applyWindow, intensiveFeeRows, hasBatch, hasDayOption, hasPackage, practicaPackagePrice, applyBatchPrice, addWon, coupleTotal, dayWeeksTotal, remainingWeeks, monthDay, applyRoles, applySources, applyOtherSources, depositAccount, isCoupleOnly, coupleName, isMultiExcluded, applyExtraPrice, isSpecialCourse } from "@/lib/apply";
 import { contacts } from "@/lib/links";
 import { photoAlt } from "@/lib/photoAlts";
+import { applyPoster } from "@/lib/applyPosters";
 import { trackSignupEvent } from "@/lib/analytics";
 
 const missingRing = { outline: "2px solid #c52b3e", outlineOffset: "-2px" };
@@ -486,9 +487,11 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     return parts.join(" · ");
   }
 
-  function coursePreview(id) {    if (id === "practica") {
+  function coursePreview(id) {
+    if (id === "practica") {
       return {
-        image: "/videos/practica-2026-12-06.jpg",
+        image: applyPoster(id),
+        poster: true,
         position: "center",
         kicker: t("gather"),
         name: t("practicaName"),
@@ -508,8 +511,10 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
     const group = classes.filter((entry) => (entry.track === "special") === (raw.track === "special"));
     const index = group.findIndex((entry) => entry.id === id);
     const opening = openingFor(source, today, !oneDayMode);
+    const poster = applyPoster(id, source.start);
     return {
-      image: item.image,
+      image: poster || item.image,
+      poster: Boolean(poster),
       position: item.imagePosition || "center",
       kicker: `${String(index + 1).padStart(2, "0")} · ${raw.track === "special" ? t("specials") : t("regular")}`,
       name: item.name,
@@ -920,10 +925,10 @@ export default function ApplyForm({ initialCourse, initialMode, nowIso }) {
             {t("applyCourse")} <em className="apply-req">*</em>
           </span>
           {preview ? (
-            <div className="apply-preview course-card">
+            <div className={`apply-preview course-card${preview.poster ? " apply-preview-poster" : ""}`}>
               <div className="course-visual">
                 {preview.image ? (
-                  <img src={preview.image} alt={photoAlt(preview.image, lang, preview.name)} style={{ objectPosition: preview.position }} />
+                  <img src={preview.image} alt={preview.poster ? preview.name : photoAlt(preview.image, lang, preview.name)} style={{ objectPosition: preview.position }} />
                 ) : (
                   <span className="course-mark">{preview.name}</span>
                 )}
